@@ -278,13 +278,10 @@ header .tools .icon + .icon:before{content:"";position:absolute;left:-1.5px;widt
 header .tools .icon svg.ph{display:block;width:24px;height:24px;stroke:none}
 header .tools #theme svg.ph{width:26px;height:26px}
 header .tools #help svg.ph{width:25px;height:25px}
-.ph-sun{color:#9e6005}.ph-moon-stars{color:#5453a5}.ph-speaker-high{color:#166956}.ph-speaker-x{color:#ad403a}.ph-question{color:#355e9b}
-[data-theme=dark] .ph-sun{color:#ffd37e}
-[data-theme=dark] .ph-moon-stars{color:#c0b6ff}
-[data-theme=dark] .ph-speaker-high{color:#8edfc3}
-[data-theme=dark] .ph-speaker-x{color:#ff9a90}
-[data-theme=dark] .ph-question{color:#a6c8ff}
-@media(forced-colors:active){header .tools .icon svg.ph{color:ButtonText!important}}
+header .tools .icon svg.ph{color:#000;opacity:.83;transition:opacity .16s ease}
+[data-theme=dark] header .tools .icon svg.ph{color:#fff}
+header .tools .icon:is(:hover,:focus-visible) svg.ph{opacity:1}
+@media(forced-colors:active){header .tools .icon svg.ph{color:ButtonText!important;opacity:1}}
 header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var(--ink) 12%,transparent)}
 @media(hover:hover){header .tools .icon:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);transform:none}header .tools .icon:active:hover{transform:scale(.92)}}
 @media(max-width:650px),(max-height:740px){header .tools.row{padding:0;gap:1px}header .tools .icon{width:44px}header .tools .icon + .icon:before{left:-1px}}
