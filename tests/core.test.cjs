@@ -2,12 +2,11 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8')
-const html=read('index.html')
+const {createRound}=require('../game/round.mjs')
 const ctx=vm.createContext({EventTarget,CustomEvent,AbortController,performance,setTimeout,clearTimeout,
   cancelAnimationFrame(){},window:{},document:{},URL})
 vm.runInContext(['lines','stt','playback','engine'].map(file=>read('voice/'+file+'.js')).join('\n')+
-  '\n'+html.slice(html.indexOf('const engine='),html.indexOf('let game,sound'))+
-  '\nObject.assign(globalThis,{engine,VoiceEngine,measure,statistics,LocalRussian,BrowserRussian,bankLines})',ctx)
+  '\nObject.assign(globalThis,{VoiceEngine,measure,statistics,LocalRussian,BrowserRussian,bankLines})',ctx)
 function setup() {
   const a=new ctx.VoiceEngine()
   const out=[],errors=[],packets=[]
@@ -98,19 +97,25 @@ test('Vosk pauses before release do not finish a turn',()=>{
  assert.deepEqual(out,['мама я рядом'])
 })
 test('20 four-turn rounds including fourth-turn victory, loss, and matching clips',()=>{
- const play=lines=>lines.reduce((s,text)=>{
-   const next=ctx.engine.step(s,text)
-   assert.ok(ctx.bankLines.some(row=>row[1]===next.history.at(-1).reply))
-   return next
- },ctx.engine.start())
+ const play=lines=>{
+   const round=createRound(1,ctx.bankLines)
+   for(const [i,text] of lines.entries()){
+     const input={roundId:1,turnId:i+1,requestId:i+1,text,confirmed:true}
+     assert.equal(round.begin(input),'READY')
+     const {game,status}=round.finish(input)
+     assert.equal(status,'COMMITTED')
+     assert.ok(ctx.bankLines.some(row=>row[1]===game.history.at(-1).reply))
+   }
+   assert.equal(round.begin({roundId:1,turnId:lines.length+1,requestId:99,text:'вместе',confirmed:true}),'CLOSED')
+   return round.read()
+ }
  for(let n=0;n<20;n++){
-   const s=play(n%2?['алло','я рядом','положи трубку','проверим']:['алло','мама','что','ладно'])
+   const s=play(n%2?['я рядом','подожди','не называй код','сами позвоним в банк, это мошенники']:['алло','мама','что','ладно'])
    assert.equal(s.history.length,4)
    assert.equal(s.result,n%2?'win':'loss')
    assert.equal(s.trust,n%2?80:30)
-   assert.equal(ctx.engine.step(s,'вместе'),s)
  }
- assert.equal(play(['я рядом давай проверим','положи трубку']).result,'win')
+ assert.equal(play(['я рядом, не говори код, он только для тебя','я с тобой, положи трубку, это мошенники']).result,'win')
  for(const [id] of ctx.bankLines)assert.ok(fs.statSync(path.join(__dirname,'../voice/media/'+id+'.mp3')).size>10000)
 })
 test('AudioWorklet drains tail in sequence, caps duration, discards cancelled frame',()=>{

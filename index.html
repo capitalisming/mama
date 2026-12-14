@@ -504,26 +504,8 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. В демо тренажёр оценивает ключевые слова. Ответы мамы написаны заранее, интонация не оценивается.')
-const engine={
- start(){return {trust:30,history:[],emotion:'Напугана',result:null}},
- step(state,text){
- if(state.result||!text.trim())return state
- const t=text.toLowerCase().replaceAll('ё','е'),same=state.history.some(h=>h.text.toLowerCase()===t)
- const harsh=/дура|глупая|заткни|немедленно|быстро|хватит|ты что|с ума/.test(t)
- const care=/рядом|понимаю|люблю|страшно|волну|пережива|вместе|спокойно|не бой|успокой|выдох/.test(t)
- const plan=/перезвон|позвон|провер|наберем|набери|на карте|сами свяж/.test(t)
- const stop=/положи|клади|отключи|заверш|прерви|сброс|не (говори|называй|сообщай|диктуй|передавай|давай)|останов|подожди|пауза/.test(t)
- const risky=/не (клади|завершай|отключай)|продиктуй|назови код|скажи код|сообщи код|диктуй код/.test(t.replace(/не (продиктуй|назови|скажи|сообщи|диктуй)/g,''))
- const advice=['Мам, я рядом. Понимаю, как тебе страшно.','Давай положим трубку и сами позвоним в банк.','Мам, пока ничего не говори. Давай вместе разберёмся.']
- let [points,reply,why,tip]=risky?[-20,'Значит, всё-таки назвать цифры?','Мама услышала разрешение передать код.',advice[2]]:harsh?[-10,'Не дави на меня, я и так боюсь!','Резкий приказ усилил тревогу.',advice[0]]:same?[0,'Я слышала. А дальше что делать?','Повтор не дал маме новой опоры.',advice[1]]:care||stop||plan?[Math.min(35,15*+care+15*+stop+20*+plan),plan?'А если мы сами позвоним, там смогут проверить?':stop?'Подожди, я пока ничего им не сказала. А вдруг кредит настоящий?':'Спасибо, что ты рядом. Я так растерялась…',[care?'Мама почувствовала поддержку.':'',stop?'Пауза снимает спешку.':'',plan?'Конкретный план помогает вернуть контроль.':''].join(' '),!care?advice[0]:!plan?advice[1]:'Останься рядом, пока мама сама проверяет звонок.']:[0,'Я не понимаю… Мне ведь сказали, что времени мало.','Маме всё ещё непонятно, что делать прямо сейчас.',advice[2]]
- const trust=Math.max(0,Math.min(100,state.trust+points)),result=trust>=80?'win':state.history.length===3?'loss':null
- if(result==='win')reply='Всё, я положила трубку. Спасибо, что ты рядом!'
- if(result==='loss')reply='Я всё ещё боюсь, что на меня оформят кредит…'
- const emotion=result==='win'?'Испытывает облегчение':trust<25?'Напугана':trust<35?'Встревожена':trust<40?'Растеряна':trust<50?'Сомневается':trust<60?'Начинает прислушиваться':trust<70?'Успокаивается':'Доверяет тебе'
- return {trust,result,emotion,history:[...state.history,{text,reply,trust,delta:trust-state.trust,why,tip}]}
- }}
-
+$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
+let rules,round,sequence=0,request=0,previousResult=null
 let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
 function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
@@ -532,9 +514,7 @@ $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
 const audio=new VoiceEngine()
 let mode='vosk', confirmAll=false, micDevice='', testTimer, diagnosticsTimer, preflightEvents
 const diagnostics=new URLSearchParams(location.search).has('audio')
-const profileOf=()=>({'Напугана':'Panic','Встревожена':'Anxiety','Растеряна':'Confused',
- 'Сомневается':'Doubtful','Начинает прислушиваться':'Listening','Успокаивается':'Calming',
- 'Доверяет тебе':'Trusting','Испытывает облегчение':'Relieved'})[game.emotion]
+const profileOf=()=>game.profile
 function stopSpeech(){audio.player.cancel()}
 function clearLevel(){
  inputLevel=0
@@ -574,7 +554,7 @@ function health(){
    clips:(audio.player.loaded||0)+'/'+bankLines.length,mic:track?.label,initMs:Math.round(audio.initMs||0),
    track:{sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl},
    context:ctx?.state,rate:ctx?.sampleRate,format:'mono float32 · 40 ms',signal:inputLevel.toFixed(2),
-   engine:'local rules',turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
+   engine:'local rules '+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
 }
 if(diagnostics){
  window.voiceHealth=health
@@ -591,8 +571,12 @@ if(diagnostics){
      'ответ '+delta(row.ptt_released,row.playback_started),'ошибок '+h.stats.errors].join(' · ')
  },300)
 }
-function intro(){reset();game=engine.start();voice=false
- show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'Можно отвечать голосом или текстом</div>')
+function intro(){
+ reset()
+ round=rules.createRound(++sequence,bankLines)
+ game=round.read()
+ voice=false
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить. Цель — 80% доверия.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'Можно отвечать голосом или текстом</div>')
  $('#start').onclick=prepare}
 async function devices(){
  if(!navigator.mediaDevices?.enumerateDevices)return
@@ -689,10 +673,12 @@ function begin(v){
  call(scam,true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
+const points=d=>(d>0?'+':'')+d+' п.п.'
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
- show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Демо · учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
+ const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Потренируй безопасный шаг.':last?.focus
+ show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Демо · учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+points(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div>'+(hint?'<small role="status">'+safe(hint)+(game.reach.left?' · Осталось ходов: '+game.reach.left:'')+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -758,7 +744,8 @@ function controls(value=''){
  on('recording:stopped',()=>{clearLevel();b.classList.remove('live');label('Распознаём речь…')})
  on('voice:error',({code})=>{idle();note(voiceMessage(code))})
  on('recording:cancelled',()=>{idle();note(voiceMessage('OPERATION_CANCELLED'))})
- on('transcript:final',({text,warnings})=>{
+ on('transcript:final',({text,warnings,sessionId,turnId,requestId})=>{
+   if(sessionId!==audio.sessionId||turnId!==game.history.length+1||requestId!==audio.row?.requestId)return
    controller.abort()
    clearLevel()
    if(confirmAll||warnings.length){
@@ -815,42 +802,74 @@ window.addEventListener('pageshow',e=>{if(e.persisted){intro();modal('Трени
 function submit(raw){
  const text=raw.trim()
  if(!text)return note('Добавь реплику, чтобы сделать ход.')
- const id=++epoch;note('');$('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
+ const input={roundId:game.roundId,turnId:game.history.length+1,requestId:++request,text,confirmed:true}
+ const status=round.begin(input)
+ if(status==='REVIEW')return note('Проверь длину реплики. Максимум 480 символов.')
+ if(status!=='READY')return
+ const id=++epoch
+ note('')
+ $('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
  const slow=fail('slow')
- setTimeout(()=>{if(id!==epoch)return
- if(slow||fail('network')||fail('reply')){audio.mark('failed');audio.mark('recovered');audio.row=null;audio.dropMic();note(slow?'Ответ задержался. Повтори отправку.':'Не удалось получить ответ. Повтори отправку.');voice=false;controls(text);return}
- audio.mark('ai_request_started')
- const old=game.trust,next=engine.step(game,text)
- audio.mark('ai_first_result')
- game=next
- audio.mark('evaluation_confirmed')
- call(game.history.at(-1).reply,false,old)
- },slow?3200:0)}
+ setTimeout(()=>{
+   if(id!==epoch)return
+   audio.mark('ai_request_started')
+   let answer
+   try{answer=round.finish(input,slow||fail('network')||fail('reply'))}
+   catch{answer={status:'RETRY'}}
+   if(answer.status==='STALE')return
+   if(answer.status!=='COMMITTED'){
+     if(answer.status==='REVIEW'){
+       if(audio.row)audio.row.review=true
+       audio.state(audio.node?'ready':'idle')
+     }else{
+       audio.mark('failed');audio.mark('recovered');audio.dropMic()
+     }
+     audio.row=null
+     voice=false
+     controls(text)
+     note(answer.message||(slow?'Ответ задержался. Повтори отправку.':'Не удалось получить ответ. Повтори отправку.'))
+     return
+   }
+   const old=game.trust
+   audio.mark('ai_first_result')
+   game=answer.game
+   audio.mark('evaluation_confirmed')
+   call(game.history.at(-1).reply,false,old)
+ },slow?3200:0)
+}
 
 function result(){
  reset()
  const win=game.result==='win'
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама пока верит звонящему')+'</h2><p>'+(win?'Мама успокоилась и решила проверить всё сама.':'Четыре попытки закончились. В такой ситуации легко растеряться. Давай посмотрим, что можно сказать иначе.')+'</p><div class="stack">'+btn('review','Посмотреть разбор')+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ const comparison=previousResult===null?'':'<p class="meta">К прошлой попытке · '+points(game.trust-previousResult)+'</p>'
+ previousResult=game.trust
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Звонок прерван. Теперь можно самим связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
- const h=game.history,best=h.reduce((a,b)=>Math.abs(a.delta)>=Math.abs(b.delta)?a:b)
+ const h=game.history,{best,issue,pivot,next}=rules.summarize(h)
+ const insights=[
+   best&&'Лучший ход — '+best.turnId+'. Помогает '+best.strength+'.',
+   pivot&&pivot!==best&&'Перелом на ходу '+pivot.turnId+' — '+pivot.focus.toLowerCase()+'.',
+   issue&&'Обрати внимание на ход '+issue.turnId+'. '+issue.focus+'.'
+ ].filter(Boolean).join(' ')
  const cards=h.map((v,i)=>{
   const before=v.trust-v.delta
   const change=v.delta?before+'% → '+v.trust+'%':v.trust+'%'
-  return `<details class="turn" ${v===best?'open':''}>
+  return `<details class="turn" ${v===(issue||best||h[0])?'open':''}>
   <summary><span class="turnNo">Ход ${i+1}</span>
-  <span class="trend ${tone(v.delta)}">${diff(v.delta)}</span>
+  <span class="trend ${tone(v.delta)}">${diff(v.delta)} · ${points(v.delta)}</span>
   <span class="values" aria-label="Доверие до ответа ${before}%, после ответа ${v.trust}%">${change}</span>
   <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <div class="bodyTurn"><div class="quote"><strong>Ты</strong><span>${safe(v.text)}</span></div>
   <div class="quote"><strong>Мама</strong><span>${safe(v.reply)}</span></div>
-  <div class="reason"><strong>Почему так</strong><p>${v.why}</p></div>
-  <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${v.tip}</p></div></div></details>`
+  <div class="reason"><strong>Почему так</strong><p>${safe(v.why)}</p></div>
+  <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${safe(v.tip)}</p></div></div></details>`
  }).join('')
  show(`<div class="review"><h2>Разбор разговора</h2>
  <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
+ <p>${safe(insights)}</p><div class="tip"><strong>На следующую тренировку</strong><p>${safe(next)}</p></div>
  <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
  ${cards}<div class="stack">${btn('family','Семейное кодовое слово')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
  $('#family').onclick=family;$('#again').onclick=intro}
@@ -874,12 +893,12 @@ function family(){
  function update(){
   $('#notice').style.color='';note('')
   const value=word.value.trim(),include=check.checked&&!!value
-  state.textContent=!check.checked?'В памятке нет кодового слова.':include?'Слово видно в памятке. Отправляй её только близким.':'Введи слово или сгенерируй вариант.'
+  state.textContent=!check.checked?'В памятке нет кодового слова.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Введи слово или сгенерируй вариант.'
   state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
   memo.textContent='Мам, давай договоримся об одном правиле ❤️\n\nЕсли тебе позвонят от моего имени и попросят деньги или скажут, что я в беде, не торопись. '+(include?'Наше семейное слово — «'+value+'».':'О семейном слове договоримся лично.')+'\n\nДаже если назовут правильное слово, положи трубку и сама перезвони мне по знакомому номеру.\n\nЛюблю тебя. Береги себя!'
  }
- word.oninput=check.onchange=update;update()
-  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
+ word.oninput=()=>{check.checked=false;update()};check.onchange=update;update()
+  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;check.checked=false;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
 
  function ready(){
   update()
@@ -909,5 +928,9 @@ function family(){
  for(const k of ['wa','tg','sms'])$('#'+k).onclick=()=>messenger(k)
  if($('#share'))$('#share').onclick=async()=>{if(!ready())return;try{await navigator.share({text:memo.textContent})}catch(e){if(e.name!=='AbortError')note('Не удалось поделиться. Скопируй текст.')}}
  $('#again').onclick=intro;$('#review').onclick=review}
+</script>
+<script type="module">
+import * as gameRules from './game/round.mjs'
+rules=gameRules
 intro()
 </script></html>

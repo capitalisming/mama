@@ -5,7 +5,8 @@ const types = {html:'text/html; charset=utf-8',js:'text/javascript',mp3:'audio/m
 function server(port=0) {
   const app = http.createServer((req,res) => {
     const file = req.url.split('?')[0].replace(/^\/$/,'/index.html')
-    const type = types[file.split('.').pop()]
+    const type = file==='/game/balance.json' ? 'application/json' :
+      file.endsWith('.mjs') && file.startsWith('/game/') ? types.js : types[file.split('.').pop()]
     if (!/^\/([\w-]+\/)*[\w-]+[\w.-]*$/.test(file) || !type || file.startsWith('/tests/')) {
       res.writeHead(404).end()
       return
