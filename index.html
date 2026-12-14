@@ -1,0 +1,441 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мам, положи трубку</title>
+<style>
+:root{--bg:#fcfcfa;--wash:#efeee9;--panel:#ffffffd9;--up:white;--ink:#20211f;--sub:#515350;--muted:#62645f;--line:#dedfd9;--edge:#888a84;--active:#30322f;--accent:#242523;--audio:#39567f;--focus:#305cac;--good:#15684d;--bad:#ad4137;--warn:#896122;--positive:#37876d;--negative:#d68173;--display:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;--body:"Segoe UI",Arial,sans-serif;--mono:Consolas,monospace;--shadow:0 4px 14px #2929140a,0 1px 3px #2221;--lift:0 9px 24px #15161026;--float:0 16px 44px #29291412;--modal:0 22px 80px #2223;--fast:120ms;--normal:210ms;--slow:420ms;--enter:cubic-bezier(.2,.8,.2,1);--exit:cubic-bezier(.4,0,1,1);--ease:ease-in-out;--r:14px;--pad:24px}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px/1.48 var(--body);background:radial-gradient(ellipse at 50% 44%,var(--wash),transparent 48%),var(--bg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:anywhere}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(#63635438 .8px,transparent 1px) center/9px 9px;mask-image:radial-gradient(ellipse at left 50%,black,transparent 24%),radial-gradient(ellipse at right 42%,black,transparent 22%)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{padding:20px 4vw}header{padding-top:max(18px,env(safe-area-inset-top));font-size:16px;font-weight:600;letter-spacing:-.03em}footer{font:13px var(--mono);color:var(--muted);padding-bottom:max(18px,env(safe-area-inset-bottom))}
+svg{width:21px;height:21px;flex:none}header .brand svg{width:34px;height:34px}
+button,input,textarea{font:inherit;color:inherit}button,summary,label{cursor:pointer}button,input,textarea,dialog,.surface{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 18px;font-weight:500;font-size:16px;transition:transform var(--fast),background var(--normal),box-shadow var(--normal)}
+button:hover{background:white;box-shadow:var(--lift);transform:translateY(-1px)}button:active{transform:scale(.966);box-shadow:inset 0 3px 7px #0002}button:disabled{opacity:.6;cursor:default;transform:none}button.icon{width:46px;padding:0;border-radius:50%}.primary{background:var(--ink);color:white;border-color:transparent;box-shadow:var(--lift);padding:16px 28px;min-height:58px;font-size:18px;gap:14px}.primary:hover{background:var(--active)}.link{background:none;box-shadow:none;border:0;color:var(--sub);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}main{width:min(94%,860px);text-align:center;margin:auto;padding:12px 0 24px}section,dialog[open],details[open] p,.appear{animation:enter var(--slow) var(--enter)}@keyframes enter{from{opacity:0;transform:translateY(7px)}}
+h1,h2{font-family:var(--display);font-weight:300;line-height:1.08;letter-spacing:-.055em;margin:0 0 20px;text-wrap:balance}h1{font-size:clamp(42px,5.6vw,86px)}h2{font-size:clamp(34px,4vw,56px)}
+p{max-width:540px;margin:0 auto 20px;color:var(--sub);text-wrap:pretty}.lead{font-size:clamp(17px,1.5vw,22px);max-width:28em;letter-spacing:-.018em;margin-bottom:28px}strong{font-weight:600;color:var(--ink)}small,.hint{font-size:14px;color:var(--muted)}.hint{margin:14px auto 0;display:flex;gap:6px;align-items:center;justify-content:center}.hint svg{width:16px}
+.art{position:relative;height:clamp(190px,31vh,360px);margin:0 auto 12px;pointer-events:none}.art canvas{width:100%;height:100%;animation:enter .7s var(--enter)}.art:after{content:"";position:absolute;bottom:2%;left:36%;width:28%;height:6%;background:#302d2233;border-radius:50%;filter:blur(10px)}
+.surface,dialog{padding:var(--pad);max-width:min(100%,540px);margin:16px auto;border-radius:22px;box-shadow:var(--float);backdrop-filter:blur(10px)}dialog{margin:auto;width:min(92%,460px);box-shadow:var(--modal);color:inherit;background:white}dialog::backdrop{background:#181a1744}
+.stack{display:grid;gap:12px;max-width:440px;margin:auto}.stack p{margin-bottom:4px}input:not([type=checkbox]),textarea{width:100%;padding:12px 15px;border-color:var(--edge);background:white;min-width:0}textarea{resize:vertical;display:block;margin-bottom:10px}label{display:flex;gap:9px;align-items:center;font-size:15px;min-height:44px}input[type=checkbox]{width:19px;height:19px;accent-color:var(--ink)}
+.call{max-width:560px;margin:auto}.call h2{margin:0}.meta{font:14px var(--mono);color:var(--sub)}.call .art{height:clamp(88px,17vh,210px);margin:0}.caption{font-size:clamp(18px,1.6vw,24px);line-height:1.32;min-height:2.7em;display:grid;align-items:center;margin:6px 0 0}.meter{margin:12px auto 18px;padding:14px 20px}.bar{height:10px;border-radius:10px;background:var(--negative);position:relative;margin:10px 0}.bar i{display:block;height:100%;background:var(--positive);border-radius:10px;transition:width .65s var(--enter)}.bar:after{content:"";height:18px;position:absolute;left:80%;top:-4px;width:3px;background:#222;outline:1px solid white}.num{font:600 24px var(--mono)}.good{color:var(--good)}.bad{color:var(--bad)}.wave{display:flex;height:30px;gap:3px;justify-content:center;align-items:center;color:var(--audio)}.wave i{width:3px;background:currentColor;height:4px;border-radius:4px;transition:height 90ms}.talking i{animation:talk .65s ease-in-out infinite alternate;animation-delay:var(--delay)}@keyframes talk{to{height:var(--peak)}}
+#mic{width:84px;height:84px;border-radius:50%;touch-action:none;user-select:none;-webkit-touch-callout:none;margin:6px auto;display:flex}#mic svg{width:32px;height:32px}#mic.live{background:var(--audio);box-shadow:0 0 0 8px #39567f22}details{text-align:left}summary{padding:10px 0;min-height:46px}details p{margin:10px 0}.memo{text-align:left;white-space:pre-line;user-select:text}.center{justify-content:center;flex-wrap:wrap}#notice{color:var(--bad);font-size:15px}#notice:not(:empty){margin:8px auto}main:focus{outline:none}
+@media(min-width:1700px){.call{max-width:660px;font-size:21px}.num{font-size:32px}small,.hint,.meta{font-size:17px}}
+@media(max-width:600px){:root{--pad:16px}header,footer{padding-inline:16px;font-size:13px}.brand{gap:6px}header .brand svg{width:26px}.row{gap:6px}main{width:92%}.art{height:min(30vh,54vw)}h1{font-size:clamp(40px,12vw,56px)}.lead{max-width:22em}.meter{padding:12px}.meta,footer{font-size:12px}.call .art{height:115px}.call small{font-size:13px}.hint{font-size:13px}.primary{padding:14px 20px}button{padding:10px 12px}footer{justify-content:center}footer span:last-child{display:none}}
+@media(max-height:740px){header,footer{padding-block:8px}.art{height:24vh}main{padding:4px 0 10px}.call .art{height:74px}.meter{margin:6px auto;padding-block:8px}#mic{width:64px;height:64px}.lead,h1,h2{margin-bottom:12px}.hint{margin-top:6px}body:has(.call) footer{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.call .art{background:radial-gradient(ellipse closest-side,color-mix(in srgb,#e2d6ca var(--warmth),#e2e6ed),transparent)}
+#controls{min-height:90px}.wave{margin:auto}.call>.row{flex-wrap:wrap}.meter .row{flex-wrap:wrap}.call .link{padding-inline:8px}
+@media(max-width:360px){header{padding-inline:10px}.brand{max-width:144px;line-height:1.2}.wave{gap:2px}.call .meta,.call .link{font-size:12px}.meter .num{font-size:20px}.call small{font-size:12px}.meter .row{gap:4px}.call .art{height:62px}.lead{font-size:16px}.call .caption{font-size:17px}.call .row{gap:4px}.hint{font-size:12px}}
+@media(max-height:800px){body:has(.call) footer{display:none}.call .art{height:12vh}.call .meter{margin-block:6px}.call .caption{min-height:0}}
+footer{justify-content:flex-end}
+#help svg{width:24px;height:24px}
+main:has(#review) .art{height:clamp(238px,37dvh,425px);margin-bottom:18px}
+main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
+.review{max-width:640px;margin:auto;text-align:left}
+.review h2{text-align:center;margin-bottom:28px}
+.overview,.turn{background:#ffffffeb;border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 16px #24261f06}
+.overview{padding:18px 24px;background:#f5f7f3}
+.overview b{font:500 32px/1.1 var(--body);letter-spacing:-.04em}
+.track{height:8px;background:#dedfd9;position:relative;border-radius:10px;margin:16px 0 10px}
+.track i{display:block;height:100%;border-radius:10px;background:#367861}
+.track:after{content:"";position:absolute;left:80%;top:-4px;width:2px;height:16px;background:#282d27;outline:1px solid #fff}
+.historyTitle{margin:26px 2px 12px}
+.turn{margin-bottom:10px;overflow:hidden}
+.turn[open]{box-shadow:0 8px 24px #24261f0a}
+.turn summary{padding:18px 22px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:16px;list-style:none}
+.turn summary::-webkit-details-marker{display:none}
+.turn summary:hover{background:#f9f9f6}
+.turn summary:focus-visible{outline-offset:-4px;border-radius:17px}
+.turnNo,.values{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trend{font-size:14px;padding:4px 10px;border-radius:9px;justify-self:start}
+.neutral{color:#545651}.trend.neutral{background:#f0f0ed}.trend.good{background:#e7f4ed}.trend.bad{background:#fcece8}
+.arrow{color:#646661;transition:transform .2s}.turn[open] .arrow{transform:rotate(180deg)}
+.bodyTurn{margin:0 22px;padding:18px 0 22px;border-top:1px solid #eaeae6;font-size:16px}
+.quote{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-bottom:12px}
+.quote strong{color:var(--muted);font-size:15px}
+.reason{margin:18px 0 16px;padding-top:16px;border-top:1px solid #eaeae6}
+.bodyTurn p{margin:4px 0 0;max-width:none}
+.tip{border-radius:13px;background:#eff5f1;padding:14px 16px}
+.tip strong{color:#22604b}.tip p{color:#263c33}.review .stack{margin-top:26px}
+@media(max-width:555px){
+.review h2{margin-bottom:18px}.turn summary{grid-template-columns:1fr auto auto;gap:6px 10px;padding:14px 16px}
+.trend{grid-row:2;grid-column:1/3;font-size:13px}.arrow{grid-column:3;grid-row:1/3}
+.overview{padding:16px}.overview b{font-size:26px}.bodyTurn{margin:0 16px;padding:14px 0}
+.quote{grid-template-columns:1fr;gap:2px}.values,.turnNo{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.arrow{transition:none}}
+.familyBox{max-width:540px;margin:auto;text-align:left}
+.familyBox .editWord{display:flex;align-items:stretch;gap:8px}
+.familyBox .editWord button{white-space:nowrap;font-size:15px;padding:10px 14px}
+.familyBox label{position:relative;margin:8px 0 0;gap:12px;font-size:16px}
+.familyBox #include{position:absolute;opacity:0;width:24px;height:24px;margin:0}
+.tick{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;border:1.5px solid #777b76;background:#fff;flex:none;transition:background .15s}
+.tick svg{visibility:hidden;width:17px;height:17px}
+#include:checked+.tick{background:#206749;border-color:#206749;color:#fff}
+#include:checked+.tick svg{visibility:visible}
+#include:focus-visible+.tick{outline:3px solid var(--focus);outline-offset:3px}
+#wordState{display:block;margin:0 0 10px 35px}
+.familyBox .memo{margin:14px 0 18px;font-size:16px}
+.familyBox .routes{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.routes button{padding:12px 4px;gap:7px;font-size:15px}
+.routes svg{width:23px;height:23px}
+#wa svg{color:#128849}#tg svg{color:#167fb9}#sms svg{color:#49608a}
+.familyBox .actions{display:flex;gap:10px}
+.actions button{flex:1;min-height:50px;font-size:16px;padding:10px}
+.familyBox #notice{text-align:center}
+.launch{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#222;color:white;border-radius:14px;padding:14px;margin:10px 0}
+@media(max-width:480px){.familyBox .editWord{display:grid}.routes button{font-size:14px;flex-direction:column}.actions button{font-size:15px}.familyBox .memo{padding:16px}}
+</style>
+<header><div class="row brand"></div><div class="row"><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
+<main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
+<script>
+
+const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
+const paths={logo:'M2 10v4m4-9v14m4-17v20m4-15v10m4-13v16m4-11v6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 6q0-3 1-3Z',help:'M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',stop:'M6 6h12v12H6Z'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='help'?2:1.8)+'"><path d="'+paths[k]+'"/></svg>'
+const btn=(id,t,c='primary')=>'<button id="'+id+'" class="'+c+'">'+t+'</button>',art='<div class="art"><canvas aria-hidden="true"></canvas></div>',notice='<div id="notice" role="status"></div>',wave='<div class="wave" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="--delay:-'+(i*47%620)+'ms;--peak:'+(9+17*Math.sin(i*7)**2)+'px"></i>').join('')+'</div>'
+const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+$('.brand').innerHTML=icon('logo')+'Голосовой тренажёр'
+let stopHandset=()=>{},inputLevel=0
+function draw(){
+ stopHandset()
+ const c=$('canvas');if(!c)return
+ const hanging=!!$('#review')
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,3),s=Math.min(w/520,h/(hanging?540:312))
+ if(!s)return
+ c.width=Math.round(w*d);c.height=Math.round(h*d)
+ const ctx=c.getContext('2d');ctx.scale(s*d,s*d);ctx.translate(w/s/2,h/s/2)
+ let seed=39;const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const m=document.createElement('canvas');m.width=600;m.height=360
+ const g=m.getContext('2d');g.translate(300,143);
+ const path=new Path2D('M-200 40 Q-202 -17 -157 -42 C-93 -78 93 -78 157 -42 Q202 -17 200 40 L103 40 L95 2 Q91 -18 63 -20 Q0 -26 -63 -20 Q-91 -18 -95 2 L-103 40Z')
+ let grad=g.createLinearGradient(0,-68,0,40)
+ ;[[0,'#555'],[.12,'#bbb'],[.32,'#666'],[.49,'#191919'],[.61,'#333'],[1,'#080808']].forEach(([a,b])=>grad.addColorStop(a,b))
+ g.fillStyle=grad;g.fill(path)
+ for(let k of [-1,1]){g.save();g.scale(k,1);g.fillStyle='#222';g.beginPath();g.roundRect(94,36,114,27,10);g.fill();g.fillStyle='#aaa';g.fillRect(97,40,108,4);g.fillStyle='#555';g.beginPath();g.ellipse(151,62,48,5,0,0,7);g.fill();g.restore()}
+ const px=g.getImageData(0,0,600,360).data
+
+ const cells=[],dust=[],wire=[],ink=['#191a1a','#56677d','#897453'],ramp='·.:+=*%#@▓█'
+ for(let y=-75;y<=75;y+=5)for(let x=-214;x<=214;x+=4){
+   const i=((y+143)*600+x+300)*4
+   const v=1-px[i]/300
+   if(!px[i+3])continue
+   const a=rand()
+   cells.push({x,y,shade:Math.min(10,Math.floor(v*9+rand()*2)),color:a<.13?1:a<.29?2:0,
+    alpha:Math.min(1,v*(.68+.65*rand())),phase:rand()*6.28,offset:rand()*95,delay:rand()*.27})
+ }
+ const edge=w/(2*s)
+ for(let i=0;i<205;i++)dust.push([(rand()*2-1)*edge,rand()*266-133,rand()*6.28])
+ const len=Math.max(190,Math.min(570,edge-110))
+ for(let i=0;i<len*1.6;i++)wire.push([i/(len*1.6),rand()])
+ const callView=$('.call'),home=$('#start'),bars=$('.wave'),media=window.matchMedia('(prefers-reduced-motion: reduce)')
+ const clamp=n=>Math.max(0,Math.min(1,n))
+ const burst=t=>t<=0||t>=.48?0:Math.sin(t*Math.PI/.48)**2
+ let level=0,raf=0,previous=-100,origin=performance.now()
+ if(hanging){origin=c.hangStart??origin;c.hangStart=origin}
+ ctx.font='bold 6px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
+ function glyph(x,y,char,a,k=0){
+  ctx.fillStyle=ink[k];ctx.globalAlpha=clamp(a);ctx.fillText(char,x,y)
+ }
+ function paint(t,still){
+   ctx.clearRect(-edge-2,-h/s/2-2,2*edge+4,h/s+4)
+   const speaking=callView&&bars?.classList.contains('talking')
+   const signal=callView?Math.max(inputLevel,speaking ? .54+.25*Math.sin(t*14)+.16*Math.sin(t*24):0):0
+   level+= (signal-level)*(signal>level ? .55:.22)
+   const cycle=t%3.8,ring=home&&!still?burst(cycle-.72)+burst(cycle-1.34):0
+   const voice=still?0:level
+   const lift=still?0:home?Math.sin(2*Math.PI*cycle/3.8)*4+ring*10:voice*9
+   const q=still?1:clamp(t/.84),fall=q*q*(3-2*q)
+   const age=Math.max(0,t-.6)
+   const swing=still?0:Math.sin(age*5.3)*.34*Math.exp(-age*1.35)+.046*Math.sin(age*3.1)
+   const tilt=hanging?-.34+fall*(Math.PI/2+.34+swing):-.34+(still?0:ring*.094*Math.sin(40*cycle)+voice*.045*Math.sin(t*9))
+   const dx=hanging?fall*(23-245*Math.sin(swing)):ring*3*Math.sin(cycle*44)
+   const dy=hanging?-48+66*fall-245*fall*(1-Math.cos(swing))-(still?0:8*Math.sin(age*10)*Math.exp(-age*2.2)):-lift-6
+   const cs=Math.cos(tilt),sn=Math.sin(tilt)
+   for(const [x,y,p] of dust)glyph(x,y+Math.sin(p+t*1.65)*4,p<3?'·':'+',.11+.09*Math.cos(p+t*1.65))
+   // The first coil follows the end of the receiver. Further coils lag behind.
+   const ax=dx-191*cs-23*sn,ay=dy-191*sn+23*cs
+   if(hanging){
+    const top=-h/(2*s)-12, left=-edge*(1-fall), length=Math.hypot(ax-left,ay-top)
+    const turns=Math.max(4,length/14)
+    for(let i=0;i<=turns*18;i++){
+     const u=i/(turns*18),a=2*Math.PI*i/18
+     const rad=8*Math.min(1,8*u)
+     const x=ax+(left-ax)*u+rad*Math.sin(a)+(1-fall)*Math.sin(u*Math.PI)*24
+     const y=ay+(top-ay)*u+rad*.68*Math.cos(a)+(1-fall)*Math.sin(u*Math.PI)*60
+     glyph(x,y,i%3?'%':'#',.5+.22*Math.cos(a))
+    }
+   }else for(const [u,p] of wire){
+    const a=u*len*.45,r=9*Math.min(1,u*15)
+    const x=ax-u*len+r*Math.cos(a)
+    const y=ay+Math.sin(u*5.4)*34-92*u+r*Math.sin(a)+Math.sin(t*9-u*15)*(ring*9+voice*6)*u
+    glyph(x,y,p<.5?'#':'%',(.52+.4*p)*(1-u)**1.45*clamp(t*3))
+   }
+   for(const q of cells){
+    const f=still||!home?0:(1-clamp((t-q.delay)/.58))**3
+    const x=q.x*cs-q.y*sn+dx,y=q.x*sn+q.y*cs+dy
+    const shine=Math.exp(-(((q.x+300-cycle*174)/45)**2))
+    const flow=shine*.45+voice*.44+ring*.3
+    const swap=Math.sin(q.phase+t*12)>1-flow
+    glyph(x+Math.cos(q.phase)*q.offset*f,y+Math.sin(q.phase)*q.offset*f,
+     ramp[swap?Math.max(0,q.shade-2):q.shade],q.alpha*(1-f),swap?1:q.color)
+   }
+   for(const k of [-1,1])for(let j=-1;j<=1;j++){
+    const a=tilt-k*.58+j*.46,amp=ring+voice
+    for(let i=0;i<11;i++){
+     const r=14+i*1.65+amp*6
+     glyph(dx+k*(204*cs+r*Math.cos(a))+12*sn,dy+k*(204*sn+r*Math.sin(a))-12*cs,i<7?'#':'+',home ? .32+amp*.65:amp)
+    }
+   }
+   ctx.globalAlpha=1
+ }
+ function frame(now){
+   if(now-previous>=1000/36){paint((now-origin)/1000,false);previous=now}
+   raf=requestAnimationFrame(frame)
+ }
+ function resume(){
+   cancelAnimationFrame(raf)
+   if(document.hidden)return
+   if(media.matches||(!home&&!callView&&!hanging)){paint(2,true);return}
+   raf=requestAnimationFrame(frame)
+ }
+ stopHandset=()=>{cancelAnimationFrame(raf);media.removeEventListener('change',resume);document.removeEventListener('visibilitychange',resume)}
+ media.addEventListener('change',resume);document.addEventListener('visibilitychange',resume);resume()
+}
+window.addEventListener('resize',draw)
+function show(markup){main.innerHTML='<section>'+markup+'</section>';draw();main.focus({preventScroll:true});scrollTo(0,0)}
+function note(t){if($('#notice'))$('#notice').textContent=t}
+function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
+$('#help').innerHTML=icon('help')
+$('#help').title='Как играть'
+$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. В демо тренажёр оценивает ключевые слова. Ответы мамы написаны заранее, интонация не оценивается.')
+const engine={
+ start(){return {trust:30,history:[],emotion:'Напугана',result:null}},
+ step(state,text){
+ if(state.result||!text.trim())return state
+ const t=text.toLowerCase().replaceAll('ё','е'),same=state.history.some(h=>h.text.toLowerCase()===t)
+ const harsh=/дура|глупая|заткни|немедленно|быстро|хватит|ты что|с ума/.test(t)
+ const care=/рядом|понимаю|люблю|страшно|волну|пережива|вместе|спокойно|не бой|успокой|выдох/.test(t)
+ const plan=/перезвон|позвон|провер|наберем|набери|на карте|сами свяж/.test(t)
+ const stop=/положи|клади|отключи|заверш|прерви|сброс|не (говори|называй|сообщай|диктуй|передавай|давай)|останов|подожди|пауза/.test(t)
+ const risky=/не (клади|завершай|отключай)|продиктуй|назови код|скажи код|сообщи код|диктуй код/.test(t.replace(/не (продиктуй|назови|скажи|сообщи|диктуй)/g,''))
+ const advice=['Мам, я рядом. Понимаю, как тебе страшно.','Давай положим трубку и сами позвоним в банк.','Мам, пока ничего не говори. Давай вместе разберёмся.']
+ let [points,reply,why,tip]=risky?[-20,'Значит, всё-таки назвать цифры?','Мама услышала разрешение передать код.',advice[2]]:harsh?[-10,'Не дави на меня, я и так боюсь!','Резкий приказ усилил тревогу.',advice[0]]:same?[0,'Я слышала. А дальше что делать?','Повтор не дал маме новой опоры.',advice[1]]:care||stop||plan?[Math.min(35,15*+care+15*+stop+20*+plan),plan?'А если мы сами позвоним, там смогут проверить?':stop?'Подожди, я пока ничего им не сказала. А вдруг кредит настоящий?':'Спасибо, что ты рядом. Я так растерялась…',[care?'Мама почувствовала поддержку.':'',stop?'Пауза снимает спешку.':'',plan?'Конкретный план помогает вернуть контроль.':''].join(' '),!care?advice[0]:!plan?advice[1]:'Останься рядом, пока мама сама проверяет звонок.']:[0,'Я не понимаю… Мне ведь сказали, что времени мало.','Маме всё ещё непонятно, что делать прямо сейчас.',advice[2]]
+ const trust=Math.max(0,Math.min(100,state.trust+points)),result=trust>=80?'win':state.history.length===3?'loss':null
+ if(result==='win')reply='Всё, я положила трубку. Спасибо, что ты рядом!'
+ if(result==='loss')reply='Я всё ещё боюсь, что на меня оформят кредит…'
+ const emotion=result==='win'?'Испытывает облегчение':trust<25?'Напугана':trust<35?'Встревожена':trust<40?'Растеряна':trust<50?'Сомневается':trust<60?'Начинает прислушиваться':trust<70?'Успокаивается':'Доверяет тебе'
+ return {trust,result,emotion,history:[...state.history,{text,reply,trust,delta:trust-state.trust,why,tip}]}
+ }}
+
+let game,sound=true,voice=false,toggle=false,epoch=0,release=()=>{},stopSpeech=()=>{},cancelInput=()=>{},fault=new URLSearchParams(location.search).get('fault')
+function fail(name){if(fault===name){fault=null;return true}return false}
+function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
+soundIcon()
+$('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
+function speak(t,caller,done){
+ if(!sound||!window.speechSynthesis){if(sound)note('Озвучка недоступна. Читай субтитры.');done();return}
+ const synth=window.speechSynthesis,u=new SpeechSynthesisUtterance(t),el=$('.wave')
+ u.lang='ru-RU';u.rate=caller?1.04:.96;u.pitch=caller?.78:1.11
+ const voices=synth.getVoices().filter(v=>v.lang.startsWith('ru'))
+ if(voices.length)u.voice=voices[caller?0:voices.length-1]
+ let finished=false,timer
+ function finish(error=false){if(finished)return;finished=true;clearTimeout(timer);stopSpeech=()=>{};el.classList.remove('talking');if(error)note('Нет озвучки. Продолжай по субтитрам.');done()}
+ stopSpeech=()=>{finish();synth.cancel()}
+ u.onstart=()=>{if(finished)return;el.classList.add('talking');clearTimeout(timer);timer=setTimeout(stopSpeech,18000)}
+ u.onend=()=>finish();u.onerror=()=>finish(true);timer=setTimeout(()=>{finish(true);synth.cancel()},3500)
+ try{synth.speak(u)}catch{finish(true)}
+}
+function reset(){epoch++;cancelInput();release();stopSpeech()}
+function intro(){reset();game=engine.start();voice=false
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'Можно отвечать голосом или текстом</div>')
+ $('#start').onclick=prepare}
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+async function monitor(id,signal,lost){
+ if(fail('mic')||!navigator.mediaDevices)throw Error()
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ const stop=()=>stream.getTracks().forEach(t=>t.stop())
+ if(id!==epoch){stop();return}
+ let context,frame;release=()=>{inputLevel=0;cancelAnimationFrame(frame);stop();context?.close().catch(()=>{});release=()=>{}}
+ try{
+ context=new AudioContext();const analyser=context.createAnalyser();analyser.fftSize=1024
+ context.createMediaStreamSource(stream).connect(analyser)
+ stream.getAudioTracks()[0].onended=()=>{if(id===epoch)lost()}
+ const data=new Uint8Array(1024),bars=[...document.querySelectorAll('.wave i')]
+ let count=0
+ function tick(){analyser.getByteTimeDomainData(data);let sum=0
+ bars.forEach((b,i)=>{let a=0;for(let j=0;j<27;j++)a+=Math.abs(data[i*27+j]-128);sum+=a;b.style.height=Math.min(29,3+a/6)+'px'})
+ inputLevel=Math.min(1,Math.max(0,(sum-950)/8500))
+ if(sum>2600&&++count===4)signal()
+ if(id===epoch)frame=requestAnimationFrame(tick)}
+ tick()
+ }catch(e){release();throw e}
+}
+function prepare(){reset()
+ show('<div class="stack"><h2>Проверим звук?</h2><p>Микрофон нужен, чтобы говорить с мамой. Для распознавания браузер может отправлять речь своему сервису. Не называй реальные коды и данные карты.</p>'+wave+'<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+btn('type','Продолжить текстом','')+btn('back','Назад','link')+'</div>')
+ $('#back').onclick=intro;$('#type').onclick=()=>begin(false)
+ const b=$('#test'),label=$('#check')
+ b.onclick=async()=>{
+ const id=++epoch;b.disabled=true;label.textContent='Разреши доступ к микрофону'
+ function error(msg){if(epoch!==id)return;epoch++;release();label.textContent=msg;b.disabled=false;b.textContent='Проверить ещё раз'}
+ try{
+ await monitor(id,()=>{if(!Recognition)return error('Браузер не поддерживает распознавание. Выбери текст.');label.textContent='Отлично, тебя слышно!';b.disabled=false;b.textContent='Начать звонок';b.onclick=()=>begin(true)},()=>error('Микрофон отключился. Подключи его заново.'))
+ if(id===epoch){label.textContent='Скажи пару слов для проверки';setTimeout(()=>{if(id===epoch&&b.disabled)error('Нет сигнала. Проверь микрофон и повтори.')},12000)}
+ }catch(e){error(e.name==='NotAllowedError'?'Доступ закрыт. Разреши микрофон в браузере.':'Микрофон недоступен. Проверь подключение.')}}
+}
+const scam='На ваше имя оформляют кредит на 300 000 сомов. Нужно срочно его отменить.'
+function begin(v){reset();voice=v;call(scam,true)}
+const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
+const tone=d=>d>0?'good':d<0?'bad':'neutral'
+function call(line,caller=false,old=game.trust){
+ const id=++epoch,n=game.history.length,last=game.history.at(-1)
+ show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit','Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие к тебе</strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
+ $('.wave').style.color=caller?'var(--bad)':'var(--good)'
+ requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
+ $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
+ const box=$('#controls')
+ box.innerHTML=btn('skip','Пропустить озвучку','link');$('#skip').onclick=()=>stopSpeech()
+ speak(line,caller,()=>{
+ if(epoch!==id)return
+ if(caller||game.result){
+ box.innerHTML=btn('next',caller?'К реплике мамы':'Узнать результат')
+ $('#next').onclick=()=>caller?call('Мне говорят, что нужен код из СМС. А если на меня и правда возьмут кредит?'):result()
+ }else controls()})
+}
+function controls(value=''){
+ const box=$('#controls')
+ if(!voice){
+ box.innerHTML='<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме?"></textarea><div class="row center">'+btn('send','Ответить маме')+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
+ const field=$('textarea');field.value=value
+ $('form').onsubmit=e=>{e.preventDefault();submit(field.value)}
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}}
+ $('#switch').onclick=()=>{if(!Recognition)return note('Здесь доступен только текстовый ввод.');voice=true;controls(field.value)}
+ return}
+ box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch','Написать','link')+'</div><small>Распознавание может использовать сервис браузера.</small>'
+ const b=$('#mic'),status=$('#status')
+ $('.wave').style.color='var(--audio)'
+ let rec,active=false,ending=false,started=0,timeout,transcript='',pointer
+ function label(t){status.textContent=t;b.setAttribute('aria-label',t)}
+ label(toggle?'Нажми и говори':'Зажми и говори')
+ function clear(){active=false;ending=false;clearTimeout(timeout);release();if(rec){rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{rec.abort()}catch{}}
+ document.querySelectorAll('.wave i').forEach(i=>i.style.height='');cancelInput=()=>{}}
+ function cancel(t){if(!active)return;epoch++;clear();controls(value);note(t)}
+ async function start(){
+ if(active)return
+ const id=++epoch;active=true;started=0;note('');label('Подключаем микрофон…');cancelInput=()=>cancel('Запись прервана. Попробуй ещё раз.')
+ timeout=setTimeout(()=>cancel('Нет доступа к микрофону. Проверь разрешения.'),10000)
+ try{
+ await monitor(id,()=>{},()=>cancel('Микрофон отключился. Подключи его снова.'))
+ if(id!==epoch||!active)return
+ rec=new Recognition();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true
+ rec.onstart=()=>{clearTimeout(timeout);started=Date.now();label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь');b.classList.add('live');b.innerHTML=icon('stop');timeout=setTimeout(end,25000)}
+ rec.onresult=e=>{transcript=Array.from(e.results,r=>r[0].transcript).join(' ').trim()}
+ rec.onerror=e=>cancel(e.error==='network'?'Нет связи с распознаванием. Попробуй ещё раз или напиши.':'Не удалось услышать речь. Проверь микрофон и повтори.')
+ rec.onend=()=>{if(!started||Date.now()-started<380||!transcript)return cancel('Речь не распознана. Попробуй ещё раз.');clear();submit(transcript)}
+ rec.start()
+ }catch{cancel('Не удалось подключить микрофон. Проверь доступ или напиши.')}}
+ function end(){if(!active||ending)return;if(!started||Date.now()-started<380)return cancel('Слишком коротко. Попробуй ещё раз.');ending=true;clearTimeout(timeout);release();label('Распознаём речь…');b.classList.remove('live');timeout=setTimeout(()=>cancel('Распознавание задержалось. Повтори или напиши.'),5000);try{rec.stop()}catch{cancelInput()}}
+ b.onpointerdown=e=>{if(e.button||toggle||active)return;pointer=e.pointerId;b.setPointerCapture(pointer);start()}
+ b.onpointerup=e=>{if(!toggle&&e.pointerId===pointer)end()}
+ b.onlostpointercapture=()=>{if(active&&!ending&&!toggle)cancelInput()};b.onpointercancel=()=>cancelInput();b.oncontextmenu=e=>e.preventDefault()
+ b.onkeydown=e=>{if(!toggle&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)start()}}
+ b.onkeyup=e=>{if(!toggle&&[' ','Enter'].includes(e.key)){e.preventDefault();end()}}
+ b.onclick=()=>{if(toggle)active?end():start()}
+ b.onblur=()=>{if(active&&!ending)cancelInput()}
+ $('#toggle').onclick=()=>{toggle=!toggle;controls(value)}
+ $('#switch').onclick=()=>{voice=false;controls(value)}
+}
+window.addEventListener('blur',()=>cancelInput())
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelInput();stopSpeech();if($('#test'))prepare()}})
+window.addEventListener('pagehide',reset)
+window.addEventListener('pageshow',e=>{if(e.persisted){intro();modal('Тренировка прервана','Начни заново. Предыдущие реплики не сохранены.')}})
+function submit(raw){
+ const text=raw.trim()
+ if(!text)return note('Добавь реплику, чтобы сделать ход.')
+ const id=++epoch;note('');$('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
+ const slow=fail('slow')
+ setTimeout(()=>{if(id!==epoch)return
+ if(slow||fail('network')||fail('reply')){note(slow?'Ответ задержался. Повтори отправку.':'Не удалось получить ответ. Повтори отправку.');voice=false;controls(text);return}
+ const old=game.trust;game=engine.step(game,text);call(game.history.at(-1).reply,false,old)
+ },slow?3200:450)}
+
+function result(){
+ const win=game.result==='win'
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама пока верит звонящему')+'</h2><p>'+(win?'Мама успокоилась и решила проверить всё сама.':'Четыре попытки закончились. В такой ситуации легко растеряться. Давай посмотрим, что можно сказать иначе.')+'</p><div class="stack">'+btn('review','Посмотреть разбор')+btn('again','Повторить тренировку','link')+'</div>')
+ $('#review').onclick=review;$('#again').onclick=intro}
+function review(){
+ const h=game.history,best=h.reduce((a,b)=>Math.abs(a.delta)>=Math.abs(b.delta)?a:b)
+ const cards=h.map((v,i)=>{
+  const before=v.trust-v.delta
+  const change=v.delta?before+'% → '+v.trust+'%':v.trust+'%'
+  return `<details class="turn" ${v===best?'open':''}>
+  <summary><span class="turnNo">Ход ${i+1}</span>
+  <span class="trend ${tone(v.delta)}">${diff(v.delta)}</span>
+  <span class="values" aria-label="Доверие до ответа ${before}%, после ответа ${v.trust}%">${change}</span>
+  <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <div class="bodyTurn"><div class="quote"><strong>Ты</strong><span>${safe(v.text)}</span></div>
+  <div class="quote"><strong>Мама</strong><span>${safe(v.reply)}</span></div>
+  <div class="reason"><strong>Почему так</strong><p>${v.why}</p></div>
+  <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${v.tip}</p></div></div></details>`
+ }).join('')
+ show(`<div class="review"><h2>Разбор разговора</h2>
+ <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
+ <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
+ <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
+ <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
+ ${cards}<div class="stack">${btn('family','Семейное кодовое слово')+btn('again','Повторить тренировку','link')}</div></div>`)
+ $('#family').onclick=family;$('#again').onclick=intro}
+function family(){
+ const badge=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+path+'</svg>'
+ const wa=badge('<path fill-rule="evenodd" d="M12 1a10.8 10.8 0 0 0-9.4 16.2L1 23l6-1.6A10.8 10.8 0 1 0 12 1Zm0 2a8.8 8.8 0 1 1-4.7 16.3l-3.4.9.9-3.3A8.8 8.8 0 0 1 12 3Z"/><path d="M8 6.5c.5-.3 1.2-.1 1.4.4l1 2.3c.2.4-.2.9-.9 1.7.7 1.6 2.1 2.8 3.9 3.5l1.2-1.4c.2-.2.5-.2.8-.1l2.4 1.2c.5.3 0 2.1-.7 2.6-2.4 1.9-7.7-1.5-9.9-5.2-1.1-1.8-1-3.7.8-5Z"/>')
+ const tg=badge('<path d="M21.8 3.4c.8-.3 1.3.2 1.1 1.3L19.6 20c-.2 1-1 1.2-1.8.7l-6-4.4c-.6-.5-.6-.9-.1-1.4l7.1-7.1c.4-.5.1-.6-.4-.3L8.6 14c-.5.4-1 .4-1.6.2l-5.2-1.6c-1.2-.4-1.1-1.1.1-1.6Z"/>')
+ const sms=badge('<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4ZM7 9h10M7 13h6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>')
+ show(`<h2>Договоритесь о семейном кодовом слове</h2>
+ <p>Выбери слово вместе с близкими. Оно поможет сделать паузу, но само по себе не гарантирует защиту.</p>
+ <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen','Предложить вариант','')}</div>
+ <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
+ <small id="wordState" role="status"></small>
+ <div class="surface memo" id="memo"></div>
+ <strong>Поделиться памяткой</strong>
+ <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
+ <div class="actions">${btn('copy','Скопировать')}${typeof navigator.share==='function'?btn('share','Ещё…',''):''}</div>
+ ${notice}</div>${btn('again','Повторить тренировку','link')}${btn('review','К разбору','link')}`)
+ const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
+ check.checked=false
+ function update(){
+  $('#notice').style.color='';note('')
+  const value=word.value.trim(),include=check.checked&&!!value
+  state.textContent=!check.checked?'В памятке нет кодового слова.':include?'Слово видно в памятке. Отправляй её только близким.':'Введи слово или сгенерируй вариант.'
+  state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
+  memo.textContent='Мам, давай договоримся об одном правиле ❤️\n\nЕсли тебе позвонят от моего имени и попросят деньги или скажут, что я в беде, не торопись. '+(include?'Наше семейное слово — «'+value+'».':'О семейном слове договоримся лично.')+'\n\nДаже если назовут правильное слово, положи трубку и сама перезвони мне по знакомому номеру.\n\nЛюблю тебя. Береги себя!'
+ }
+ word.oninput=check.onchange=update;update()
+  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;update();$('#gen').textContent='Другой вариант';word.focus()}
+
+ function ready(){
+  update()
+  if(check.checked&&!word.value.trim()){word.focus();return false}
+  return true
+ }
+ async function copy(){
+  try{await navigator.clipboard.writeText(memo.textContent);return true}
+  catch{
+   const r=document.createRange();r.selectNodeContents(memo);getSelection().removeAllRanges();getSelection().addRange(r)
+   try{if(document.execCommand('copy'))return true}catch{}
+   note('Скопируй выделенный текст вручную и вставь в чат.');return false
+  }
+ }
+ $('#copy').onclick=async()=>{if(ready()&&await copy()){$('#notice').style.color='var(--good)';note('Памятка скопирована')}}
+ async function messenger(key){
+  if(!ready())return
+  const encoded=encodeURIComponent(memo.textContent)
+  if(key==='wa'&&!check.checked){window.open('https://wa.me/?text='+encoded,'_blank','noopener,noreferrer');return}
+  if(key==='sms'&&!check.checked){location.href='sms:'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encoded;return}
+  const [name,app,web]={tg:['Telegram','tg://','https://web.telegram.org/'],wa:['WhatsApp','whatsapp://send','https://web.whatsapp.com/'],sms:['СМС','sms:',null]}[key]
+  const copied=await copy()
+  if(!memo.isConnected)return
+  dialog.innerHTML='<h2>'+name+'</h2><p>'+(copied?'Памятка скопирована. Выбери получателя, вставь текст и проверь его перед отправкой.':'Вернись к памятке, скопируй выделенный текст вручную и вставь его в чат.')+'</p>'+(copied?'<a class="launch" href="'+app+'">Открыть '+name+'</a>'+(web?'<a class="link" href="'+web+'" target="_blank" rel="noopener noreferrer">Открыть в браузере</a>':''):'')+'<div>'+btn('close','Вернуться','link')+'</div>'
+  $('#close').onclick=()=>dialog.close();dialog.showModal()
+ }
+ for(const k of ['wa','tg','sms'])$('#'+k).onclick=()=>messenger(k)
+ if($('#share'))$('#share').onclick=async()=>{if(!ready())return;try{await navigator.share({text:memo.textContent})}catch(e){if(e.name!=='AbortError')note('Не удалось поделиться. Скопируй текст.')}}
+ $('#again').onclick=intro;$('#review').onclick=review}
+intro()
+</script></html>
