@@ -126,7 +126,9 @@ header>.row:last-child{flex:none}
 @media(max-width:410px){header .brand{max-width:135px;line-height:1.2}header{padding-inline:10px}header .icon{width:44px;min-height:44px}header>.row:last-child{gap:4px}}
 @media(max-width:315px){header{flex-wrap:wrap}}
 /* Mobile layout and theme transition */
-body{background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 44%,var(--wash),transparent 48%)}
+body{background:var(--bg)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 50% 44%,#554a3011,transparent 48%)}
+[data-theme=dark] body:after{background:radial-gradient(ellipse at 50% 44%,#e6e6ff0a,transparent 48%)}
 header{padding-top:max(12px,env(safe-area-inset-top));padding-inline:max(4vw,env(safe-area-inset-left)) max(4vw,env(safe-area-inset-right))}
 main{max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)}
 body:has(.call) footer{display:none}
@@ -135,7 +137,7 @@ body:has(.call) footer{display:none}
 #send svg{width:20px}
 #matrix{pointer-events:none;position:fixed;inset:0;width:100%;height:100%;z-index:100;contain:strict}
 .morph body,.morph body :is(header,button,.surface,input,textarea,small,.turn,.overview,.tip,.link,.hint,.trend,p,strong,.meta,label){
- transition:color .31s ease,background-color .32s ease,border-color .32s ease,box-shadow .32s ease}
+ transition:color .22s cubic-bezier(.8,0,.2,1),background-color .22s cubic-bezier(.8,0,.2,1),border-color .22s ease,box-shadow .22s ease}
 .morph #theme svg{animation:roll .42s var(--enter)}
 @keyframes roll{from{opacity:.4;transform:rotate(-75deg) scale(.6)}}
 #quit{color:var(--bad);text-decoration:none;gap:6px}
@@ -254,6 +256,20 @@ button svg{width:20px;height:20px}
  .call .caption{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.morph #theme svg{animation:none}}
+.meter .row:first-child{flex-wrap:wrap}
+.meter .row:first-child small{margin-left:auto}
+.meter .row:first-child:has(small){justify-content:flex-start;gap:10px}
+@media(max-width:460px),(orientation:landscape) and (max-height:500px){
+ .meter:has(.row:first-child small) .toYou{display:none}
+ .meter .row:first-child:has(small){gap:7px}
+ .meter .row:first-child small{width:auto;font-size:12px}
+ .meter .row:first-child .num{font-size:19px}
+}
+@media(max-width:345px){
+ .meter .row:first-child:has(small){gap:5px}
+ .meter .row:first-child .num{font-size:17px}
+ .meter .row:first-child small{font-size:11px}
+}
 </style>
 <header><div class="row brand"></div><div class="row"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
@@ -517,7 +533,7 @@ const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизи
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
- show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие к тебе</strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
