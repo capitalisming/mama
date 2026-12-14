@@ -1,4 +1,11 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мам, положи трубку</title>
+<meta name="theme-color" content="#fcfcfa">
+<script data-bootstrap>
+try {
+ const selected=localStorage.getItem('mama-theme')
+ document.documentElement.dataset.theme=selected==='dark'||(selected!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'
+} catch {document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+</script>
 <style>
 :root{--bg:#fcfcfa;--wash:#efeee9;--panel:#ffffffd9;--up:white;--ink:#20211f;--sub:#515350;--muted:#62645f;--line:#dedfd9;--edge:#888a84;--active:#30322f;--accent:#242523;--audio:#39567f;--focus:#305cac;--good:#15684d;--bad:#ad4137;--warn:#896122;--positive:#37876d;--negative:#d68173;--display:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;--body:"Segoe UI",Arial,sans-serif;--mono:Consolas,monospace;--shadow:0 4px 14px #2929140a,0 1px 3px #2221;--lift:0 9px 24px #15161026;--float:0 16px 44px #29291412;--modal:0 22px 80px #2223;--fast:120ms;--normal:210ms;--slow:420ms;--enter:cubic-bezier(.2,.8,.2,1);--exit:cubic-bezier(.4,0,1,1);--ease:ease-in-out;--r:14px;--pad:24px}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px/1.48 var(--body);background:radial-gradient(ellipse at 50% 44%,var(--wash),transparent 48%),var(--bg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:anywhere}
@@ -82,17 +89,67 @@ main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 .familyBox #notice{text-align:center}
 .launch{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#222;color:white;border-radius:14px;padding:14px;margin:10px 0}
 @media(max-width:480px){.familyBox .editWord{display:grid}.routes button{font-size:14px;flex-direction:column}.actions button{font-size:15px}.familyBox .memo{padding:16px}}
+/* Black graphite theme */
+:root{color-scheme:light}
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#000;--wash:#09090b;--panel:#111113f5;--up:#18181b;--ink:#f6f6f5;--sub:#d0d0d4;--muted:#aaaab2;--line:#313136;--edge:#71717a;--active:#dedee2;--accent:#eee;--audio:#abcafa;--focus:#9bbfff;--good:#84dcb2;--bad:#ff9f97;--warn:#f0c285;--positive:#4caf89;--negative:#c56c67;--shadow:0 1px 0 #ffffff08 inset,0 3px 12px #0005;--lift:0 6px 24px #0009;--float:0 16px 40px #0006;--modal:0 24px 80px #000b
+}
+[data-theme=dark] body:before{background:linear-gradient(90deg,#ffffff09 1px,transparent 1px),linear-gradient(#ffffff09 1px,transparent 1px);background-size:16px 16px;mask-image:radial-gradient(ellipse at 50% 48%,#0001 10%,#0009 55%,#000 90%)}
+[data-theme=dark] button:hover,[data-theme=dark] .turn summary:hover{background:#212125}
+[data-theme=dark] .primary,[data-theme=dark] .launch{background:var(--ink);color:#101011}
+[data-theme=dark] .primary:hover,[data-theme=dark] .launch:hover{background:var(--active)}
+[data-theme=dark] dialog{background:#141416}
+[data-theme=dark] dialog::backdrop{background:#000b}
+[data-theme=dark] input:not([type=checkbox]),[data-theme=dark] textarea,[data-theme=dark] .tick{background:#09090b;color:var(--ink)}
+[data-theme=dark] ::placeholder{color:#a3a3ab}
+[data-theme=dark] .art:after{background:#c4cce11c;filter:blur(14px)}
+[data-theme=dark] .call .art{background:radial-gradient(ellipse closest-side,color-mix(in srgb,#2b231a var(--warmth),#171f30),transparent)}
+[data-theme=dark] .bar:after,[data-theme=dark] .track:after{background:#fff;outline-color:#000}
+[data-theme=dark] #mic.live{background:var(--audio);box-shadow:0 0 0 8px #96b9ff27}
+[data-theme=dark] .turn,[data-theme=dark] .overview{background:var(--panel);box-shadow:var(--shadow)}
+[data-theme=dark] .track,[data-theme=dark] .trend.neutral{background:#303035}
+[data-theme=dark] .track i{background:var(--positive)}
+[data-theme=dark] .arrow,[data-theme=dark] .neutral,[data-theme=dark] .tip p{color:var(--sub)}
+[data-theme=dark] .trend.good,[data-theme=dark] .tip{background:#112922}
+[data-theme=dark] .tip strong{color:var(--good)}
+[data-theme=dark] .trend.bad{background:#391b1c}
+[data-theme=dark] .bodyTurn,[data-theme=dark] .reason{border-color:var(--line)}
+[data-theme=dark] #include:checked+.tick{background:var(--good);border-color:var(--good);color:#071b10}
+[data-theme=dark] #wa svg{color:#5ada98}
+[data-theme=dark] #tg svg{color:#65c2fa}
+[data-theme=dark] #sms svg{color:#b0c5ef}
+#theme svg{width:22px;height:22px}
+header>.row:last-child{flex:none}
+@media(max-width:410px){header .brand{max-width:135px;line-height:1.2}header{padding-inline:10px}header .icon{width:44px;min-height:44px}header>.row:last-child{gap:4px}}
+@media(max-width:315px){header{flex-wrap:wrap}}
 </style>
-<header><div class="row brand"></div><div class="row"><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
+<header><div class="row brand"></div><div class="row"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
 <script>
 
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
-const paths={logo:'M2 10v4m4-9v14m4-17v20m4-15v10m4-13v16m4-11v6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 6q0-3 1-3Z',help:'M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',stop:'M6 6h12v12H6Z'}
+const paths={moon:'M20.8 13.4A9 9 0 1 1 10.6 3.2a7.1 7.1 0 0 0 10.2 10.2Z',sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4',logo:'M2 10v4m4-9v14m4-17v20m4-15v10m4-13v16m4-11v6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 6q0-3 1-3Z',help:'M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',stop:'M6 6h12v12H6Z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='help'?2:1.8)+'"><path d="'+paths[k]+'"/></svg>'
 const btn=(id,t,c='primary')=>'<button id="'+id+'" class="'+c+'">'+t+'</button>',art='<div class="art"><canvas aria-hidden="true"></canvas></div>',notice='<div id="notice" role="status"></div>',wave='<div class="wave" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="--delay:-'+(i*47%620)+'ms;--peak:'+(9+17*Math.sin(i*7)**2)+'px"></i>').join('')+'</div>'
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 $('.brand').innerHTML=icon('logo')+'Голосовой тренажёр'
+const themeButton=$('#theme')
+const darkMode=()=>document.documentElement.dataset.theme==='dark'
+function updateThemeIcon(){
+ const dark=darkMode()
+ themeButton.innerHTML=icon(dark?'sun':'moon')
+ themeButton.title=dark?'Включить светлую тему':'Включить тёмную тему'
+ themeButton.setAttribute('aria-label',themeButton.title)
+ $('meta[name="theme-color"]').setAttribute('content',dark?'#000000':'#fcfcfa')
+}
+themeButton.onclick=()=>{
+ const mode=darkMode()?'light':'dark'
+ document.documentElement.dataset.theme=mode
+ try{localStorage.setItem('mama-theme',mode)}catch{}
+ updateThemeIcon()
+ draw()
+}
+updateThemeIcon()
 let stopHandset=()=>{},inputLevel=0
 function draw(){
  stopHandset()
@@ -112,7 +169,7 @@ function draw(){
  for(let k of [-1,1]){g.save();g.scale(k,1);g.fillStyle='#222';g.beginPath();g.roundRect(94,36,114,27,10);g.fill();g.fillStyle='#aaa';g.fillRect(97,40,108,4);g.fillStyle='#555';g.beginPath();g.ellipse(151,62,48,5,0,0,7);g.fill();g.restore()}
  const px=g.getImageData(0,0,600,360).data
 
- const cells=[],dust=[],wire=[],ink=['#191a1a','#56677d','#897453'],ramp='·.:+=*%#@▓█'
+ const cells=[],dust=[],wire=[],ink=darkMode()?['#f2f1eb','#a3badd','#d5b684']:['#191a1a','#56677d','#897453'],ramp='·.:+=*%#@▓█'
  for(let y=-75;y<=75;y+=5)for(let x=-214;x<=214;x+=4){
    const i=((y+143)*600+x+300)*4
    const v=1-px[i]/300
@@ -129,7 +186,7 @@ function draw(){
  const clamp=n=>Math.max(0,Math.min(1,n))
  const burst=t=>t<=0||t>=.48?0:Math.sin(t*Math.PI/.48)**2
  let level=0,raf=0,previous=-100,origin=performance.now()
- if(hanging){origin=c.hangStart??origin;c.hangStart=origin}
+ origin=c.motionOrigin??origin;c.motionOrigin=origin
  ctx.font='bold 6px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
  function glyph(x,y,char,a,k=0){
   ctx.fillStyle=ink[k];ctx.globalAlpha=clamp(a);ctx.fillText(char,x,y)
