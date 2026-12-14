@@ -1,0 +1,11 @@
+# Происхождение компонентов
+
+- [Vosk](https://alphacephei.com/vosk/models) от Alpha Cephei, [vosk-model-small-ru-0.22.zip](https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip), Apache 2.0. Файлы модели без дообучения упакованы с одним корневым каталогом в vendor/ru-0.22.tar.gz для WebAssembly. SHA-256 исходного ZIP 961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4.
+- [vosk-browser 0.0.8](https://www.npmjs.com/package/vosk-browser/v/0.0.8), автор Ciaran O'Reilly, Apache 2.0. В vendor/vosk.js лежит оригинальный dist/vosk.js, SHA-256 29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c. [Текст лицензии](vendor/LICENSE.txt) и [лицензия uuid](vendor/uuid-LICENSE.md). При обновлении перепроверить очередь сообщений и остановку worker во время загрузки.
+- Синтез выполнен локально [Piper](https://github.com/OHF-Voice/piper1-gpl), версия piper-tts 1.9.1. Модели синтеза и движок Piper не входят в приложение. [Denis medium](https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/denis/medium/MODEL_CARD) указывает CC0 для датасета. [Irina medium](https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/irina/medium/MODEL_CARD) указывает Unknown для датасета. Права на публичное использование Irina не подтверждены. Для выпуска согласовать права или заменить как голосовые ответы, так и соответствующие тестовые файлы. Пользовательские записи и реальные звонки в комплекте отсутствуют.
+
+## Повторная генерация для частной проверки
+
+В отдельном каталоге вне веб-корня должны быть denis.onnx, denis.onnx.json, irina.onnx, irina.onnx.json из [каталога моделей](https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU). Эти файлы переименованы из ru_RU-ИМЯ-medium.onnx и соответствующей конфигурации. SHA-256 весов Denis 879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841, Irina 4b728cb782e535c3042df35a7f29c08a720e72ceb3ad681d5bc786db4011fadd.
+
+В копии проекта с FFmpeg и Node.js выполните `python -m pip install piper-tts==1.9.1` в отдельном окружении, затем `python tests/render.py ПУТЬ_К_КАТАЛОГУ`. Скрипт перезапишет MP3 в voice/media и создаст тестовые WAV рядом с моделями. Нейросетевой синтез может различаться между запусками. Для воспроизведения отчёта используйте готовые tests/fixtures.
