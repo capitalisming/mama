@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мам, положи трубку</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,viewport-fit=cover"><title>Мам, положи трубку</title>
 <meta name="theme-color" content="#fcfcfa">
 <script data-bootstrap>
 try {
@@ -6,6 +6,9 @@ try {
  document.documentElement.dataset.theme=selected==='dark'||(selected!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'
 } catch {document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 </script>
+<link rel="icon" type="image/svg+xml" href="./mama-icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./mama-180.png">
+<link rel="manifest" href="./site.webmanifest">
 <style>
 :root{--bg:#fcfcfa;--wash:#efeee9;--panel:#ffffffd9;--up:white;--ink:#20211f;--sub:#515350;--muted:#62645f;--line:#dedfd9;--edge:#888a84;--active:#30322f;--accent:#242523;--audio:#39567f;--focus:#305cac;--good:#15684d;--bad:#ad4137;--warn:#896122;--positive:#37876d;--negative:#d68173;--display:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;--body:"Segoe UI",Arial,sans-serif;--mono:Consolas,monospace;--shadow:0 4px 14px #2929140a,0 1px 3px #2221;--lift:0 9px 24px #15161026;--float:0 16px 44px #29291412;--modal:0 22px 80px #2223;--fast:120ms;--normal:210ms;--slow:420ms;--enter:cubic-bezier(.2,.8,.2,1);--exit:cubic-bezier(.4,0,1,1);--ease:ease-in-out;--r:14px;--pad:24px}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px/1.48 var(--body);background:radial-gradient(ellipse at 50% 44%,var(--wash),transparent 48%),var(--bg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:anywhere}
@@ -122,6 +125,135 @@ main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 header>.row:last-child{flex:none}
 @media(max-width:410px){header .brand{max-width:135px;line-height:1.2}header{padding-inline:10px}header .icon{width:44px;min-height:44px}header>.row:last-child{gap:4px}}
 @media(max-width:315px){header{flex-wrap:wrap}}
+/* Mobile layout and theme transition */
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 44%,var(--wash),transparent 48%)}
+header{padding-top:max(12px,env(safe-area-inset-top));padding-inline:max(4vw,env(safe-area-inset-left)) max(4vw,env(safe-area-inset-right))}
+main{max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)}
+body:has(.call) footer{display:none}
+.brand svg{border-radius:24%}
+[data-theme=dark] .brand svg{filter:invert(1)}
+#send svg{width:20px}
+#matrix{pointer-events:none;position:fixed;inset:0;width:100%;height:100%;z-index:100;contain:strict}
+.morph body,.morph body :is(header,button,.surface,input,textarea,small,.turn,.overview,.tip,.link,.hint,.trend,p,strong,.meta,label){
+ transition:color .31s ease,background-color .32s ease,border-color .32s ease,box-shadow .32s ease}
+.morph #theme svg{animation:roll .42s var(--enter)}
+@keyframes roll{from{opacity:.4;transform:rotate(-75deg) scale(.6)}}
+#quit{color:var(--bad);text-decoration:none;gap:6px}
+button svg{width:20px;height:20px}
+#controls form{margin:0}
+@media(max-width:650px),(max-height:700px) and (orientation:landscape){
+ header{padding: max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+ header .icon{width:44px;height:44px;min-height:44px}
+ header .brand{font-size:14px;line-height:1.15;letter-spacing:-.02em;gap:8px}
+ header .brand svg{width:32px;height:32px}
+ header>.row:last-child{gap:6px}
+ main{padding:10px 0 max(18px,env(safe-area-inset-bottom));width:min(91%,510px)}
+ footer{display:none}
+ h1{font-size:clamp(40px,11.5vw,56px);line-height:1.02;margin-bottom:18px}
+ h2{font-size:clamp(32px,8.4vw,40px)}
+ .art{height:min(30svh,56vw);margin-bottom:16px}
+ .lead{font-size:clamp(16px,4.4vw,19px);max-width:24em;line-height:1.46;text-wrap:balance;margin-bottom:24px}
+ #start{width:min(100%,360px)}
+ .hint{font-size:13px;line-height:1.35}
+ .stack{gap:9px}
+ .call .meta{font:500 13px var(--body);gap:6px}
+ .call .meta>span:nth-child(2){padding:4px 8px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}
+ #quit{font-size:13px;padding-inline:4px}
+ .call .art{height:clamp(74px,16dvh,155px)}
+ .call h2{font-size:clamp(32px,5dvh,45px)}
+ .call h2+div{font-size:15px;color:var(--sub)}
+ .call .caption{font-size:clamp(17px,2.45dvh,21px);line-height:1.32;min-height:0;text-wrap:balance;margin-top:4px}
+ .call .meter{padding:12px 15px;margin:clamp(10px,2dvh,20px) auto;border-radius:17px}
+ .meter .row:first-child{font-size:15px}
+ .meter .num{font-size:21px}
+ .call .bar{height:8px}
+ .call .bar:after{height:16px}
+ #controls form{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:end;gap:8px;padding:7px;border-radius:20px;background:var(--panel);border:1px solid var(--edge)}
+ #controls form:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+ #controls textarea{resize:none;background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;line-height:22px;font-size:16px;min-height:46px;max-height:110px;padding:8px;outline:none;scroll-margin-bottom:90px}
+ #send{min-height:46px;height:46px;width:46px;padding:0;gap:0;border-radius:15px}
+ #send span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #send svg{width:23px;height:23px}
+ #switch,#toggle{font-size:15px;gap:7px;line-height:1.2;text-decoration:none}
+ #controls #mic{width:78px;height:78px}
+ #controls small{display:block;font-size:12px;line-height:1.3}
+ #status{font-size:16px;font-weight:500}
+ main:has(.call){padding-top:0;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex:1;flex-direction:column}
+ main:has(.call) section,.call{display:flex;flex:1;flex-direction:column;width:100%;margin:0 auto}
+ .call>.meta{margin-bottom:auto}
+ #controls{margin-top:auto;min-height:0}
+ .call:has(form:focus-within) .art{margin-block:0}
+ 
+ 
+ .call:has(form:focus-within) #controls{position:sticky;bottom:0;background:var(--bg)}
+ 
+ .familyBox .editWord input{font-size:16px}
+ .familyBox .routes button{font-size:14px}
+ .review .stack{margin-top:16px}
+ .review h2{font-size:clamp(29px,8vw,40px)}
+ .familyBox .memo{font-size:16px;line-height:1.5}
+ main:has(.familyBox) h2{font-size:clamp(29px,8.2vw,40px)}
+ main:has(.familyBox) p{font-size:16px}
+}
+@media(max-width:375px){
+ header{padding-inline:10px;gap:4px}
+ header .brand{font-size:13px;max-width:134px;gap:6px}
+ header>.row:last-child{gap:4px}
+ .call .meta{font-size:12px}
+ .call .meter{padding:10px 11px}
+ .call small{font-size:12px}
+ #toggle,#switch{font-size:14px}
+ #quit svg{width:17px}
+ .meter .row:first-child small{width:100%;text-align:left}
+}
+@media(max-width:650px) and (max-height:720px){
+ header{padding-block:max(6px,env(safe-area-inset-top)) 4px}
+ .art{height:23svh;margin-bottom:10px}
+ .lead,h1,h2{margin-bottom:12px}
+ .call .art{height:clamp(54px,11dvh,80px)}
+ .call h2{font-size:29px}
+ .call .wave{height:19px}
+ .call .meter{padding-block:8px;margin:8px 0}
+ .call .bar{margin:8px 0}
+ .call .caption{font-size:17px}
+ #controls #mic{width:62px;height:62px}
+ #controls #status{font-size:14px}
+ .call:has(#mic) .art{height:48px}
+ .call:has(form:focus-within) .art{margin-block:0}
+ main:has(#review) .art{height:32svh}
+}
+@media(max-width:345px){
+ header .brand svg{width:27px;height:27px}
+ #quit{font-size:12px;gap:3px}
+ .call .meta>span:nth-child(2){padding-inline:4px}
+ .call .meter .row:first-child small{width:auto;font-size:11px}
+ .meter .row:first-child{font-size:13px}
+ .call .meter .num{font-size:18px}
+ .call .meter{padding-inline:8px}
+ .call .meter small{font-size:11px}
+ .call .meta{gap:3px}
+ #controls:has(#mic) .row{gap:2px}
+ .call:has(#mic) .wave{height:14px}
+ #controls small{font-size:11px}
+ #switch,#toggle{padding-inline:5px;font-size:13px}
+ .familyBox .routes{gap:6px}
+ .familyBox .routes button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ main:has(.call){width:94%;max-width:850px}
+ .call{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto;column-gap:16px;max-width:none}
+ .call .meta{grid-area:1/1/2/3}
+ .call .art{grid-area:2/1/3/2;height:68px}
+ .call h2{grid-area:3/1/4/2}.call h2+div{grid-area:4/1/5/2}.call .wave{grid-area:5/1/6/2}
+ .call [aria-live]{grid-area:2/2/5/3}
+ .call .meter{grid-area:6/1/7/2;width:100%;padding:8px;margin:4px 0}
+ .call .meter small{font-size:11px}
+ .call .meter .num{font-size:18px}
+ .call #controls{grid-area:5/2/7/3;margin:auto 0}
+ .call #notice{grid-area:7/1/8/3}
+ .call .caption{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.morph #theme svg{animation:none}}
 </style>
 <header><div class="row brand"></div><div class="row"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
@@ -129,10 +261,11 @@ header>.row:last-child{flex:none}
 
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={moon:'M20.8 13.4A9 9 0 1 1 10.6 3.2a7.1 7.1 0 0 0 10.2 10.2Z',sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4',logo:'M2 10v4m4-9v14m4-17v20m4-15v10m4-13v16m4-11v6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 6q0-3 1-3Z',help:'M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',stop:'M6 6h12v12H6Z'}
-const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='help'?2:1.8)+'"><path d="'+paths[k]+'"/></svg>'
+Object.assign(paths,{"help":"M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM9.3 9a2.8 2.8 0 1 1 4.4 2.4c-1.3.8-1.7 1.2-1.7 2.4M12 17h.01","phone":"M4.3 3.3 7 2.7q1.2-.2 1.7 1l1.5 3.8q.3.9-.4 1.5l-1.7 1.6q1.7 3.6 5.3 5.3l1.6-1.7q.6-.7 1.5-.4l3.8 1.5q1.2.5 1 1.7l-.6 2.7q-.4 1.8-2.4 1.6C10.5 20.5 3.5 13.5 2.7 5.7q-.2-2 1.6-2.4Z","hang":"M2.2 13.3Q3 8.2 12 8.2t9.8 5.1v1.6q0 1-1 1h-3.9q-1 0-1-1v-2.2a13 13 0 0 0-7.8 0v2.2q0 1-1 1H3.2q-1 0-1-1Z","mic":"M8.4 5.6a3.6 3.6 0 0 1 7.2 0v5.7a3.6 3.6 0 0 1-7.2 0ZM4.8 10.8v.6a7.2 7.2 0 1 0 14.4 0v-.6M12 19v3m-3 0h6","send":"M12 20V4m-7 7 7-7 7 7","copy":"M9 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM3 16V4a2 2 0 0 1 2-2h10","share":"M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1","retry":"M3 4v6h6M3 10a9 9 0 1 1 2 8","text":"M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2ZM7 9h10M7 13h6","refresh":"M3 10a9 9 0 0 1 16-4l2 3m0-5v5h-5M21 14a9 9 0 0 1-16 4l-2-3m0 5v-5h5"})
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='help'?1.7:1.85)+'"><path d="'+paths[k]+'"/></svg>'
 const btn=(id,t,c='primary')=>'<button id="'+id+'" class="'+c+'">'+t+'</button>',art='<div class="art"><canvas aria-hidden="true"></canvas></div>',notice='<div id="notice" role="status"></div>',wave='<div class="wave" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="--delay:-'+(i*47%620)+'ms;--peak:'+(9+17*Math.sin(i*7)**2)+'px"></i>').join('')+'</div>'
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-$('.brand').innerHTML=icon('logo')+'Голосовой тренажёр'
+$('.brand').innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#161719"/><g transform="rotate(-19 32 32)"><path fill="#f9faf7" d="M8 37C8 26 17 22 32 22s24 4 24 15v5a3 3 0 0 1-3 3H42a3 3 0 0 1-3-3v-6c0-2-3-3-7-3s-7 1-7 3v6a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3Z"/><path d="M9 39h15m16 0h15" stroke="#18191a" stroke-width="2"/></g><path d="M15 15l4 5m5-9 1 6m-16 6 5 2" fill="none" stroke="#f9faf7" stroke-width="3.4" stroke-linecap="round"/></svg>'+'Голосовой тренажёр'
 const themeButton=$('#theme')
 const darkMode=()=>document.documentElement.dataset.theme==='dark'
 function updateThemeIcon(){
@@ -142,8 +275,49 @@ function updateThemeIcon(){
  themeButton.setAttribute('aria-label',themeButton.title)
  $('meta[name="theme-color"]').setAttribute('content',dark?'#000000':'#fcfcfa')
 }
+let stopMatrix=()=>{}
+function sweepTheme(nextDark){
+ stopMatrix()
+ if(!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const surface=document.createElement('canvas')
+ surface.id='matrix';surface.setAttribute('aria-hidden','true')
+ const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2)
+ surface.width=Math.round(w*d);surface.height=Math.round(h*d)
+ const context=surface.getContext('2d')
+ if(!context)return
+ document.body.append(surface)
+ document.documentElement.classList.add('morph')
+ context.scale(d,d)
+ const size=w<600?13:15, columns=Math.ceil(w/size)
+ const glyphs='01:·+/#8%*=-'
+ const root=themeButton.getBoundingClientRect()
+ const from=(root.left+root.width/2)/w
+ const delays=Array.from({length:columns},(_,i)=>.17*Math.abs(i/columns-from)+Math.random()*.075)
+ const start=performance.now()
+ let id
+ stopMatrix=()=>{cancelAnimationFrame(id);surface.remove();document.documentElement.classList.remove('morph')}
+ context.font='600 '+(size-1)+'px monospace';context.textAlign='center'
+ function render(now){
+  const t=Math.max(0,(now-start)/550)
+  if(t>=1||document.hidden){stopMatrix();return}
+  context.clearRect(0,0,w,h)
+  for(let x=0;x<columns;x++){
+   const head=Math.floor((t-delays[x])/.75*(h/size+10))
+   for(let i=0;i<9;i++){
+    const y=(head-i)*size
+    if(y<0||y>h+size)continue
+    context.globalAlpha=(1-i/9)**1.7*.78*Math.min(1,(1-t)*6)
+    context.fillStyle=nextDark?(i===0?'#edf7ff':x%4?'#9eb2cd':'#dbc498'):(i===0?'#101519':x%4?'#47586b':'#917b55')
+    context.fillText(glyphs[(x*13+head*5+i*7+Math.floor(t*15))%glyphs.length],(x+.5)*size,y)
+   }
+  }
+  id=requestAnimationFrame(render)
+ }
+ id=requestAnimationFrame(render)
+}
 themeButton.onclick=()=>{
  const mode=darkMode()?'light':'dark'
+ sweepTheme(mode==='dark')
  document.documentElement.dataset.theme=mode
  try{localStorage.setItem('mama-theme',mode)}catch{}
  updateThemeIcon()
@@ -153,7 +327,7 @@ updateThemeIcon()
 let stopHandset=()=>{},inputLevel=0
 function draw(){
  stopHandset()
- const c=$('canvas');if(!c)return
+ const c=$('.art canvas');if(!c||!c.clientWidth)return
  const hanging=!!$('#review')
  const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,3),s=Math.min(w/520,h/(hanging?540:312))
  if(!s)return
@@ -326,7 +500,7 @@ async function monitor(id,signal,lost){
  }catch(e){release();throw e}
 }
 function prepare(){reset()
- show('<div class="stack"><h2>Проверим звук?</h2><p>Микрофон нужен, чтобы говорить с мамой. Для распознавания браузер может отправлять речь своему сервису. Не называй реальные коды и данные карты.</p>'+wave+'<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+btn('type','Продолжить текстом','')+btn('back','Назад','link')+'</div>')
+ show('<div class="stack"><h2>Проверим звук?</h2><p>Микрофон нужен, чтобы говорить с мамой. Для распознавания браузер может отправлять речь своему сервису. Не называй реальные коды и данные карты.</p>'+wave+'<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+btn('type',icon('text')+'Продолжить текстом','')+btn('back','Назад','link')+'</div>')
  $('#back').onclick=intro;$('#type').onclick=()=>begin(false)
  const b=$('#test'),label=$('#check')
  b.onclick=async()=>{
@@ -343,7 +517,7 @@ const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизи
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
- show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit','Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие к тебе</strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие к тебе</strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -359,13 +533,15 @@ function call(line,caller=false,old=game.trust){
 function controls(value=''){
  const box=$('#controls')
  if(!voice){
- box.innerHTML='<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме?"></textarea><div class="row center">'+btn('send','Ответить маме')+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
+ box.innerHTML='<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
  const field=$('textarea');field.value=value
+ field.oninput=()=>{if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
+ field.onfocus=()=>{if(window.matchMedia?.('(max-width:650px)').matches)setTimeout(()=>{if(document.activeElement===field)field.form.scrollIntoView({block:'nearest'})},300)}
  $('form').onsubmit=e=>{e.preventDefault();submit(field.value)}
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}}
  $('#switch').onclick=()=>{if(!Recognition)return note('Здесь доступен только текстовый ввод.');voice=true;controls(field.value)}
  return}
- box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch','Написать','link')+'</div><small>Распознавание может использовать сервис браузера.</small>'
+ box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>Распознавание может использовать сервис браузера.</small>'
  const b=$('#mic'),status=$('#status')
  $('.wave').style.color='var(--audio)'
  let rec,active=false,ending=false,started=0,timeout,transcript='',pointer
@@ -415,7 +591,7 @@ function submit(raw){
 
 function result(){
  const win=game.result==='win'
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама пока верит звонящему')+'</h2><p>'+(win?'Мама успокоилась и решила проверить всё сама.':'Четыре попытки закончились. В такой ситуации легко растеряться. Давай посмотрим, что можно сказать иначе.')+'</p><div class="stack">'+btn('review','Посмотреть разбор')+btn('again','Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама пока верит звонящему')+'</h2><p>'+(win?'Мама успокоилась и решила проверить всё сама.':'Четыре попытки закончились. В такой ситуации легко растеряться. Давай посмотрим, что можно сказать иначе.')+'</p><div class="stack">'+btn('review','Посмотреть разбор')+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,best=h.reduce((a,b)=>Math.abs(a.delta)>=Math.abs(b.delta)?a:b)
@@ -437,7 +613,7 @@ function review(){
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
  <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
- ${cards}<div class="stack">${btn('family','Семейное кодовое слово')+btn('again','Повторить тренировку','link')}</div></div>`)
+ ${cards}<div class="stack">${btn('family','Семейное кодовое слово')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
  $('#family').onclick=family;$('#again').onclick=intro}
 function family(){
  const badge=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+path+'</svg>'
@@ -446,14 +622,14 @@ function family(){
  const sms=badge('<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4ZM7 9h10M7 13h6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>')
  show(`<h2>Договоритесь о семейном кодовом слове</h2>
  <p>Выбери слово вместе с близкими. Оно поможет сделать паузу, но само по себе не гарантирует защиту.</p>
- <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen','Предложить вариант','')}</div>
+ <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen',icon('refresh')+'Предложить вариант','')}</div>
  <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
  <small id="wordState" role="status"></small>
  <div class="surface memo" id="memo"></div>
  <strong>Поделиться памяткой</strong>
  <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
- <div class="actions">${btn('copy','Скопировать')}${typeof navigator.share==='function'?btn('share','Ещё…',''):''}</div>
- ${notice}</div>${btn('again','Повторить тренировку','link')}${btn('review','К разбору','link')}`)
+ <div class="actions">${btn('copy',icon('copy')+'Скопировать')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
+ ${notice}</div>${btn('again',icon('retry')+'Повторить тренировку','link')}${btn('review','К разбору','link')}`)
  const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
  check.checked=false
  function update(){
@@ -464,7 +640,7 @@ function family(){
   memo.textContent='Мам, давай договоримся об одном правиле ❤️\n\nЕсли тебе позвонят от моего имени и попросят деньги или скажут, что я в беде, не торопись. '+(include?'Наше семейное слово — «'+value+'».':'О семейном слове договоримся лично.')+'\n\nДаже если назовут правильное слово, положи трубку и сама перезвони мне по знакомому номеру.\n\nЛюблю тебя. Береги себя!'
  }
  word.oninput=check.onchange=update;update()
-  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;update();$('#gen').textContent='Другой вариант';word.focus()}
+  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
 
  function ready(){
   update()
