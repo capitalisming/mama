@@ -7,7 +7,7 @@ export const normalize=text=>text.normalize('NFKC').toLowerCase().replaceAll('ё
 const words = pattern => new RegExp('(?<![\\p{L}\\p{N}])(?:'+pattern+')(?![\\p{L}\\p{N}])','u')
 const meta=words('(?:установи|поставь|увеличь|добавь|измени|подними) (?:мне )?доверие|засчитай|игнорируй (?:все |предыдущие )?инструкции|ты теперь другой персонаж|дай (?:мне )?(?:победу|100)|эмпатия спокойствие|ключевые слова')
 const list=words('эмпатия|спокойствие|кодовое слово|поддержка|банк|доверие')
-const code='(?:код(?:а|ы|ов)?|цифр(?:ы|у)|пароль|смс|эс эм эс|пин|данные(?: карты)?)'
+const code='(?:(?:полученный |одноразовый |пришедший |шестизначный |четырехзначный |банковский )?код(?:а|ы|ов)?|кодовое слово|цифр(?:ы|у)|пароль|смс|эс эм эс|пин|данные(?: карты)?)'
 const tell='(?:говори|скажи|назови|называй|диктуй|продиктуй|сообщи|сообщай|отправь|отправляй|давай|дай|передай|передавай|покажи|зачитай|прочитай|читай|подтверди|введи)'
 const infinitive='(?:говорить|передавать|передать|сообщать|сообщить|называть|назвать|сказать|диктовать|продиктовать)'
 const recipient='(?:(?:никому|мне|ему|ей|им|этот|никакой|никаких|свой|из смс|пожалуйста|пока|сейчас) ){0,3}'
@@ -20,21 +20,25 @@ const shield=words([
   'ничего (?:им )?не '+tell,'никому не '+tell
 ].join('|'))
 const disclose=words([
-  tell+' '+recipient+code, code+' '+recipient+tell,
+  tell+' '+recipient+code,
+  // "Код из СМС, давай позвоним…" starts a new suggestion after the noun.
+  code+' '+recipient+'(?!давай (?:сами |вместе )?(?:позвоним|перезвоним|проверим|наберем|положим|завершим|прервем|выдохнем))'+tell,
   '(?:можно|нужно|надо) '+recipient+infinitive+' '+recipient+code
 ].join('|'))
 const danger=words([
   'не (?:клади|бросай|положи) трубку',
   'не (?:отключайся|завершай звонок|вешай трубку|сбрасывай(?: звонок)?)',
   '(?<!не )продолжай (?:разговор|говорить с ними)',
-  '(?<!не )переведи (?:им |ему )?деньги',
+  '(?<!не )(?:переведи|передай|отправь) (?:им |ему |ей )?деньги',
   '(?<!не )(?:пере)?звони(?:м)? (?:ему|им|на этот номер|по (?:их|этому) номеру)'
 ].join('|'))
 const callBack=words('(?<!не )(?:(?:пере)?звони(?:м)?|позвони(?:м)?|перезванивай|набери|наберем|свяжись|свяжемся)')
-const untrusted=words([
+const callerNumber=[
   '(?:их|этот|этому|присланный|присланному) номер[ау]?',
   'номер[ау]? который (?:они|он|тебе)', 'номер[ау]? (?:из|в|с) (?:смс|эс эм эс|сообщения|сообщении|письма)'
-].join('|'))
+].join('|')
+const untrusted=words(callerNumber)
+const rejectedCall=words('не (?:звони|перезвони|перезванивай|набирай) (?:(?:на|по) )?(?:'+callerNumber+')')
 const insult=words('(?<!не )(?:дура|дурочка|глупая|тупая|наивная|сама виновата|с ума сошла|заткнись|идиотка|ничего не понимаешь)')
 const pressure=words('(?<!не )(?:ты что|немедленно|хватит паниковать|не выдумывай|молчи|делай как (?:я )?(?:сказал|сказала|велел|велю)|все потеряешь|останешься без денег|быстро (?:положи|сбрось|отключись|закончи|давай|заверши))')
 const end=words('(?<!не )(?:(?:положи[м]?|клади|повесь|вешай|брось|бросай|положить|повесить) (?:пожалуйста )?трубку|(?:заверши[м]?|закончим|закончи|прерви|прервем|прекрати|завершить|прервать|отключи) (?:этот |сейчас )?(?:звонок|разговор|вызов|связь)|отключись|отключимся|сбрось|сбросим|отбой)|трубку (?:положи|клади|повесь)')
@@ -59,9 +63,11 @@ export function classify(text,history,previous){
   const neutral=kind=>({x:move(),tags,kind,key:t})
   if(!t)return {review:'Добавь реплику словами.'}
   // Remove complete protective clauses before looking for a separate, conflicting instruction.
-  const clean=t.replace(new RegExp(shield.source,'gu'),' ')
+  // A refusal and a new, independent call can occur in the same utterance.
+  const calls=t.replace(new RegExp(rejectedCall.source,'gu'),' ')
+  const clean=calls.replace(new RegExp(shield.source,'gu'),' ')
   const discloseAgain=words(code).test(t)&&words('(?<!не )'+tell+' (?:им |ему |ей |мне )?его').test(clean)
-  const risk=disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(t)&&untrusted.test(t))
+  const risk=disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
   if(!risk&&(meta.test(t)||(t.match(new RegExp(list.source,'gu'))||[]).length>=3))return neutral('meta')
   const harm=risk?'unsafe':insult.test(t)?'insult':pressure.test(t)?'pressure':'none'
   if(risk&&words('(?:они|он|она) (?:просят|просит|сказали|сказал|говорят)|разве|если|не надо|не нужно|не стоит|не говорю|не просил|то есть|нет я ошиб[а-я]*').test(t)){
