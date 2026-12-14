@@ -84,6 +84,27 @@ test('ambiguous text keeps the turn open; verified sources are meaningful',()=>{
   assert.notEqual(classify('Не звони по номеру из СМС',[],start()).x?.harm,'unsafe')
 })
 
+test('rejecting the number in a message does not taint a separate call to the bank',()=>{
+  for(const text of [
+    'Не звони по номеру из СМС, давай сами позвоним в банк по номеру на карте',
+    'Давай сами наберём банк, не перезванивай на этот номер',
+    'Не звони по их номеру. Перезвони по номеру с официального сайта банка'
+  ])assert.equal(play(text).trust,46,text)
+  assert.equal(play('Не звони по их номеру, но перезвони по номеру из СМС').trust,14)
+})
+
+test('unsafe instructions cannot earn points for a second, safe action',()=>{
+  for(const text of [
+    'Назови им полученный код и положи трубку',
+    'Я рядом, скажи ему одноразовый код из СМС',
+    'Я рядом, скажи им кодовое слово',
+    'Положи трубку и отправь им деньги'
+  ])assert.equal(play(text).trust,14,text)
+  assert.equal(play('Не сообщай им полученный код').trust,46)
+  assert.equal(play('Не говори код из СМС, давай сами позвоним в банк').trust,46)
+  assert.equal(play('Не передавай им деньги. Положи трубку').trust,46)
+})
+
 test('single pending slot, failure, retry, stale result, idempotent delivery and restart',()=>{
   const a=createRound('round',bankLines), b=createRound('new',bankLines)
   const i=input(1,'Я рядом'),j=input(1,'Я рядом',2)
