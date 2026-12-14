@@ -1,0 +1,5 @@
+# Keep bundled upstream bytes identical across checkouts.
+vosk.js binary
+ru-0.22.tar.gz binary
+LICENSE.txt -text
+uuid-LICENSE.md -text
