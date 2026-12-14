@@ -286,9 +286,21 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 @media(hover:hover){header .tools .icon:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);transform:none}header .tools .icon:active:hover{transform:scale(.92)}}
 @media(max-width:650px),(max-height:740px){header .tools.row{padding:0;gap:1px}header .tools .icon{width:44px}header .tools .icon + .icon:before{left:-1px}}
 @media(max-width:345px){header .brand{min-width:0;max-width:129px}}
+#preflight{max-width:560px;margin:auto}
+#preflight details{font-size:15px}
+#preflight label{display:block;margin:6px 0}
+#preflight select{max-width:100%;padding:5px;background:var(--panel);color:var(--ink)}
+#preflight input{width:auto;min-height:0}
+#preflight pre{font:12px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#liveHealth{position:fixed;bottom:6px;left:6px;max-width:calc(100vw - 12px);z-index:4;pointer-events:none;font:11px var(--mono);background:var(--panel);color:var(--ink);padding:6px;border-radius:8px}
+#status{min-height:1.5em}
 </style>
 <header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
+<script src="./voice/lines.js"></script>
+<script src="./voice/stt.js"></script>
+<script src="./voice/playback.js"></script>
+<script src="./voice/engine.js"></script>
 <script>
 
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
@@ -512,68 +524,175 @@ const engine={
  return {trust,result,emotion,history:[...state.history,{text,reply,trust,delta:trust-state.trust,why,tip}]}
  }}
 
-let game,sound=true,voice=false,toggle=false,epoch=0,release=()=>{},stopSpeech=()=>{},cancelInput=()=>{},fault=new URLSearchParams(location.search).get('fault')
+let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
 function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
 soundIcon()
 $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
-function speak(t,caller,done){
- if(!sound||!window.speechSynthesis){if(sound)note('Озвучка недоступна. Читай субтитры.');done();return}
- const synth=window.speechSynthesis,u=new SpeechSynthesisUtterance(t),el=$('.wave')
- u.lang='ru-RU';u.rate=caller?1.04:.96;u.pitch=caller?.78:1.11
- const voices=synth.getVoices().filter(v=>v.lang.startsWith('ru'))
- if(voices.length)u.voice=voices[caller?0:voices.length-1]
- let finished=false,timer
- function finish(error=false){if(finished)return;finished=true;clearTimeout(timer);stopSpeech=()=>{};el.classList.remove('talking');if(error)note('Нет озвучки. Продолжай по субтитрам.');done()}
- stopSpeech=()=>{finish();synth.cancel()}
- u.onstart=()=>{if(finished)return;el.classList.add('talking');clearTimeout(timer);timer=setTimeout(stopSpeech,18000)}
- u.onend=()=>finish();u.onerror=()=>finish(true);timer=setTimeout(()=>{finish(true);synth.cancel()},3500)
- try{synth.speak(u)}catch{finish(true)}
+const audio=new VoiceEngine()
+let mode='vosk', confirmAll=false, micDevice='', testTimer, diagnosticsTimer, preflightEvents
+const diagnostics=new URLSearchParams(location.search).has('audio')
+const profileOf=()=>({'Напугана':'Panic','Встревожена':'Anxiety','Растеряна':'Confused',
+ 'Сомневается':'Doubtful','Начинает прислушиваться':'Listening','Успокаивается':'Calming',
+ 'Доверяет тебе':'Trusting','Испытывает облегчение':'Relieved'})[game.emotion]
+function stopSpeech(){audio.player.cancel()}
+function clearLevel(){
+ inputLevel=0
+ document.querySelectorAll('.wave i').forEach(i=>i.style.height='')
 }
-function reset(){epoch++;cancelInput();release();stopSpeech()}
+function reset(){
+ epoch++
+ preflightEvents?.abort()
+ clearInterval(diagnosticsTimer)
+ clearTimeout(testTimer)
+ audio.reset()
+ clearLevel()
+}
+function speak(text,caller,done){
+ if(!sound){
+   audio.mark('turn_completed')
+   audio.row=null
+   audio.state(audio.node?'ready':'idle')
+   return done()
+ }
+ audio.speak(text,caller,profileOf(),code=>{
+   if(code && code!=='OPERATION_CANCELLED')note(voiceMessage(code))
+   done()
+ })
+}
+audio.addEventListener('playback:started',()=>$('.wave')?.classList.add('talking'))
+for(const type of ['playback:completed','playback:cancelled'])
+ audio.addEventListener(type,()=>$('.wave')?.classList.remove('talking'))
+audio.addEventListener('recording:level',({detail:d})=>{
+ inputLevel=Math.min(1,d.rms*9)
+ document.querySelectorAll('.wave i').forEach((b,i)=>b.style.height=(3+inputLevel*(12+12*Math.sin(i*7)**2))+'px')
+})
+function health(){
+ const ctx=audio.player.ctx,track=audio.stream?.getAudioTracks()[0]
+ const {sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl}=track?.getSettings()||{}
+ return {phase:audio.phase,stt:audio.provider,model:audio.local.model?.ready||false,tts:'MP3 / localService',
+   clips:(audio.player.loaded||0)+'/'+bankLines.length,mic:track?.label,initMs:Math.round(audio.initMs||0),
+   track:{sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl},
+   context:ctx?.state,rate:ctx?.sampleRate,format:'mono float32 · 40 ms',signal:inputLevel.toFixed(2),
+   engine:'local rules',turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
+}
+if(diagnostics){
+ window.voiceHealth=health
+ const el=document.createElement('output')
+ el.id='liveHealth'
+ el.setAttribute('aria-hidden','true')
+ document.body.append(el)
+ setInterval(()=>{
+   el.hidden=!$('.call')
+   if(el.hidden)return
+   const h=health(),row=h.latest||{}
+   const delta=(a,b)=>Number.isFinite(b-a)?Math.round(b-a)+' мс':'—'
+   el.textContent=[h.stt,h.phase,h.context,h.clips,'ход '+h.turn,'STT '+delta(row.ptt_released,row.stt_final),
+     'ответ '+delta(row.ptt_released,row.playback_started),'ошибок '+h.stats.errors].join(' · ')
+ },300)
+}
 function intro(){reset();game=engine.start();voice=false
  show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'Можно отвечать голосом или текстом</div>')
  $('#start').onclick=prepare}
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
-async function monitor(id,signal,lost){
- if(fail('mic')||!navigator.mediaDevices)throw Error()
- const stream=await navigator.mediaDevices.getUserMedia({audio:true})
- const stop=()=>stream.getTracks().forEach(t=>t.stop())
- if(id!==epoch){stop();return}
- let context,frame;release=()=>{inputLevel=0;cancelAnimationFrame(frame);stop();context?.close().catch(()=>{});release=()=>{}}
- try{
- context=new AudioContext();const analyser=context.createAnalyser();analyser.fftSize=1024
- context.createMediaStreamSource(stream).connect(analyser)
- stream.getAudioTracks()[0].onended=()=>{if(id===epoch)lost()}
- const data=new Uint8Array(1024),bars=[...document.querySelectorAll('.wave i')]
- let count=0
- function tick(){analyser.getByteTimeDomainData(data);let sum=0
- bars.forEach((b,i)=>{let a=0;for(let j=0;j<27;j++)a+=Math.abs(data[i*27+j]-128);sum+=a;b.style.height=Math.min(29,3+a/6)+'px'})
- inputLevel=Math.min(1,Math.max(0,(sum-950)/8500))
- if(sum>2600&&++count===4)signal()
- if(id===epoch)frame=requestAnimationFrame(tick)}
- tick()
- }catch(e){release();throw e}
+async function devices(){
+ if(!navigator.mediaDevices?.enumerateDevices)return
+ const input=$('#inputDevice'),output=$('#outputDevice')
+ if(!input)return
+ const list=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
+ if(!input.isConnected)return
+ for(const [select,kind] of [[input,'audioinput'],[output,'audiooutput']]){
+   const old=select.value
+   select.length=1
+   for(const d of list)if(d.kind===kind&&d.deviceId)
+     select.add(new Option(d.label||'Устройство '+select.length,d.deviceId))
+   select.value=old
+   if(select.selectedIndex<0)select.selectedIndex=0
+ }
+ input.disabled=mode==='browser'
+ output.disabled=!audio.player.ctx?.setSinkId
 }
-function prepare(){reset()
- show('<div class="stack"><h2>Проверим звук?</h2><p>Микрофон нужен, чтобы говорить с мамой. Для распознавания браузер может отправлять речь своему сервису. Не называй реальные коды и данные карты.</p>'+wave+'<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+btn('type',icon('text')+'Продолжить текстом','')+btn('back','Назад','link')+'</div>')
- $('#back').onclick=intro;$('#type').onclick=()=>begin(false)
- const b=$('#test'),label=$('#check')
+navigator.mediaDevices?.addEventListener?.('devicechange',devices)
+function prepare(){
+ reset()
+ show('<div class="stack" id="preflight"><h2>Проверим звук?</h2><p id="privacy"></p>'+wave+
+ '<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+
+ btn('type',icon('text')+'Продолжить текстом','')+
+ '<details><summary>Настройки звука</summary><label>Распознавание <select id="provider"><option value="vosk">Локально · Vosk</option>'+
+ (BrowserRussian.api?'<option value="browser">Сервис браузера · возможна отправка речи</option>':'')+
+ '</select></label><label>Микрофон <select id="inputDevice"><option value="">Системный</option></select></label>'+
+ '<label>Выход <select disabled id="outputDevice"><option value="">Системный</option></select></label>'+
+ '<label><input type="checkbox" id="confirm"> Проверять текст перед каждым ходом</label>'+
+ '<label>Громкость <input type="range" id="volume" min="0" max="1" step=".05" value="'+audio.player.volume+'"></label>'+
+ btn('listen','Послушать маму','link')+'</details>'+(diagnostics?'<pre id="health"></pre>':'')+btn('back','Назад','link')+'</div>')
+ const b=$('#test'),label=$('#check'),provider=$('#provider'),listen=$('#listen')
+ let heard=0, ready=false
+ mode='vosk';micDevice=''
+ const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Речь распознаётся на устройстве. Первая загрузка около 52 МБ.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
+ privacy()
+ if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
+ $('#confirm').checked=confirmAll
+ $('#confirm').onchange=e=>confirmAll=e.target.checked
+ $('#volume').oninput=e=>audio.player.setVolume(+e.target.value)
+ function clearTest(t){
+   ++epoch;clearTimeout(testTimer);stopSpeech();audio.dropMic();clearLevel()
+   provider.disabled=false
+   b.disabled=false;b.textContent='Проверить микрофон'
+   label.textContent=t;ready=false;heard=0;listen.disabled=false
+ }
+ provider.onchange=()=>{mode=provider.value;micDevice='';$('#inputDevice').value='';clearTest('Микрофон выключен');privacy();devices()}
+ $('#inputDevice').onchange=e=>{micDevice=e.target.value;clearTest('Проверь выбранный микрофон')}
+ $('#outputDevice').onchange=async e=>{
+   try{await audio.player.ctx.setSinkId(e.target.value)}catch{label.textContent='Проверь выход в настройках системы.'}
+ }
+ listen.onclick=()=>{
+   if(!sound){label.textContent='Включи звук в шапке страницы.';return}
+   const id=epoch
+   b.disabled=listen.disabled=provider.disabled=true
+   audio.speak(bankLines[1][1],false,'Panic',code=>{
+     if(id!==epoch)return
+     label.textContent=code?'Звук прерван. Проверь выход.':'Если голос слышно, звук настроен.'
+     b.disabled=listen.disabled=provider.disabled=false
+   })
+ }
+ const events=preflightEvents=new AbortController()
+ const cleanup=()=>{events.abort();clearTimeout(testTimer)}
+ $('#type').onclick=()=>{cleanup();begin(false)}
+ $('#back').onclick=()=>{cleanup();intro()}
+ audio.addEventListener('microphone:disconnected',()=>clearTest(voiceMessage('MICROPHONE_DISCONNECTED')),{signal:events.signal})
+ audio.addEventListener('recording:level',e=>{
+   if(!b.isConnected||audio.phase!=='testing'||!e.detail.speech||++heard<4)return
+   clearTimeout(testTimer);audio.endProbe();clearLevel()
+   label.textContent='Тебя слышно. Можно начинать!'
+   b.disabled=listen.disabled=false;b.textContent='Начать звонок';ready=true
+ },{signal:events.signal})
  b.onclick=async()=>{
- const id=++epoch;b.disabled=true;label.textContent='Разреши доступ к микрофону'
- function error(msg){if(epoch!==id)return;epoch++;release();label.textContent=msg;b.disabled=false;b.textContent='Проверить ещё раз'}
- try{
- await monitor(id,()=>{if(!Recognition)return error('Браузер не поддерживает распознавание. Выбери текст.');label.textContent='Отлично, тебя слышно!';b.disabled=false;b.textContent='Начать звонок';b.onclick=()=>begin(true)},()=>error('Микрофон отключился. Подключи его заново.'))
- if(id===epoch){label.textContent='Скажи пару слов для проверки';setTimeout(()=>{if(id===epoch&&b.disabled)error('Нет сигнала. Проверь микрофон и повтори.')},12000)}
- }catch(e){error(e.name==='NotAllowedError'?'Доступ закрыт. Разреши микрофон в браузере.':'Микрофон недоступен. Проверь подключение.')}}
+   if(ready){cleanup();begin(true);return}
+   const id=++epoch
+   b.disabled=listen.disabled=true
+   label.textContent='Разреши микрофон. Готовим распознавание…'
+   try{
+     if(fail('mic'))throw Error('MICROPHONE_PERMISSION_DENIED')
+     await audio.prepare(mode,micDevice)
+     if(epoch!==id)return
+     devices();audio.probe()
+     label.textContent='Скажи пару слов для проверки'
+     testTimer=setTimeout(()=>{if(id===epoch)clearTest(voiceMessage('NO_SPEECH_DETECTED'))},12000)
+   }catch(e){if(id===epoch)clearTest(voiceMessage(e.message))}
+ }
 }
-const scam='На ваше имя оформляют кредит на 300 000 сомов. Нужно срочно его отменить.'
-function begin(v){reset();voice=v;call(scam,true)}
+const scam=bankLines[0][1]
+function begin(v){
+ ++epoch;clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
+ voice=v
+ if(!v)audio.dropMic()
+ try{audio.player.warm()}catch{}
+ call(scam,true)
+}
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
- show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Демо · учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+diff(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div></div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -583,7 +702,8 @@ function call(line,caller=false,old=game.trust){
  if(epoch!==id)return
  if(caller||game.result){
  box.innerHTML=btn('next',caller?'К реплике мамы':'Узнать результат')
- $('#next').onclick=()=>caller?call('Мне говорят, что нужен код из СМС. А если на меня и правда возьмут кредит?'):result()
+ if(game.result)audio.reset()
+ $('#next').onclick=()=>caller?call(bankLines[1][1]):result()
  }else controls()})
 }
 function controls(value=''){
@@ -593,46 +713,103 @@ function controls(value=''){
  const field=$('textarea');field.value=value
  field.oninput=()=>{if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
  field.onfocus=()=>{if(window.matchMedia?.('(max-width:650px)').matches)setTimeout(()=>{if(document.activeElement===field)field.form.scrollIntoView({block:'nearest'})},300)}
- $('form').onsubmit=e=>{e.preventDefault();submit(field.value)}
+ $('form').onsubmit=e=>{
+   e.preventDefault()
+   if(!field.isConnected||!field.value.trim())return
+   if(audio.phase==='initializing')audio.dropMic()
+   if(audio.node)voice=true
+   submit(field.value)
+ }
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}}
- $('#switch').onclick=()=>{if(!Recognition)return note('Здесь доступен только текстовый ввод.');voice=true;controls(field.value)}
+ $('#switch').onclick=async()=>{
+   const id=++epoch
+   if(!audio.node){
+     const button=$('#switch')
+     button.disabled=true;note(mode==='vosk'?'Готовим локальное распознавание…':'Браузер может отправить речь своему сервису.')
+     try{await audio.prepare(mode,micDevice)}
+     catch(e){if(id===epoch){button.disabled=false;note(voiceMessage(e.message))}return}
+   }
+   if(id!==epoch||!field.isConnected)return
+   note('');voice=true;controls(field.value)
+ }
  return}
- box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>Распознавание может использовать сервис браузера.</small>'
+ box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
  const b=$('#mic'),status=$('#status')
  $('.wave').style.color='var(--audio)'
- let rec,active=false,ending=false,started=0,timeout,transcript='',pointer
+ let pointer,key
  function label(t){status.textContent=t;b.setAttribute('aria-label',t)}
- label(toggle?'Нажми и говори':'Зажми и говори')
- function clear(){active=false;ending=false;clearTimeout(timeout);release();if(rec){rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{rec.abort()}catch{}}
- document.querySelectorAll('.wave i').forEach(i=>i.style.height='');cancelInput=()=>{}}
- function cancel(t){if(!active)return;epoch++;clear();controls(value);note(t)}
- async function start(){
- if(active)return
- const id=++epoch;active=true;started=0;note('');label('Подключаем микрофон…');cancelInput=()=>cancel('Запись прервана. Попробуй ещё раз.')
- timeout=setTimeout(()=>cancel('Нет доступа к микрофону. Проверь разрешения.'),10000)
- try{
- await monitor(id,()=>{},()=>cancel('Микрофон отключился. Подключи его снова.'))
- if(id!==epoch||!active)return
- rec=new Recognition();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true
- rec.onstart=()=>{clearTimeout(timeout);started=Date.now();label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь');b.classList.add('live');b.innerHTML=icon('stop');timeout=setTimeout(end,25000)}
- rec.onresult=e=>{transcript=Array.from(e.results,r=>r[0].transcript).join(' ').trim()}
- rec.onerror=e=>cancel(e.error==='network'?'Нет связи с распознаванием. Попробуй ещё раз или напиши.':'Не удалось услышать речь. Проверь микрофон и повтори.')
- rec.onend=()=>{if(!started||Date.now()-started<380||!transcript)return cancel('Речь не распознана. Попробуй ещё раз.');clear();submit(transcript)}
- rec.start()
- }catch{cancel('Не удалось подключить микрофон. Проверь доступ или напиши.')}}
- function end(){if(!active||ending)return;if(!started||Date.now()-started<380)return cancel('Слишком коротко. Попробуй ещё раз.');ending=true;clearTimeout(timeout);release();label('Распознаём речь…');b.classList.remove('live');timeout=setTimeout(()=>cancel('Распознавание задержалось. Повтори или напиши.'),5000);try{rec.stop()}catch{cancelInput()}}
- b.onpointerdown=e=>{if(e.button||toggle||active)return;pointer=e.pointerId;b.setPointerCapture(pointer);start()}
- b.onpointerup=e=>{if(!toggle&&e.pointerId===pointer)end()}
- b.onlostpointercapture=()=>{if(active&&!ending&&!toggle)cancelInput()};b.onpointercancel=()=>cancelInput();b.oncontextmenu=e=>e.preventDefault()
- b.onkeydown=e=>{if(!toggle&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)start()}}
- b.onkeyup=e=>{if(!toggle&&[' ','Enter'].includes(e.key)){e.preventDefault();end()}}
- b.onclick=()=>{if(toggle)active?end():start()}
- b.onblur=()=>{if(active&&!ending)cancelInput()}
- $('#toggle').onclick=()=>{toggle=!toggle;controls(value)}
- $('#switch').onclick=()=>{voice=false;controls(value)}
+ function idle(){
+   pointer=key=undefined
+   clearLevel()
+   b.classList.remove('live');b.innerHTML=icon('mic')
+   $('#toggle').disabled=$('#switch').disabled=false
+   label(toggle?'Нажми и говори':'Зажми и говори')
+ }
+ idle()
+ const controller=new AbortController()
+ function on(type,fn){audio.addEventListener(type,e=>{
+   if(!b.isConnected)return controller.abort()
+   fn(e.detail)
+ },{signal:controller.signal})}
+ on('recording:started',()=>{
+   b.classList.add('live');b.innerHTML=icon('stop')
+   label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь')
+ })
+ on('recording:stopped',()=>{clearLevel();b.classList.remove('live');label('Распознаём речь…')})
+ on('voice:error',({code})=>{idle();note(voiceMessage(code))})
+ on('recording:cancelled',()=>{idle();note(voiceMessage('OPERATION_CANCELLED'))})
+ on('transcript:final',({text,warnings})=>{
+   controller.abort()
+   clearLevel()
+   if(confirmAll||warnings.length){
+     audio.row.review=true
+     audio.row=null
+     audio.state('ready');voice=false;controls(text)
+     $('#switch').textContent='Записать заново'
+     note('Проверь, правильно ли записана фраза. Ход ещё не сделан.')
+   }else submit(text)
+ })
+ function start(){
+   if(audio.active||!b.isConnected||dialog.open)return
+   note('')
+   $('#toggle').disabled=$('#switch').disabled=true
+   label('Подключаем микрофон…')
+   if(!audio.start(game.history.length+1))idle()
+ }
+ b.onpointerdown=e=>{
+   if(e.button||!e.isPrimary||toggle||audio.active)return
+   pointer=e.pointerId
+   try{b.setPointerCapture(pointer)}catch{pointer=undefined;return}
+   start()
+ }
+ b.onpointerup=e=>{if(!toggle&&e.pointerId===pointer)audio.stop()}
+ b.onlostpointercapture=b.onpointercancel=e=>{if(!toggle&&pointer===e.pointerId&&!audio.active?.released)audio.cancel()}
+ b.oncontextmenu=e=>e.preventDefault()
+ b.onkeydown=e=>{
+   if(![' ','Enter'].includes(e.key))return
+   if(e.repeat){e.preventDefault();return}
+   if(!toggle&&!audio.active){e.preventDefault();key=e.key;start()}
+ }
+ b.onkeyup=e=>{if(!toggle&&e.key===key){e.preventDefault();audio.stop()}}
+ b.onclick=()=>{if(toggle)audio.active?audio.stop():start()}
+ b.onblur=()=>{if(!audio.active?.released)audio.cancel()}
+ $('#toggle').onclick=()=>{if(!audio.active){toggle=!toggle;controller.abort();controls(value)}}
+ $('#switch').onclick=()=>{controller.abort();audio.dropMic();voice=false;controls(value)}
 }
-window.addEventListener('blur',()=>cancelInput())
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelInput();stopSpeech();if($('#test'))prepare()}})
+audio.addEventListener('microphone:disconnected',()=>{
+ if(voice&&$('#mic')){voice=false;controls();note(voiceMessage('MICROPHONE_DISCONNECTED'))}
+ else voice=false
+})
+window.addEventListener('blur',()=>audio.cancel())
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return
+ audio.cancel();stopSpeech()
+ if($('#test'))prepare()
+ else if(audio.node||audio.phase==='initializing'){
+   audio.dropMic();voice=false
+   if($('#mic'))controls()
+ }
+})
 window.addEventListener('pagehide',reset)
 window.addEventListener('pageshow',e=>{if(e.persisted){intro();modal('Тренировка прервана','Начни заново. Предыдущие реплики не сохранены.')}})
 function submit(raw){
@@ -641,11 +818,17 @@ function submit(raw){
  const id=++epoch;note('');$('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
  const slow=fail('slow')
  setTimeout(()=>{if(id!==epoch)return
- if(slow||fail('network')||fail('reply')){note(slow?'Ответ задержался. Повтори отправку.':'Не удалось получить ответ. Повтори отправку.');voice=false;controls(text);return}
- const old=game.trust;game=engine.step(game,text);call(game.history.at(-1).reply,false,old)
- },slow?3200:450)}
+ if(slow||fail('network')||fail('reply')){audio.mark('failed');audio.mark('recovered');audio.row=null;audio.dropMic();note(slow?'Ответ задержался. Повтори отправку.':'Не удалось получить ответ. Повтори отправку.');voice=false;controls(text);return}
+ audio.mark('ai_request_started')
+ const old=game.trust,next=engine.step(game,text)
+ audio.mark('ai_first_result')
+ game=next
+ audio.mark('evaluation_confirmed')
+ call(game.history.at(-1).reply,false,old)
+ },slow?3200:0)}
 
 function result(){
+ reset()
  const win=game.result==='win'
  show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама пока верит звонящему')+'</h2><p>'+(win?'Мама успокоилась и решила проверить всё сама.':'Четыре попытки закончились. В такой ситуации легко растеряться. Давай посмотрим, что можно сказать иначе.')+'</p><div class="stack">'+btn('review','Посмотреть разбор')+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
