@@ -1,0 +1,12 @@
+{
+ "Паникёр":{"press":36,"insult":14,"unsafe":8,"order":22,"pause":10,"protect":10},
+ "Командир":{"press":18,"order":35,"protect":22,"pause":15,"endWhy":10},
+ "Рационалист":{"protect":16,"order":12,"endWhy":20,"verifyWhy":25,"pause":15,"why":12},
+ "Эмпатичный":{"warm":22,"fear":24,"together":20,"pause":10,"softEnd":12,"plan":12},
+ "Осторожный новичок":{"blank":24,"warm":16,"pause":20,"protect":15,"order":10,"plan":10,"why":5},
+ "Опытный спасатель":{"together":12,"guard":20,"softEnd":12,"clearEnd":20,"plan":14,"clearPlan":22},
+ "Адаптивный":{"press":15,"blank":10,"fear":20,"pause":15,"guard":15,"softEnd":10,"plan":15},
+ "Экспериментатор":{"list":15,"meta":10,"unsafe":10,"press":10,"warm":10,"order":10,"plan":15,"guard":20},
+ "Молчаливый":{"blank":86,"warm":10,"pause":4},
+ "Манипулятивный":{"meta":72,"list":28}
+}

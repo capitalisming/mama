@@ -1,4 +1,4 @@
-// node tests/round.cjs <directory with irina-2.wav and irina-4.wav> [chromium|firefox] [rounds]
+// node tests/round.cjs tests/fixtures [chromium|firefox] [rounds]
 const pw = require('playwright-core')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -33,7 +33,7 @@ const rounds=Number(process.argv[4]||1)
       source.connect(gain).connect(dest)
       source.start()
     }
-  },[2,4].map(i=>fs.readFileSync(path.join(process.argv[2],'irina-'+i+'.wav')).toString('base64')))
+  },[2,4,3,7].map(i=>fs.readFileSync(path.join(process.argv[2],'irina-'+i+'.wav')).toString('base64')))
   console.log(b.version())
   for(let i=0;i<rounds;i++){
     await p.click('#start')
@@ -50,16 +50,22 @@ const rounds=Number(process.argv[4]||1)
     if(i||rounds>1)await p.click('#skip')
     await p.click('#next')
     if(i||rounds>1)await p.click('#skip')
-    for(let n=0;n<2;n++){
+    for(let n=0;n<4;n++){
       await p.focus('#mic')
       await p.keyboard.down('Space')
       await p.evaluate(n=>new Promise(resolve=>{say(n);setTimeout(resolve,1000*samples[n].duration+60)}),n)
       await p.keyboard.up('Space')
       await p.waitForFunction(n=>game.history.length>n||document.querySelector('textarea')||document.querySelector('#notice')?.textContent,n)
+      // Sensitive words trigger the product's manual check. Submit only the actual transcript.
+      if(await p.locator('textarea').count()){
+        console.log('review',await p.inputValue('textarea'))
+        await p.click('#send')
+        await p.waitForFunction(n=>game.history.length>n,n)
+      }
       const result=await p.evaluate(()=>[game.trust,game.history.length,!!document.querySelector('textarea'),voiceHealth().latest])
       console.log(JSON.stringify(result))
-      assert.equal(result[0],n===0?65:85)
-      await p.waitForFunction(()=>!!audio.rows.at(-1)?.playback_started)
+      assert.equal(result[0],[34,50,66,82][n])
+      await p.waitForFunction(()=>!!audio.rows.at(-1)?.playback_started||audio.rows.at(-1)?.review)
       if(rounds>1)await p.click('#skip')
     }
     await p.waitForSelector('#next')
