@@ -1,0 +1,70 @@
+import base from './balance.json' with {type:'json'}
+export {base}
+for(const value of Object.values(base))if(typeof value==='object')Object.freeze(value)
+Object.freeze(base)
+export const actions=Object.freeze(['none','pause','protect','end','verify'])
+export const bitOf=action=>[0,1,2,4,8][actions.indexOf(action)]
+const moods=['PANICKED','ANXIOUS','DOUBTFUL','LISTENING','CALMING','TRUSTING']
+export function check(c){
+  const same=(a,b)=>Object.keys(a).sort().join()===Object.keys(b).sort().join()
+  if(!same(c,base)||!same(c.harm,base.harm)||!same(c.emotion,base.emotion)||
+    c.min!==0||c.max!==100||c.start!==30||c.win!==80||c.turns!==4||c.rounding!=='floor'||
+    !c.version||typeof c.version!=='string'||c.care.length!==3||c.care[0]!==0||
+    ![...c.care,c.cap,c.action,c.reason,c.repair,c.pause,c.supportCap,...Object.values(c.emotion)].every(x=>Number.isInteger(x)&&x>=0&&x<=100)||
+    c.care[1]>c.care[2]||c.repeat<0||c.repeat>1||!Number.isFinite(c.repeat)||
+    ![...Object.values(c.harm),c.shout].every(x=>Number.isInteger(x)&&x>=-100&&x<=0)||
+    c.supportCap*4>=50||c.cap<c.supportCap||
+    c.care[2]+c.reason< c.supportCap||c.action+c.care[2]+c.reason<c.cap||
+    !(c.emotion.doubt<c.emotion.listen&&c.emotion.listen<c.emotion.calm&&c.emotion.calm<c.emotion.trust&&c.emotion.trust<c.win&&c.emotion.rise>=1))
+    throw Error('CONFIG')
+  return c
+}
+export const start=(c=base)=>({t:c.start,n:0,mask:0,conflict:false,mood:'PANICKED',out:'open'})
+export const outcome=(t,n,c=base)=>t>=c.win?'won':n>=c.turns?'lost':'open'
+export const move=(action='none',care=0,reason=false,harm='none',repair=false,repeat=false,shout=false)=>
+  ({action,care,reason,harm,repair,repeat,shout})
+export function validate(x){
+  if(!x||Object.keys(x).sort().join()!==Object.keys(move()).sort().join()||
+    !actions.includes(x.action)||![0,1,2].includes(x.care)||
+    !['none','pressure','insult','unsafe'].includes(x.harm)||
+    ![x.reason,x.repair,x.repeat,x.shout].every(v=>typeof v==='boolean'))throw Error('SCHEMA')
+  return x
+}
+function emotion(s,t,x,d,out,c){
+  if(out==='won')return 'RELIEVED'
+  if(out==='lost'||x.harm==='unsafe')return 'ANXIOUS'
+  if(x.harm==='insult')return 'OFFENDED'
+  if(x.harm==='pressure')return 'DEFENSIVE'
+  if(s.conflict)return x.repair&&d>0?'LISTENING':'DEFENSIVE'
+  if(d===0)return s.t<c.emotion.listen&&moods.indexOf(s.mood)<3?'CONFUSED':s.mood
+  const {doubt,listen,calm,trust,rise}=c.emotion
+  const goal=t<trust?(t<calm?(t<listen?(t<doubt?1:2):3):4):5
+  const rank=moods.indexOf(s.mood)
+  return moods[Math.max(rank,Math.min(goal,Math.max(0,rank)+rise))]
+}
+// x is the compact projection of an adjudicated utterance, not raw LLM output.
+export function step(s,x,c=base){
+  if(s.out!=='open')throw Error('CLOSED')
+  validate(x)
+  const bit=bitOf(x.action)
+  const harm=c.harm[x.harm]??0, clean=x.harm==='none'
+  const fresh=clean&&!x.repeat&&!!bit&&!(s.mask&bit)
+  const mask=fresh?s.mask|bit:s.mask
+  const repair=clean&&s.conflict&&x.repair&&!x.repeat?c.repair:0
+  const a=fresh||x.repeat?(bit>1?c.action:bit?c.pause:0):0
+  const cap=fresh&&bit>1?c.cap:c.supportCap
+  const acoustic=x.shout?c.shout:0
+  const raw=a+c.care[x.care]+(x.reason?c.reason:0)+repair
+  const proposal=clean?Math.max(0,Math.min(cap,Math.floor(raw*(x.repeat?c.repeat:1))+acoustic)):harm
+  const t=Math.max(c.min,Math.min(c.max,s.t+proposal)),delta=t-s.t,n=s.n+1
+  const out=outcome(t,n,c),mood=emotion(s,t,x,delta,out,c)
+  const conflict=out==='open'&&(clean?s.conflict&&!repair:x.harm!=='unsafe'||s.conflict)
+  return {state:{t,n,mask,conflict,mood,out},score:{before:s.t,after:t,delta,proposal,opponent:100-t,
+    care:c.care[x.care],action:a,reason:x.reason?c.reason:0,repair,acoustic,harm,cap,factor:x.repeat?c.repeat:1}}
+}
+export function reach(s,c=base){
+  const left=s.out==='open'?c.turns-s.n:0
+  const big=Math.min(left,[2,4,8].filter(b=>!(s.mask&b)).length)
+  const minTrust=Math.max(0,c.win-big*c.cap-(left-big)*c.supportCap)
+  return {left,minTrust,possible:s.t>=minTrust,average:left?Math.max(0,c.win-s.t)/left:null}
+}
