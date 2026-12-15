@@ -147,3 +147,108 @@ test('boundaries and reachability including exhausted action mask',()=>{
   assert.equal(reach({...start(),n:3,t:54,mask:0}).possible,true)
   assert.equal(reach({...start(),n:4,t:80,out:'won'}).average,null)
 })
+
+// --- Hidden hints on turns 1-2, flexible parser, no repeated questions ---
+test('hint is null while trust does not fall and the player is on pace',()=>{
+  const s=play('Положи трубку, не говори код','Не называй код. Это мошенники')
+  assert.deepEqual(s.history.map(t=>t.trust),[46,68])
+  assert.deepEqual(s.history.map(t=>t.hint),[null,null])
+  assert.ok(s.history.every(t=>t.tip))
+})
+test('hint is a phrase on any turn where trust falls',()=>{
+  const s=play('дура','Прости, я надавил')
+  assert.ok(s.history[0].delta<0)
+  assert.equal(typeof s.history[0].hint,'string')
+  assert.ok(s.history[0].hint.trim().length>0)
+  assert.ok(s.history[1].delta>=0)
+})
+test('hint appears after turn 2 only when behind the 80% pace',()=>{
+  const s=play('Не называй им код','Я с тобой')
+  assert.deepEqual(s.history.map(t=>t.trust),[46,50])
+  assert.equal(s.history[0].hint,null)
+  assert.equal(typeof s.history[1].hint,'string')
+  assert.ok(s.history[1].hint.trim().length>0)
+})
+test('hint is null once the round is won or lost',()=>{
+  const lost=play('Я рядом, проверим','Я рядом, проверим!','Я с тобой','алло')
+  assert.equal(lost.result,'loss')
+  assert.equal(lost.history[3].hint,null)
+  const won=play('Ты что, быстро положи трубку!','Прости, я надавил. Вижу, как ты испугалась',
+    'Код им не называй. Он нужен только тебе',
+    'Я с тобой. Наберём банк по номеру в приложении. Мы ведь не знаем, кто звонит')
+  assert.equal(won.result,'win')
+  assert.equal(won.history[3].hint,null)
+})
+
+test('clarification example phrase is not shown on turns 1-2, only a plain message',()=>{
+  for(const turns of [[],['Не называй им код'],['Не называй им код','Я с тобой']]){
+    const r=createRound('round',bankLines)
+    for(const [i,text] of turns.entries()){
+      const a=input(i+1,text);r.begin(a);assert.equal(r.finish(a).status,'COMMITTED')
+    }
+    const id=turns.length+1
+    const outs=[]
+    for(const [k,text] of ['Перезвони','Что за код?','Перезвони'].entries()){
+      const a=input(id,text,100+k)
+      assert.equal(r.begin(a),'READY')
+      outs.push(r.finish(a))
+    }
+    for(const o of outs)assert.equal(o.status,'REVIEW')
+    if(id<=2)for(const o of outs)assert.ok(!o.message.includes('Например'),'turn '+id+': '+o.message)
+  }
+})
+
+for(const [phrase,action] of [
+  ['мам скинь звонок','end'],['кидай трубку','end'],['мам, отключайся, это лохотрон','end'],
+  ['не отвечай им больше','end'],['мама стоп, ничего не делай','pause']
+])test('synonym understood: '+phrase,()=>{
+  const c=classify(phrase,[],start())
+  assert.equal(c.review,undefined)
+  assert.ok(c.tags.found.includes(action),JSON.stringify(c.tags))
+  assert.equal(play(phrase).history[0].x.harm,'none')
+})
+test('synonym: end plus verify in one phrase',()=>{
+  const c=classify('заканчивай разговор, я сейчас сам наберу банк',[],start())
+  assert.equal(c.review,undefined)
+  assert.ok(c.tags.found.includes('end')&&c.tags.found.includes('verify'),JSON.stringify(c.tags))
+})
+for(const phrase of ['мама, это аферисты','мама, это жулики','мама, это мошенники','жулики','мошенники'])
+  test('identity reason: '+phrase,()=>{
+    const c=classify(phrase,[],start())
+    assert.equal(c.review,undefined)
+    assert.equal(c.tags.reason,'identity')
+    assert.equal(play(phrase).history.length,1)
+  })
+test('"это не мошенники" is not the identity reason',()=>{
+  const c=classify('это не мошенники',[],start())
+  assert.notEqual(c.tags?.reason,'identity')
+})
+for(const phrase of ['не кидай трубку','не скидывай звонок','скинь им код'])
+  test('risk dominates, negated or unsafe: '+phrase,()=>assert.equal(play(phrase).trust,14))
+
+test('mama does not re-ask what the player already answered',()=>{
+  const a=play('Мам, положи трубку, это развод, я сам в банк позвоню')
+  assert.notEqual(a.history[0].lineId,'hang')
+  assert.notEqual(a.history[0].reply,'А если я сейчас отключусь, как мне всё проверить?')
+  const b=play('Мам, положи трубку, это развод, я сам в банк позвоню','никому не говори код')
+  assert.notEqual(b.history[1].lineId,'where')
+  assert.notEqual(b.history[1].reply,'Я пока молчу. Как самой всё проверить?')
+})
+test('new recorded lines exist and every reply is a bank caption',()=>{
+  const ids=new Map(bankLines.map(l=>[l[0],l]))
+  for(const id of ['planCall','scam','protectPlan','endAfterPlan','heard']){
+    assert.ok(ids.has(id),id)
+    assert.ok(ids.get(id)[1].trim().length>0,id)
+  }
+  const captions=new Set(bankLines.map(l=>l[1]))
+  const s=play('Мам, положи трубку, это развод, я сам в банк позвоню','никому не говори код')
+  for(const t of s.history)assert.ok(captions.has(t.reply))
+})
+
+test('risk dominates: кидай им код',()=>assert.equal(play('кидай им код').trust,14))
+test('protect: мам, не кидай им код',()=>{
+  const c=classify('мам, не кидай им код',[],start())
+  assert.equal(c.review,undefined)
+  assert.ok(c.tags.found.includes('protect'),JSON.stringify(c.tags))
+  assert.equal(c.x.harm,'none')
+})

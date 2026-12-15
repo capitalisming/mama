@@ -1,4 +1,4 @@
-"""Render the 27 voice clips from voice/lines.js with local Silero TTS (no voice cloning).
+"""Render every voice clip from voice/lines.js with local Silero TTS (no voice cloning).
 
 Requires Python with torch and the `silero` pip package, plus ffmpeg and node on PATH.
 Every clip: MP3 mono, 24 kHz, 80 kbit/s, -19 LUFS integrated, true peak <= -1.5 dBTP.
@@ -7,7 +7,7 @@ Voices chosen by listening: the mother is kseniya made older with Silero's own S
 300-3500 Hz telephone band on call.mp3.
 
 All clips are rendered and verified in a temporary folder first; voice/media is only
-replaced when all 27 pass, so a failed run leaves the current files untouched.
+replaced when all of them pass, so a failed run leaves the current files untouched.
 
     python scripts/generate_voice.py                  # replace voice/media
     python scripts/generate_voice.py --out preview    # render elsewhere to listen first
@@ -106,12 +106,12 @@ def main():
     ap.add_argument('--mother', default='kseniya', help='speaker for the mother (kseniya, baya, xenia)')
     ap.add_argument('--caller', default='eugene', help='speaker for call.mp3 (eugene, aidar)')
     ap.add_argument('--device', default='cpu', help='torch device; cpu works everywhere, cuda for a ROCm/CUDA build')
-    ap.add_argument('--out', type=Path, default=ROOT / 'voice/media', help='folder that receives the 27 MP3')
+    ap.add_argument('--out', type=Path, default=ROOT / 'voice/media', help='folder that receives one MP3 per line')
     args = ap.parse_args()
 
     lines, delivery = load_lines()
-    if len(lines) != 27:
-        sys.exit(f'Expected 27 lines in voice/lines.js, found {len(lines)}')
+    if not lines:
+        sys.exit('No lines found in voice/lines.js')
     say = synthesizer(args.model, args.device)
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -132,7 +132,7 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
         for name, _, _ in lines:
             shutil.copyfile(tmp / f'{name}.mp3', args.out / f'{name}.mp3')
-    print(f'Wrote 27 clips to {args.out}')
+    print(f'Wrote {len(lines)} clips to {args.out}')
 
 
 if __name__ == '__main__':

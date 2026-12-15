@@ -487,19 +487,19 @@ public-invite .poster::backdrop{background:var(--bg)}
 .call .meter .bar{background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
 .call .meter .goalText{font-size:15px;color:var(--sub);text-align:left}
 .call .meter>small[role=status]{text-align:left;color:var(--sub)}
-.firstCue{max-width:32em;margin:0 auto 12px;text-wrap:balance;color:var(--sub);font-size:16px;line-height:1.4}
-#controls:has(#mic.live) .firstCue{visibility:hidden}
+.hintCue{max-width:32em;margin:0 auto 12px;text-wrap:balance;color:var(--sub);font-size:16px;line-height:1.4}
+#controls:has(#mic.live) .hintCue{visibility:hidden}
 @media(min-width:960px) and (min-height:600px){
- [data-stage] .call .meter .goalText,[data-stage] .call .firstCue{font-size:var(--secondary)}
+ [data-stage] .call .meter .goalText,[data-stage] .call .hintCue{font-size:var(--secondary)}
  [data-stage] .call .meter>small[role=status]{font-size:clamp(20px,1.5vw,30px);font-weight:600;color:var(--ink)}
 }
 @media(max-width:650px),(max-height:550px){
- .firstCue{font-size:14px;line-height:1.32;margin-bottom:8px}
+ .hintCue{font-size:14px;line-height:1.32;margin-bottom:8px}
  .call .meter .goalText{font-size:13px}
  .call .meter .row:first-child .delta{font-size:13px}
  .call .meter .row:first-child{font-size:14px;gap:4px 8px}
  .call .meter .row:first-child .num{font-size:26px}
- .call:has(#firstCue) .art{height:clamp(50px,11dvh,104px)}
+ .call:has(#hintCue) .art{height:clamp(50px,11dvh,104px)}
 
 }
 @media(max-width:380px){
@@ -507,10 +507,10 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .meter .row:first-child{font-size:13px}
 }
 @media(max-height:660px) and (max-width:650px){
- .call:has(#firstCue) .art{height:40px}
- .call:has(#firstCue) .wave{height:16px}
+ .call:has(#hintCue) .art{height:40px}
+ .call:has(#hintCue) .wave{height:16px}
  .call .meter{margin-block:6px}
- .call #controls .firstCue{margin-bottom:5px;font-size:13px}
+ .call #controls .hintCue{margin-bottom:5px;font-size:13px}
 }
 @media(max-width:650px){
  .familyBox .actions #copy{flex:2}
@@ -518,7 +518,7 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .meter .row:first-child .delta{white-space:nowrap}
 }
 @media(max-width:650px) and (max-height:610px){
- .call:has(#notice:not(:empty)) .firstCue{display:none}
+ .call:has(#notice:not(:empty)) .hintCue{display:none}
  .call:has(#notice:not(:empty)) .portrait .art{height:30px}
  .call .portrait .emotion{padding:.06em .45em}
  .call #controls form+.link{margin-top:2px}
@@ -955,12 +955,14 @@ function call(line,caller=false,old=game.trust){
 }
 function controls(value=''){
  const box=$('#controls')
- const cue=game.history.length===0?'<div class="firstCue" id="firstCue"><strong>Твой ход.</strong> «Мам, я рядом…» Что предложишь дальше?</div>':''
+ // Honest mode: no ready phrase until the game sets a hint (after a lost point or as a lifeline).
+ const hint=game.history.at(-1)?.hint
+ const cue=hint?'<div class="hintCue" id="hintCue"><strong>Попробуй сказать:</strong> «'+safe(hint)+'»</div>':''
 
  if(!voice){
- box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
+ box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме прямо сейчас?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
  const field=$('textarea');field.value=value
- if(cue)field.setAttribute('aria-describedby','firstCue')
+ if(cue)field.setAttribute('aria-describedby','hintCue')
  field.oninput=()=>{field.setCustomValidity('');if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
  field.onfocus=()=>{if(window.matchMedia?.('(max-width:650px)').matches)setTimeout(()=>{if(document.activeElement===field)field.form.scrollIntoView({block:'nearest'})},300)}
  $('form').onsubmit=e=>{
@@ -986,7 +988,7 @@ function controls(value=''){
  return}
  box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
  const b=$('#mic'),status=$('#status')
- if(cue)b.setAttribute('aria-describedby','firstCue')
+ if(cue)b.setAttribute('aria-describedby','hintCue')
  $('.wave').style.color='var(--audio)'
  let pointer,key
  function label(t){status.textContent=t;b.setAttribute('aria-label',t)}
