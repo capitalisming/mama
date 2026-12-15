@@ -58,9 +58,7 @@ function renderCall() {
   const end = Number(bar.getAttribute('aria-valuenow'))
   const start = previous?.value
   const fresh = previous?.round === round && Number(turn) === previous.turn + 1
-  if (fresh && previous.halo) call.style.setProperty('--prior', previous.halo)
-  const halo = getComputedStyle(call).getPropertyValue('--halo')
-  previous = {round, turn:Number(turn), value:end, halo}
+  previous = {round, turn:Number(turn), value:end}
 
   // Only the visual interpolation changes. The native meter always exposes
   // the committed value. No counters, points or outcomes are inferred here.
@@ -73,10 +71,8 @@ function renderCall() {
   paint(end)
   if (!delta) return
   const change = Number(delta.dataset.points)
-  const points = delta.textContent.replace('-', '−')
-  delta.textContent = points
   if (!fresh) return
-  status.textContent = 'Доверие ' + end + '%. ' + (change ? points : 'Без изменений.') +
+  status.textContent = 'Доверие ' + end + '%. ' + delta.title + '.' +
     ' Мама — ' + call.querySelector('.emotion').textContent.toLowerCase() + '.'
   if (reduced.matches || document.hidden) return
 

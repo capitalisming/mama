@@ -30,7 +30,6 @@ p{max-width:540px;margin:0 auto 20px;color:var(--sub);text-wrap:pretty}.lead{fon
 @media(max-width:600px){:root{--pad:16px}header,footer{padding-inline:16px;font-size:13px}.brand{gap:6px}header .brand svg{width:26px}.row{gap:6px}main{width:92%}.art{height:min(30vh,54vw)}h1{font-size:clamp(40px,12vw,56px)}.lead{max-width:22em}.meter{padding:12px}.meta,footer{font-size:12px}.call .art{height:115px}.call small{font-size:13px}.hint{font-size:13px}.primary{padding:14px 20px}button{padding:10px 12px}footer{justify-content:center}footer span:last-child{display:none}}
 @media(max-height:740px){header,footer{padding-block:8px}.art{height:24vh}main{padding:4px 0 10px}.call .art{height:74px}.meter{margin:6px auto;padding-block:8px}#mic{width:64px;height:64px}.lead,h1,h2{margin-bottom:12px}.hint{margin-top:6px}body:has(.call) footer{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-.call .art{background:radial-gradient(ellipse closest-side,color-mix(in srgb,#e2d6ca var(--warmth),#e2e6ed),transparent)}
 #controls{min-height:90px}.wave{margin:auto}.call>.row{flex-wrap:wrap}.meter .row{flex-wrap:wrap}.call .link{padding-inline:8px}
 @media(max-width:360px){header{padding-inline:10px}.brand{max-width:144px;line-height:1.2}.wave{gap:2px}.call .meta,.call .link{font-size:12px}.meter .num{font-size:20px}.call small{font-size:12px}.meter .row{gap:4px}.call .art{height:62px}.lead{font-size:16px}.call .caption{font-size:17px}.call .row{gap:4px}.hint{font-size:12px}}
 @media(max-height:800px){body:has(.call) footer{display:none}.call .art{height:12vh}.call .meter{margin-block:6px}.call .caption{min-height:0}}
@@ -42,6 +41,8 @@ main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 .review h2{text-align:center;margin-bottom:28px}
 .overview,.turn{background:#ffffffeb;border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 16px #24261f06}
 .overview{padding:18px 24px;background:#f5f7f3}
+.review>.overview+p{max-width:none;margin:16px 0}
+.review>.tip p{margin:4px 0 0}
 .overview b{font:500 32px/1.1 var(--body);letter-spacing:-.04em}
 .track{height:8px;background:#dedfd9;position:relative;border-radius:10px;margin:16px 0 10px}
 .track i{display:block;height:100%;border-radius:10px;background:#367861}
@@ -106,7 +107,6 @@ main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 [data-theme=dark] input:not([type=checkbox]),[data-theme=dark] textarea,[data-theme=dark] .tick{background:#09090b;color:var(--ink)}
 [data-theme=dark] ::placeholder{color:#a3a3ab}
 [data-theme=dark] .art:after{background:#c4cce11c;filter:blur(14px)}
-[data-theme=dark] .call .art{background:radial-gradient(ellipse closest-side,color-mix(in srgb,#2b231a var(--warmth),#171f30),transparent)}
 [data-theme=dark] .bar:after,[data-theme=dark] .track:after{background:#fff;outline-color:#000}
 [data-theme=dark] #mic.live{background:var(--audio);box-shadow:0 0 0 8px #96b9ff27}
 [data-theme=dark] .turn,[data-theme=dark] .overview{background:var(--panel);box-shadow:var(--shadow)}
@@ -140,7 +140,10 @@ body:has(.call) footer{display:none}
  transition:color .22s cubic-bezier(.8,0,.2,1),background-color .22s cubic-bezier(.8,0,.2,1),border-color .22s ease,box-shadow .22s ease}
 .morph #theme svg{animation:roll .42s var(--enter)}
 @keyframes roll{from{opacity:.4;transform:rotate(-75deg) scale(.6)}}
-#quit{color:var(--bad);text-decoration:none;gap:6px}
+#quit{color:var(--sub);text-decoration:none;gap:6px}
+.call #quit svg{width:1.45em;height:1.45em;flex:none}
+#quit:is(:hover,:focus-visible,:active):enabled{color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg));box-shadow:none}
+#quit:disabled{background:none;box-shadow:none}
 button svg{width:20px;height:20px}
 #controls form{margin:0}
 @media(max-width:650px),(max-height:700px) and (orientation:landscape){
@@ -205,7 +208,6 @@ button svg{width:20px;height:20px}
  .call .meter{padding:10px 11px}
  .call small{font-size:12px}
  #toggle,#switch{font-size:14px}
- #quit svg{width:17px}
  .meter .row:first-child small{width:100%;text-align:left}
 }
 @media(max-width:650px) and (max-height:720px){
@@ -301,23 +303,16 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 [data-stage] .hint{max-width:30em}
 main:has(.call) section,.call .art canvas{animation:none}
 .portrait{display:contents}
-.call{--mood:var(--sub);--halo:var(--edge);--beat:4s;--strength:.15}
-[data-profile=Panic]{--mood:var(--bad);--halo:#ff4d42;--beat:1.55s;--strength:.4}
-[data-profile=Defensive]{--mood:var(--bad);--halo:#f05a36;--beat:1.85s;--strength:.36}
-[data-profile=Anxiety]{--mood:var(--bad);--halo:#ea713e;--beat:2s;--strength:.32}
-[data-profile=Confused]{--mood:var(--warn);--halo:#ff9f25;--beat:2.3s;--strength:.29}
-[data-profile=Doubtful]{--mood:var(--warn);--halo:#ebb15b;--beat:2.8s;--strength:.26}
-[data-profile=Listening]{--halo:#cda162;--beat:3.1s;--strength:.22}
-[data-profile=Calming]{--mood:var(--good);--halo:#50c290;--beat:3.8s;--strength:.26}
-[data-profile=Trusting]{--mood:var(--good);--halo:#32bd82;--beat:4.6s;--strength:.29}
-[data-profile=Relieved]{--mood:var(--good);--halo:#74ce9b;--beat:6s;--strength:.3}
-.call .emotion{color:var(--mood);font-weight:600;line-height:1.35;margin-top:4px}
-.call .portrait .art{background:none;isolation:isolate}
-.portrait .art:before{content:"";position:absolute;inset:-8% 5%;z-index:-1;background:var(--halo);
- mask-image:radial-gradient(ellipse closest-side,#000 3%,transparent);opacity:var(--strength);
- animation:breathe var(--beat) ease-in-out infinite alternate,settle .75s ease-out}
-@keyframes breathe{from{opacity:calc(var(--strength) * .48);transform:scale(.82)}to{opacity:var(--strength);transform:scale(1.08)}}
-@keyframes settle{from{background-color:var(--prior,var(--halo))}}
+.call{--mood:var(--sub)}
+[data-profile=Panic],[data-profile=Defensive],[data-profile=Anxiety]{--mood:var(--bad)}
+[data-profile=Confused],[data-profile=Doubtful]{--mood:var(--warn)}
+[data-profile=Calming],[data-profile=Trusting],[data-profile=Relieved]{--mood:var(--good)}
+.call .portrait .art:after{content:none}
+.call .emotion{
+ width:fit-content;max-width:100%;margin:5px auto 0;padding:.12em .7em;border-radius:2em;
+ color:var(--mood);background:color-mix(in srgb,var(--mood) 8%,var(--bg));
+ font-weight:600;line-height:1.35
+}
 .call .speech small{font-weight:600;letter-spacing:.02em}
 .call .speech .caption{text-wrap:balance;color:var(--ink)}
 .call .meter{width:100%;font-variant-numeric:tabular-nums}
@@ -494,18 +489,21 @@ public-invite .poster::backdrop{background:var(--bg)}
 .call .meter>small[role=status]{text-align:left;color:var(--sub)}
 .firstCue{max-width:32em;margin:0 auto 12px;text-wrap:balance;color:var(--sub);font-size:16px;line-height:1.4}
 #controls:has(#mic.live) .firstCue{visibility:hidden}
-[data-stage] .call .meter .goalText,[data-stage] .call .firstCue{font-size:var(--secondary,17px)}
+@media(min-width:960px) and (min-height:600px){
+ [data-stage] .call .meter .goalText,[data-stage] .call .firstCue{font-size:var(--secondary)}
+ [data-stage] .call .meter>small[role=status]{font-size:clamp(20px,1.5vw,30px);font-weight:600;color:var(--ink)}
+}
 @media(max-width:650px),(max-height:550px){
  .firstCue{font-size:14px;line-height:1.32;margin-bottom:8px}
  .call .meter .goalText{font-size:13px}
  .call .meter .row:first-child .delta{font-size:13px}
  .call .meter .row:first-child{font-size:14px;gap:4px 8px}
- .call .meter .row:first-child .num{font-size:22px}
+ .call .meter .row:first-child .num{font-size:26px}
  .call:has(#firstCue) .art{height:clamp(50px,11dvh,104px)}
 
 }
 @media(max-width:380px){
- .call .meter .row:first-child .delta{font-size:12px}
+ .call .meter .row:first-child .delta{font-size:14px}
  .call .meter .row:first-child{font-size:13px}
 }
 @media(max-height:660px) and (max-width:650px){
@@ -513,6 +511,17 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call:has(#firstCue) .wave{height:16px}
  .call .meter{margin-block:6px}
  .call #controls .firstCue{margin-bottom:5px;font-size:13px}
+}
+@media(max-width:650px){
+ .familyBox .actions #copy{flex:2}
+ .call #controls form+.link{margin-top:5px}
+ .call .meter .row:first-child .delta{white-space:nowrap}
+}
+@media(max-width:650px) and (max-height:610px){
+ .call:has(#notice:not(:empty)) .firstCue{display:none}
+ .call:has(#notice:not(:empty)) .portrait .art{height:30px}
+ .call .portrait .emotion{padding:.06em .45em}
+ .call #controls form+.link{margin-top:2px}
 }
 </style>
 <script type="module" src="./ui/call.js"></script>
@@ -823,7 +832,7 @@ function intro(){
  round=rules.createRound(++sequence,bankLines)
  game=round.read()
  voice=false
- show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint"><span>У тебя 4 попытки · Голосом или текстом</span><span class="stageHint">Перед ответом запросим доступ к микрофону. Можно писать.</span></div>')
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint"><span>4 попытки · Цель — 80% доверия<br>Отвечай голосом или текстом</span><span class="stageHint">Цель — 80% доверия за 4 попытки. Запросим доступ к микрофону. Можно писать.</span></div>')
  $('#start').onclick=prepare}
 async function devices(){
  if(!navigator.mediaDevices?.enumerateDevices)return
@@ -922,12 +931,15 @@ function begin(v){
  call(scam,true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
-const movement=d=>d>0?'↑ Выросло':d<0?'↓ Снизилось':'Без изменений'
+const movement=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+' п.п.'
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
- const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Потренируй безопасный шаг.':last?.focus
- show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+(game.result==='win'?'Мама доверилась тебе и завершила звонок.':'При <strong>80%</strong> мама положит трубку.')+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
+ const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
+ const goal=game.result==='win'?'Мама доверилась тебе и завершила звонок.':
+   game.result==='loss'?'Для победы нужно было <strong>80%</strong> доверия.':
+   'При <strong>80%</strong> мама положит трубку.'
+ show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -936,24 +948,25 @@ function call(line,caller=false,old=game.trust){
  speak(line,caller,()=>{
  if(epoch!==id)return
  if(caller||game.result){
- box.innerHTML=btn('next',caller?'К реплике мамы':'Узнать результат')
+ box.innerHTML=btn('next',caller?'Что говорит мама?':'Узнать результат')
  if(game.result)audio.reset()
  $('#next').onclick=()=>caller?call(bankLines[1][1]):result()
  }else controls()})
 }
 function controls(value=''){
  const box=$('#controls')
- const cue=game.history.length===0?'<div class="firstCue" id="firstCue"><strong>Твой ход.</strong> Начни с «Мам, я рядом…» и предложи, что делать дальше.</div>':''
+ const cue=game.history.length===0?'<div class="firstCue" id="firstCue"><strong>Твой ход.</strong> «Мам, я рядом…» Что предложишь дальше?</div>':''
 
  if(!voice){
  box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
  const field=$('textarea');field.value=value
  if(cue)field.setAttribute('aria-describedby','firstCue')
- field.oninput=()=>{if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
+ field.oninput=()=>{field.setCustomValidity('');if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
  field.onfocus=()=>{if(window.matchMedia?.('(max-width:650px)').matches)setTimeout(()=>{if(document.activeElement===field)field.form.scrollIntoView({block:'nearest'})},300)}
  $('form').onsubmit=e=>{
    e.preventDefault()
-   if(!field.isConnected||!field.value.trim())return
+   if(!field.isConnected)return
+   if(!field.value.trim()){field.setCustomValidity('Напиши, что хочешь сказать маме.');field.reportValidity();return}
    if(audio.phase==='initializing')audio.dropMic()
    if(audio.node)voice=true
    submit(field.value)
@@ -1096,7 +1109,7 @@ function result(){
  const win=game.result==='win'
  const comparison=previousResult===null?'':'<p class="meta">Прошлый результат '+previousResult+'% · Сейчас '+game.trust+'%</p>'
  previousResult=game.trust
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Звонок прерван. Теперь можно самим связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Теперь можно спокойно связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,{best,issue,pivot,next}=rules.summarize(h)
@@ -1122,35 +1135,35 @@ function review(){
  <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
- <p>${safe(insights)}</p><div class="tip"><strong>На следующую тренировку</strong><p>${safe(next)}</p></div>
+ <p>${safe(insights)}</p><div class="tip"><strong>В следующий раз</strong><p>${safe(next)}</p></div>
  <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
- ${cards}<div class="stack">${btn('family','Семейное кодовое слово')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
+ ${cards}<div class="stack">${btn('family','Составить памятку для семьи')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
  $('#family').onclick=family;$('#again').onclick=intro}
 function family(){
  const badge=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+path+'</svg>'
  const wa=badge('<path fill-rule="evenodd" d="M12 1a10.8 10.8 0 0 0-9.4 16.2L1 23l6-1.6A10.8 10.8 0 1 0 12 1Zm0 2a8.8 8.8 0 1 1-4.7 16.3l-3.4.9.9-3.3A8.8 8.8 0 0 1 12 3Z"/><path d="M8 6.5c.5-.3 1.2-.1 1.4.4l1 2.3c.2.4-.2.9-.9 1.7.7 1.6 2.1 2.8 3.9 3.5l1.2-1.4c.2-.2.5-.2.8-.1l2.4 1.2c.5.3 0 2.1-.7 2.6-2.4 1.9-7.7-1.5-9.9-5.2-1.1-1.8-1-3.7.8-5Z"/>')
  const tg=badge('<path d="M21.8 3.4c.8-.3 1.3.2 1.1 1.3L19.6 20c-.2 1-1 1.2-1.8.7l-6-4.4c-.6-.5-.6-.9-.1-1.4l7.1-7.1c.4-.5.1-.6-.4-.3L8.6 14c-.5.4-1 .4-1.6.2l-5.2-1.6c-1.2-.4-1.1-1.1.1-1.6Z"/>')
  const sms=badge('<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4ZM7 9h10M7 13h6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>')
- show(`<h2>Договоритесь о семейном кодовом слове</h2>
- <p>Выбери слово вместе с близкими. Оно поможет сделать паузу, но само по себе не гарантирует защиту.</p>
+ show(`<h2>Семейная памятка</h2>
+ <p>Договорись с близкими о кодовом слове. Оно поможет сделать паузу, но не заменит обратный звонок.</p>
  <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen',icon('refresh')+'Предложить вариант','')}</div>
  <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
  <small id="wordState" role="status"></small>
  <div class="surface memo" id="memo"></div>
  <strong>Личная памятка для близких</strong>
  <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
- <div class="actions">${btn('copy',icon('copy')+'Скопировать')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
+ <div class="actions">${btn('copy',icon('copy')+'Скопировать памятку')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
  ${notice}</div>
- <div class="publicSection"><h3>Пригласи друзей на тренировку</h3><p>На публичной карточке нет семейного слова.</p><public-invite></public-invite></div>
+ <div class="publicSection"><h3>Пригласи друзей на тренировку</h3><p>На карточке только приглашение, без кодового слова и переписки.</p><public-invite></public-invite></div>
  ${btn('again',icon('retry')+'Повторить тренировку','link')}${btn('review','К разбору','link')}`)
  const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
  check.checked=false
  function update(){
   $('#notice').style.color='';note('')
   const value=word.value.trim(),include=check.checked&&!!value
-  state.textContent=!check.checked?'В памятке нет кодового слова.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Введи слово или сгенерируй вариант.'
+  state.textContent=!check.checked?'Пока слово в памятку не добавлено.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Впиши своё слово или выбери предложенный вариант.'
   state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
-  memo.textContent='Мам, давай договоримся ❤️\n\nЕсли позвонят из «банка» и скажут, что на тебя оформляют кредит, не спеши и ничего не подтверждай.\n\nБанк никогда не просит код из СМС. Положи трубку и набери номер с обратной стороны карты.\n\nЕсли скажут, что я в беде и срочно нужны деньги, сначала сама перезвони мне по знакомому номеру.\n\n'+(include?'Наше семейное слово — «'+value+'».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nЛюблю тебя. Береги себя!'
+  memo.textContent='Мам, давай договоримся ❤️\n\nЕсли позвонят из «банка» и скажут, что на тебя оформляют кредит, не спеши и ничего не подтверждай.\n\nБанк никогда не просит код из СМС. Положи трубку и сама набери номер с обратной стороны карты или из приложения банка.\n\nЕсли звонят от имени Нацбанка, милиции или ГКНБ и просят перевести деньги или что-то продать — ничего не делай, положи трубку и позвони мне.\n\nЕсли скажут, что я в беде и срочно нужны деньги, сначала сама перезвони мне по знакомому номеру.\n\n'+(include?'Наше семейное слово — «'+value+'».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nИ если вдруг ты уже что-то сказала или перевела — сразу скажи мне. Я не буду ругать. Мы вместе разберёмся.\n\nЛюблю тебя. Береги себя!'
  }
  word.oninput=()=>{check.checked=false;update()};check.onchange=update;update()
   $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;check.checked=false;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
