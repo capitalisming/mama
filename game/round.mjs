@@ -48,15 +48,19 @@ function reaction(previous,history,turn){
   if(s.conflict)return choose('respect','hurt')
   if(x.repeat)return choose('repeat','next')
   if(!score.delta)return choose('lost','next')
-  if(s.mood==='TRUSTING'&&!has(s,'end'))return choose('choice','next')
-  if(x.action==='verify')return tags.source?choose('source','next'):choose('plan','number')
+  // Everything the player has already offered, not only the action that scored: mama must not
+  // ask "how do I check?" right after hearing "I'll call the bank myself".
+  const said=[...history,turn].flatMap(h=>h.tags?.found||[])
+  const planned=said.includes('verify'),mine=[...history,turn].some(h=>h.tags?.mine)
+  if(s.mood==='TRUSTING'&&!has(s,'end'))return choose(planned?'endAfterPlan':'choice','heard')
+  if(x.action==='verify')return tags.source?choose('source','heard'):choose(mine?'planCall':'plan','number')
+  if(x.action==='end')return planned?choose(mine?'planCall':'source','heard'):choose('hang','heard')
+  if(x.action==='protect')return planned?choose(mine?'protectPlan':'protect','heard'):choose(s.n>=2?'where':'protect','heard')
   if(has(s,'verify'))return choose('next','source')
-  if(x.action==='end')return choose('hang','next')
-  if(x.action==='protect')return choose(s.n>=2?'where':'protect','next')
   if(x.action==='pause')return choose('wait','pause')
-  if(x.reason)return choose('doubt','next')
-  if(x.care===2)return choose('afraid','next')
-  return choose('care','next')
+  if(x.reason)return tags.reason==='identity'?choose('scam','doubt'):choose('doubt','heard')
+  if(x.care===2)return choose('afraid','heard')
+  return choose('care','heard')
 }
 
 function feedback(previous,turn){
@@ -90,7 +94,11 @@ function feedback(previous,turn){
   }
   if(b.delta!==b.proposal)why+=' Шкала ограничена от 0 до 100%.'
   const tip=tips[skill||(state.out==='won'?'complete':nextSkill(state))]
-  return {focus,why,tip,strength:b.delta>0?descriptions[positive[0][0]]:null}
+  // Honest mode: a ready phrase during the call only after a lost point, or as a lifeline
+  // before the 3rd turn when the remaining turns need more than the starting average.
+  const behind=state.n===2&&reach(state).average>(base.win-base.start)/base.turns
+  const hint=state.out==='open'&&(b.delta<0||behind)?tips[nextSkill(state)]:null
+  return {focus,why,tip,hint,strength:b.delta>0?descriptions[positive[0][0]]:null}
 }
 
 export function summarize(history){
@@ -138,7 +146,7 @@ export function createRound(roundId,lines){
     const labels=classify(accepted.text,history,state)
     if(labels.review){
       clarifications++
-      const example=clarifications>1?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
+      const example=clarifications>1&&state.n>=2?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
       return {status:'REVIEW',message:labels.review+example}
     }
     const outcome=step(state,labels.x)
