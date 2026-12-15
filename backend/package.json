@@ -1,0 +1,31 @@
+{
+  "name": "mama-turn",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc && node integration/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:ui": "node tests/browser.mjs && node tests/live-simulation.mjs",
+    "bench": "node tests/bench.mjs",
+    "smoke": "node --env-file-if-exists=.env tests/smoke.mjs",
+    "portable": "npm run build && node integration/portable.mjs",
+    "pages": "tsc && node integration/build.mjs --pages"
+  },
+  "dependencies": {
+    "fastify": "^5.12.9",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "diff": "^9.0.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3"
+  }
+}
