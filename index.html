@@ -194,7 +194,7 @@ button svg{width:20px;height:20px}
  .review .stack{margin-top:16px}
  .review h2{font-size:clamp(29px,8vw,40px)}
  .familyBox .memo{font-size:16px;line-height:1.5}
- main:has(.familyBox) h2{font-size:clamp(29px,8.2vw,40px)}
+ main:has(.familyBox) section>h2{font-size:clamp(29px,8.2vw,40px)}
  main:has(.familyBox) p{font-size:16px}
 }
 @media(max-width:375px){
@@ -294,9 +294,221 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #preflight pre{font:12px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #liveHealth{position:fixed;bottom:6px;left:6px;max-width:calc(100vw - 12px);z-index:4;pointer-events:none;font:11px var(--mono);background:var(--panel);color:var(--ink);padding:6px;border-radius:8px}
 #status{min-height:1.5em}
+/* Live call. The handset still responds to the original audio signal. */
+.visuallyHidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.stageHint,[data-stage] .hint span:first-of-type,[data-stage] :is(footer,#liveHealth,.call .meta>span:first-child){display:none}
+[data-stage] .stageHint{display:inline}
+[data-stage] .hint{max-width:30em}
+main:has(.call) section,.call .art canvas{animation:none}
+.portrait{display:contents}
+.call{--mood:var(--sub);--halo:var(--edge);--beat:4s;--strength:.15}
+[data-profile=Panic]{--mood:var(--bad);--halo:#ff4d42;--beat:1.55s;--strength:.4}
+[data-profile=Defensive]{--mood:var(--bad);--halo:#f05a36;--beat:1.85s;--strength:.36}
+[data-profile=Anxiety]{--mood:var(--bad);--halo:#ea713e;--beat:2s;--strength:.32}
+[data-profile=Confused]{--mood:var(--warn);--halo:#ff9f25;--beat:2.3s;--strength:.29}
+[data-profile=Doubtful]{--mood:var(--warn);--halo:#ebb15b;--beat:2.8s;--strength:.26}
+[data-profile=Listening]{--halo:#cda162;--beat:3.1s;--strength:.22}
+[data-profile=Calming]{--mood:var(--good);--halo:#50c290;--beat:3.8s;--strength:.26}
+[data-profile=Trusting]{--mood:var(--good);--halo:#32bd82;--beat:4.6s;--strength:.29}
+[data-profile=Relieved]{--mood:var(--good);--halo:#74ce9b;--beat:6s;--strength:.3}
+.call .emotion{color:var(--mood);font-weight:600;line-height:1.35;margin-top:4px}
+.call .portrait .art{background:none;isolation:isolate}
+.portrait .art:before{content:"";position:absolute;inset:-8% 5%;z-index:-1;background:var(--halo);
+ mask-image:radial-gradient(ellipse closest-side,#000 3%,transparent);opacity:var(--strength);
+ animation:breathe var(--beat) ease-in-out infinite alternate,settle .75s ease-out}
+@keyframes breathe{from{opacity:calc(var(--strength) * .48);transform:scale(.82)}to{opacity:var(--strength);transform:scale(1.08)}}
+@keyframes settle{from{background-color:var(--prior,var(--halo))}}
+.call .speech small{font-weight:600;letter-spacing:.02em}
+.call .speech .caption{text-wrap:balance;color:var(--ink)}
+.call .meter{width:100%;font-variant-numeric:tabular-nums}
+.call .meter .row:first-child{flex-wrap:nowrap;justify-content:flex-start;gap:clamp(6px,2vw,16px)}
+.call .meter .row:first-child .num{font:700 clamp(28px,4vw,44px)/1.1 var(--body);letter-spacing:-.045em}
+.call .meter .row:first-child .delta{width:auto;text-align:right;font:650 clamp(17px,2.2vw,27px)/1.25 var(--body);white-space:nowrap}
+#controls #mic{padding:0}
+.call .meter .row:first-child .num{min-width:2.45em;text-align:left;white-space:nowrap}
+@media(max-width:460px){
+ .call .meter .row:first-child .toYou{display:none}
+}
+@media(min-width:960px) and (max-height:950px){
+ html:not([data-stage]) .call .art{height:clamp(68px,11dvh,108px)}
+ html:not([data-stage]) .call .meter{margin-block:8px;padding-block:10px}
+ html:not([data-stage]) .call form{display:flex;gap:10px}
+ html:not([data-stage]) .call textarea{margin:0}
+ html:not([data-stage]) .call #send{white-space:nowrap;padding-inline:14px}
+ html:not([data-stage]) main:has(.call){padding-block:0 8px}
+}
+.call .meter>.row:nth-child(3){gap:4px;font-size:14px}
+.call .meter>.row:nth-child(3) small{font-weight:600}
+.call .meter>small{display:block;line-height:1.35;margin-top:8px}
+.call .bar{height:12px;margin:14px 0 10px}
+.call .bar:after{height:calc(100% + 12px);top:-6px;transform:translateX(-50%)}
+.bar.measured i{width:100%!important;transition:none;transform-origin:left;transform:scaleX(var(--portion))}
+.bar.measured:before{content:"";position:absolute;z-index:1;top:50%;left:calc(var(--portion) * 100%);transform:translate(-50%,-50%);width:1em;height:1em;border-radius:50%;background:var(--positive);border:3px solid var(--up);box-shadow:0 1px 4px #0006}
+.react .delta{animation:accentDelta 1.5s var(--enter);transform-origin:right}
+.react:has(.good.delta){--signal:var(--positive)}
+.react:has(.bad.delta){--signal:var(--negative)}
+.react:has(.delta:not(.neutral)) .bar{animation:signal .55s ease-out}
+.resolved .bar:after{animation:goal .68s .32s var(--enter)}
+@keyframes accentDelta{0%{opacity:.35;transform:translateY(5px)}14%,80%{transform:scale(1.1);opacity:1}100%{transform:none}}
+@keyframes signal{40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--signal) 22%,transparent)}}
+@keyframes goal{40%{box-shadow:0 0 0 10px color-mix(in srgb,var(--good) 24%,transparent);background:var(--good)}}
+@media(max-width:650px){
+ .call .meter{margin:12px auto}
+ .call .bar{height:10px;margin:11px 0 8px}
+ .call .meter .row:first-child .delta{font-size:18px}
+ .call .meter .row:first-child .num{font-size:32px}
+ .call .meter .row small,.call .meter>small{font-size:13px}
+ .call .wave{margin:6px auto;height:21px}
+ .call .speech small{font-size:14px}
+ .call .meta{margin-bottom:auto}
+ .call .art{height:clamp(52px,14dvh,140px)}
+ .call:has(#mic) .art,.call:has(#notice:not(:empty)) .art{height:clamp(48px,11dvh,120px)}
+ .call #controls{padding-top:4px}
+ .call:has(form:focus-within) #controls{position:static}
+ .call .caption{font-size:clamp(17px,2.35dvh,21px)}
+ .call .speech{margin-block:auto}
+ .call .portrait{display:block}
+}
+@media(max-width:360px),(max-height:720px) and (max-width:650px){
+ .call .meter .row small,.call .meter>small{font-size:12px}
+ .call .meter .row:first-child .num{font-size:25px}
+ .call .meter .row:first-child .delta{font-size:16px}
+ .call .meter{margin:6px auto;padding:8px 10px}
+ .call .wave{margin:2px auto;height:16px}
+ .call .art,.call:has(#mic) .art,.call:has(#notice:not(:empty)) .art{height:9dvh}
+ .call .meter .row:first-child .toYou{display:none}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ .call .portrait{display:contents}
+ .call .meter .row:first-child .delta{font-size:14px}
+ .call .meter .row:first-child .num{font-size:22px}
+ .call .meter .row small{font-size:11px}
+}
+@media(max-width:650px) and (max-height:650px){
+ .call .portrait .art{height:48px}
+ .call .portrait h2{display:inline;font:600 20px/1.2 var(--body);letter-spacing:-.03em}
+ .call .portrait .emotion{display:inline;margin:0 0 0 8px;font-size:15px}
+ .call .speech .caption{margin-top:0}
+ .call .meter>small{margin-top:4px}
+ .call #controls textarea{height:46px}
+ .call #notice:not(:empty){margin:4px auto;font-size:14px}
+ .call .wave{height:12px}
+}
+/* Projector */
+[data-stage] .call .meta{justify-content:space-between}
+[data-stage] .call #controls>small{display:none}
+[data-stage] .call .meta>span:nth-child(2){font-weight:600;color:var(--ink)}
+[data-stage] :is(#start,#review,#next,#invite){font-size:clamp(17px,1.38vw,28px)}
+[data-stage] main:has(#start){width:min(93%,1120px)}
+[data-stage] .lead{font-size:clamp(17px,1.55vw,30px)}
+@media(min-width:960px) and (min-height:600px){
+ [data-stage] main:has(.call){width:min(90vw,1640px);padding:0 0 4dvh}
+ [data-stage] .call{display:grid;max-width:none;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
+  grid-template-rows:auto auto auto auto auto;column-gap:5vw;align-items:center;
+  font-size:clamp(18px,1.4vw,28px);--secondary:clamp(16px,1.18vw,23px)}
+ [data-stage] .call .meta{grid-area:1/1/2/3;border-bottom:1px solid var(--line);padding-bottom:1.3dvh;margin-bottom:3dvh;font:600 clamp(21px,1.6vw,32px) var(--body)}
+ [data-stage] .portrait{grid-area:2/1/6/2;display:block;align-self:center}
+ [data-stage] .portrait .art{height:clamp(215px,35dvh,420px);margin-bottom:2dvh}
+ [data-stage] .call h2{font:600 clamp(36px,2.65vw,52px)/1.15 var(--body);letter-spacing:-.04em}
+ [data-stage] .call .emotion{font-size:clamp(24px,1.9vw,38px)}
+ [data-stage] .call .wave{margin:2.4dvh auto 0;gap:5px}
+ [data-stage] .call .wave i{width:5px}
+ [data-stage] .call .speech{grid-area:2/2;text-align:left}
+ [data-stage] .speech small{font-size:clamp(21px,1.52vw,32px)}
+ [data-stage] .call .caption{font-size:clamp(23px,min(2.05vw,3.8dvh),42px);line-height:1.24;min-height:3.75em;text-wrap:pretty;font-weight:500;letter-spacing:-.015em;align-items:start}
+ [data-stage] .call .meter{grid-area:3/2;max-width:none;padding:2.1dvh 2vw;margin:2dvh auto;background:var(--panel)}
+ [data-stage] .meter .row:first-child{font-size:clamp(18px,1.45vw,28px);gap:1.3vw}
+ [data-stage] .call .meter .row:first-child .num{font-size:clamp(62px,min(5.2vw,9dvh),106px);margin-left:0}
+ [data-stage] .call .meter .row:first-child .delta{font-size:clamp(32px,2.42vw,50px);letter-spacing:-.04em}
+ [data-stage] .bar{height:clamp(14px,2dvh,23px);margin:2.4dvh 0 1.45dvh}
+ [data-stage] .meter small,[data-stage] .call .link,[data-stage] .call #notice{font-size:var(--secondary)}
+ [data-stage] .meter>small{text-align:left;border-top:1px solid var(--line);padding-top:1dvh;margin-top:1dvh}
+ [data-stage] .call #notice{grid-area:4/2;margin:0;text-align:center}
+ [data-stage] #controls{grid-area:5/2;min-height:22dvh;align-self:start;align-content:center}
+ [data-stage] #controls :is(.primary,#status){font-size:clamp(20px,1.48vw,30px);font-weight:600}
+ [data-stage] #controls #mic{width:clamp(76px,10dvh,118px);height:clamp(76px,10dvh,118px)}
+ [data-stage] #mic svg{width:45%;height:auto}
+ [data-stage] #controls form{display:flex;align-items:stretch;gap:12px}
+ [data-stage] #controls textarea{margin:0;font-size:var(--secondary);resize:vertical;max-height:25dvh}
+ [data-stage] #send{padding:10px 16px;white-space:nowrap}
+ [data-stage] main:has(#review):not(:has(.familyBox)){width:min(92%,1200px)}
+ [data-stage] main:has(#review) .art{height:32dvh}
+ [data-stage] main:has(#review) section>h2{font-size:clamp(48px,3.85vw,80px);font-weight:500}
+ [data-stage] main:has(#review):not(:has(.familyBox)) section>p{font-size:clamp(18px,1.25vw,24px);max-width:36em}
+ [data-stage] main:has(#review) .stack{max-width:560px}
+ [data-stage] main:has(#review) #again{font-size:20px}
+}
+@media(min-width:960px) and (max-height:950px){
+ html:not([data-stage]) main:has(#review) .art{height:28dvh}
+}
+@media(min-width:960px) and (max-height:800px){
+ html:not([data-stage]) main:has(#review) .art{height:21dvh}
+}
+/* The invitation is independent of the private memo and player dialogs. */
+.familyBox .routes :is(#wa,#tg,#sms) svg{color:var(--sub)}
+.publicSection{max-width:540px;margin:28px auto 10px;padding:22px 0;border-top:1px solid var(--line)}
+.publicSection h3{margin:0 0 6px;font-size:21px;letter-spacing:-.03em}
+.publicSection p{margin:0 0 14px}
+public-invite,#invite{display:block;width:100%}
+#invite{display:flex;min-height:54px}
+.poster[open]{display:block;width:min(94vw,650px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:clamp(12px,2dvh,24px)}
+.poster [hidden]{display:none}
+/* Never project the private memo behind a public invitation. */
+public-invite .poster::backdrop{background:var(--bg)}
+.poster .row{align-items:center}
+.poster form{flex:none;margin:0}
+.poster h2{margin:0;font:600 clamp(19px,3.2vw,26px)/1.2 var(--body);letter-spacing:-.03em;text-align:left}
+.poster p,.poster [role=status]{font-size:15px;margin:8px auto 12px}
+.poster [role=status]:empty{display:none}
+.poster img{display:block;height:auto;width:min(100%,50dvh);margin:auto;border-radius:14px;box-shadow:var(--shadow)}
+.poster canvas{display:block;width:min(100%,58dvh);height:auto;margin:auto;image-rendering:pixelated}
+.poster:has(canvas:not([hidden])){width:min(94vw,760px)}
+.posterActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px auto 6px}
+.poster button:hover:not(:active){transform:none}
+.posterActions button{font-size:17px;min-height:48px;padding:10px 16px;flex:auto}
+.poster a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:480px){
+ .poster img{width:min(100%,48dvh)}
+ .posterActions{display:flex}
+ .posterActions button{font-size:15px;padding:10px 8px}
+ main:has(#review):not(:has(.familyBox)) .art{height:clamp(150px,29dvh,290px)}
+}
+@media(max-height:800px) and (min-width:960px){
+ main:has(#review):not(:has(.familyBox)) .art{height:23dvh}
+ [data-stage] main:has(#review) .stack{gap:6px}
+ [data-stage] main:has(#review) p{margin-bottom:12px}
+ [data-stage] main:has(#review) section>h2{margin-bottom:12px}
+}
 </style>
+<script type="module" src="./ui/call.js"></script>
+<script type="module" src="./ui/invite.js"></script>
 <header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
+<div id="trustUpdate" class="visuallyHidden" role="status" aria-atomic="true"></div>
+<template id="publicInvite">
+ <button id="invite" aria-haspopup="dialog">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 13v4h4m3-4v4m0 2v3m-8-1h4"/></svg>
+  Карточка с QR-кодом
+ </button>
+ <dialog class="poster" aria-labelledby="inviteTitle">
+  <div class="row"><h2 id="inviteTitle">Приглашение в тренажёр</h2>
+   <form method="dialog"><button class="icon" aria-label="Закрыть" autofocus>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+   </button></form>
+  </div>
+  <p>Публичная карточка без семейного слова и переписки.</p>
+  <img hidden width="1080" height="1350" alt="Мам, положи трубку. Приглашение пройти голосовой тренажёр с QR-кодом">
+  <canvas role="img" aria-label="QR-код для входа в тренажёр" hidden></canvas>
+  <div class="posterActions">
+   <button data-action="zoom" hidden>Увеличить QR</button>
+   <button data-action="share" class="primary" hidden>Поделиться карточкой</button>
+   <button data-action="download" disabled>Скачать PNG</button>
+   <button data-action="retry" hidden>Попробовать ещё раз</button>
+  </div>
+  <div role="status"></div>
+  <a class="link" target="_blank" rel="noopener noreferrer" hidden>Открыть изображение</a>
+ </dialog>
+</template>
 <script src="./voice/lines.js"></script>
 <script src="./voice/stt.js"></script>
 <script src="./voice/playback.js"></script>
@@ -576,7 +788,7 @@ function intro(){
  round=rules.createRound(++sequence,bankLines)
  game=round.read()
  voice=false
- show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить. Цель — 80% доверия.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'Можно отвечать голосом или текстом</div>')
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонят из «банка» и пугают кредитом на <strong>300 000 сомов</strong>. Она уже готова назвать код из СМС. У тебя <strong>4 попытки</strong>, чтобы её остановить. Цель — 80% доверия.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint">'+icon('mic')+'<span>Можно отвечать голосом или текстом</span><span class="stageHint">Перед ответом запросим доступ к микрофону. Можно писать.</span></div>')
  $('#start').onclick=prepare}
 async function devices(){
  if(!navigator.mediaDevices?.enumerateDevices)return
@@ -678,7 +890,7 @@ const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
  const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Потренируй безопасный шаг.':last?.focus
- show('<div class="call" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Демо · учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div>'+art+'<h2>Мама</h2><div>'+game.emotion+'</div>'+wave+'<div aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num">'+game.trust+'%</span>'+(last?'<small class="'+tone(last.delta)+'">'+points(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small>Тебе · '+game.trust+'%</small><small>Цель 80%</small><small>Мошеннику · '+(100-game.trust)+'%</small></div>'+(hint?'<small role="status">'+safe(hint)+(game.reach.left?' · Осталось ходов: '+game.reach.left:'')+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'" style="--warmth:'+game.trust+'%"><div class="row meta"><span>Демо · учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие<span class="toYou"> к тебе</span></strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+points(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="row"><small class="good">Тебе · '+game.trust+'%</small><small>Цель 80%</small><small class="bad">Мошеннику · '+(100-game.trust)+'%</small></div>'+(hint?'<small role="status">'+safe(hint)+(game.reach.left?' · Осталось ходов: '+game.reach.left:'')+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -843,7 +1055,7 @@ function result(){
  const win=game.result==='win'
  const comparison=previousResult===null?'':'<p class="meta">К прошлой попытке · '+points(game.trust-previousResult)+'</p>'
  previousResult=game.trust
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Звонок прерван. Теперь можно самим связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Звонок прерван. Теперь можно самим связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,{best,issue,pivot,next}=rules.summarize(h)
@@ -884,10 +1096,12 @@ function family(){
  <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
  <small id="wordState" role="status"></small>
  <div class="surface memo" id="memo"></div>
- <strong>Поделиться памяткой</strong>
+ <strong>Личная памятка для близких</strong>
  <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
  <div class="actions">${btn('copy',icon('copy')+'Скопировать')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
- ${notice}</div>${btn('again',icon('retry')+'Повторить тренировку','link')}${btn('review','К разбору','link')}`)
+ ${notice}</div>
+ <div class="publicSection"><h3>Пригласи друзей на тренировку</h3><p>На публичной карточке нет семейного слова.</p><public-invite></public-invite></div>
+ ${btn('again',icon('retry')+'Повторить тренировку','link')}${btn('review','К разбору','link')}`)
  const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
  check.checked=false
  function update(){
@@ -895,7 +1109,7 @@ function family(){
   const value=word.value.trim(),include=check.checked&&!!value
   state.textContent=!check.checked?'В памятке нет кодового слова.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Введи слово или сгенерируй вариант.'
   state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
-  memo.textContent='Мам, давай договоримся об одном правиле ❤️\n\nЕсли тебе позвонят от моего имени и попросят деньги или скажут, что я в беде, не торопись. '+(include?'Наше семейное слово — «'+value+'».':'О семейном слове договоримся лично.')+'\n\nДаже если назовут правильное слово, положи трубку и сама перезвони мне по знакомому номеру.\n\nЛюблю тебя. Береги себя!'
+  memo.textContent='Мам, давай договоримся ❤️\n\nЕсли позвонят из «банка» и скажут, что на тебя оформляют кредит, не спеши и ничего не подтверждай.\n\nБанк никогда не просит код из СМС. Положи трубку и набери номер с обратной стороны карты.\n\nЕсли скажут, что я в беде и срочно нужны деньги, сначала сама перезвони мне по знакомому номеру.\n\n'+(include?'Наше семейное слово — «'+value+'».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nЛюблю тебя. Береги себя!'
  }
  word.oninput=()=>{check.checked=false;update()};check.onchange=update;update()
   $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;check.checked=false;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
