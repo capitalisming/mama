@@ -1,7 +1,8 @@
 import {words} from './words.mjs'
 import {scenario,knownNumber,personalCall} from './common.mjs'
 
-const person=words('другу|подруге|знакомому|знакомой|другом|подругой|знакомым')
+// «Позвони ему сама» means the friend here: the scammer only writes from the friend's account.
+const person=words('другу|подруге|знакомому|знакомой|другом|подругой|знакомым|(?:позвони|перезвони|набери) мне|мне (?:позвони|перезвони|набери)|(?:позвони|набери) (?:ему|ей) сама')
 export const friend=scenario({
   id:'friend',title:'Взломанный знакомый',money:true,
   success:'Теперь можно перезвонить знакомому по сохранённому номеру.',

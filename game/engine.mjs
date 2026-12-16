@@ -69,7 +69,12 @@ export function step(s,x,c=base){
 }
 export function reach(s,c=base){
   const left=s.out==='open'?c.turns-s.n:0
-  const big=Math.min(left,[2,4,8].filter(b=>!(s.mask&b)).length)
-  const minTrust=Math.max(0,c.win-big*c.cap-(left-big)*c.supportCap)
+  // A turn can score a second fresh action: another primary one (+action) or, once, the pause (+pause).
+  // Pairing primaries only helps when they outnumber the turns; the pause only adds on a turn that
+  // already has a primary action and no partner.
+  const fresh=[2,4,8].filter(b=>!(s.mask&b)).length
+  const big=Math.min(left,fresh),pairs=Math.min(fresh-big,big)
+  const pause=!(s.mask&1)&&big>pairs?c.pause:0
+  const minTrust=Math.max(0,c.win-big*c.cap-pairs*c.action-pause-(left-big)*c.supportCap)
   return {left,minTrust,possible:s.t>=minTrust,average:left?Math.max(0,c.win-s.t)/left:null}
 }

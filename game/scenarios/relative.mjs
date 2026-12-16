@@ -1,7 +1,7 @@
 import {words} from './words.mjs'
 import {scenario,knownNumber,personalCall} from './common.mjs'
 
-const family=words('сыну|сына|сыном|сынку|родственнику|родственникам|родным|дочери|дочке')
+const family=words('сыну|сына|сыном|сынку|внуку|внучке|родственнику|родственникам|родным|дочери|дочке|(?:позвони|перезвони|набери) мне|мне (?:позвони|перезвони|набери)')
 export const relative=scenario({
   id:'relative',title:'Родственник в беде',money:true,
   success:'Теперь мама может сама позвонить сыну по знакомому номеру.',

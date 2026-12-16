@@ -54,6 +54,10 @@ function exhaustive(){
  const alphabet=['pressure','insult','unsafe'].map(h=>move('none',0,false,h))
  for(const a of actions)for(const w of [0,1,2])for(const r of [true,false])
   for(const repair of [true,false])alphabet.push(move(a,w,r,'none',repair))
+ // A turn may also name a second action (x.also), the pause included.
+ const named=actions.filter(a=>a!=='none')
+ for(const a of named)for(const also of named)if(a!==also)for(const w of [0,1,2])for(const r of [true,false])
+  for(const repair of [true,false])alphabet.push(move(a,w,r,'none',repair,false,false,also))
  const key=s=>[s.t,s.mask,+s.conflict,s.mood].join('/')
  let frontier=new Map([['start',start(c)]]),edges=0
  const levels=[]
