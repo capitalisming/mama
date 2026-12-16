@@ -1060,7 +1060,7 @@ function controls(value=''){
    if(sessionId!==audio.sessionId||turnId!==game.history.length+1||requestId!==audio.row?.requestId)return
    controller.abort()
    clearLevel()
-   if(confirmAll||warnings.length){
+   if(confirmAll||warnings.length||round.doubtful(text)){
      audio.row.review=true
      audio.row=null
      audio.state('ready');voice=false;controls(text)
