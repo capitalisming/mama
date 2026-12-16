@@ -36,11 +36,15 @@ async function recordings(page,scenarios){
   console.log('PASS decoded '+clips.size+' recordings')
 }
 
-async function play(page,{id,lines},result){
+const lastCall=page=>page.evaluate(()=>sessionStorage.getItem('mama-last-scenario'))
+const nextDraw=(page,value)=>page.evaluate(n=>{Math.random=()=>n},value)
+
+async function play(page,{id,lines},result,draw){
   const captions=new Map(lines)
   const [protect,verify,unsafe]=advice[id]
   const turns=result==='win'?['Я рядом',protect,'Положи трубку',verify]:[unsafe,'алло','привет','ладно']
   const checkCaption=async key=>assert.equal(await page.textContent('.caption'),'«'+captions.get(key)+'»')
+  if(result==='win'&&await page.getAttribute('#sound','title')==='Включить звук')await page.click('#sound')
   await page.click('#start')
   await page.click('#type')
   if(result==='win'){
@@ -49,6 +53,7 @@ async function play(page,{id,lines},result){
   }
   await page.waitForSelector('#next')
   await checkCaption('call')
+  assert.equal(await lastCall(page),id)
   await page.click('#next')
   await page.waitForSelector('textarea')
   await checkCaption('intro')
@@ -63,8 +68,10 @@ async function play(page,{id,lines},result){
   await page.waitForSelector('#next')
   assert.equal(await page.getAttribute('.call','data-result'),result)
   await page.click('#next')
+  await nextDraw(page,draw)
   await page.click('#again')
-  assert.equal(await page.inputValue('#scenario'),id)
+  assert.equal(await lastCall(page),id)
+  assert.equal(await page.locator('#scenario').count(),0)
   console.log('PASS Pixel 7 '+id+' '+result)
 }
 
@@ -76,16 +83,58 @@ async function play(page,{id,lines},result){
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    await p.addInitScript(()=>{
+      localStorage.setItem('mama-scenario','friend')
+      Math.random=()=>0
+    })
     await p.goto('http://127.0.0.1:'+server.address().port+'/')
-    const scenarios=await Promise.all(Object.keys(advice).map(async id=>(await import('../game/scenarios/'+id+'.mjs'))[id]))
-    await recordings(p,scenarios)
-    assert.equal(await p.inputValue('#scenario'),'bank')
-    for(const scenario of scenarios){
-      await p.selectOption('#scenario',scenario.id)
-      await p.reload()
-      assert.equal(await p.inputValue('#scenario'),scenario.id)
-      for(const result of ['win','loss'])await play(p,scenario,result)
-      assert.deepEqual(errors,[])
+    const {scenarios}=await import('../game/scenarios/index.mjs')
+    assert.deepEqual(scenarios.map(s=>s.id).sort(),Object.keys(advice).sort())
+    await p.waitForSelector('#start')
+    assert.equal(await p.locator('#scenario').count(),0)
+    const home=await p.innerText('main')
+    for(const item of scenarios){
+      assert.ok(!home.includes(item.title),item.id+' title exposed on home screen')
+      assert.ok(!home.includes(item.lines[0][1]),item.id+' caller exposed on home screen')
     }
+    await recordings(p,scenarios)
+    await p.click('#start')
+    await nextDraw(p,.99)
+    await p.click('#back')
+    assert.equal(await lastCall(p),null,'preflight does not count as a call')
+
+    // Walk the catalogue twice. The next item shifts one place left when the current one is excluded.
+    for(const result of ['win','loss']){
+      if(result==='loss'){
+        await p.reload()
+        await p.click('#sound')
+      }
+      for(const [i,scenario] of scenarios.entries()){
+        const draw=i===scenarios.length-1?0:(i+.5)/(scenarios.length-1)
+        await play(p,scenario,result,draw)
+        assert.deepEqual(errors,[])
+      }
+    }
+
+    // Draw zero repeatedly. Each reload and confirmed interruption must exclude the last real call.
+    async function begin(expected){
+      await p.click('#start')
+      await p.click('#type')
+      assert.equal(await p.textContent('.caption'),'«'+expected.lines[0][1]+'»')
+      assert.equal(await lastCall(p),expected.id)
+    }
+    await begin(scenarios[0])
+    await p.reload()
+    await p.click('#sound')
+    await begin(scenarios[1])
+    await p.click('#quit')
+    await p.click('#end')
+    assert.equal(await lastCall(p),scenarios[1].id)
+    await begin(scenarios[0])
+    await p.click('#quit')
+    await p.click('#end')
+    await begin(scenarios[1])
+    assert.deepEqual(errors,[])
+    console.log('PASS no repeat after reload or interruption, no redraw on preflight return')
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

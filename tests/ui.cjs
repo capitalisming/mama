@@ -11,6 +11,7 @@ const serve=require('./server.cjs')
  const url='http://127.0.0.1:'+server.address().port+'/'
  const click=s=>p.click('#'+s)
  try {
+  await require('./bank-fixture.cjs')(p)
   await p.goto(url+'?fault=mic')
   await click('start')
   await click('test')

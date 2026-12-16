@@ -302,15 +302,11 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #preflight label{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;margin:0;padding:6px 2px;color:var(--sub);overflow-wrap:normal}
 #preflight label+label{border-top:1px solid var(--line)}
 #preflight label.check{display:flex;justify-content:space-between;gap:16px}
-#preflight select,#scenario{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+#preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
  -webkit-appearance:none;appearance:none;justify-self:end;max-width:100%;min-width:0;height:40px;padding:0 22px 0 6px;border:0;border-radius:10px;background:transparent var(--chevron) no-repeat right 4px center/11px 7px;color:var(--ink);font:inherit;text-align:right;text-overflow:ellipsis;cursor:pointer;box-shadow:none}
-[data-theme=dark] :is(#preflight select,#scenario){--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-:is(#preflight select,#scenario) option{color:var(--ink);background:var(--up)}
-.scenarioPicker{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,360px);margin:0 auto 14px;padding:3px 12px 3px 16px;border:1px solid var(--line);border-radius:18px;color:var(--sub);font-size:15px;background:var(--up)}
-#scenario{font-weight:600;flex:1;min-width:0}
-@media(max-width:360px){.scenarioPicker{font-size:14px;gap:2px;padding-inline:10px}#scenario{padding-left:0}}
-@media(max-height:720px){main:has(#start) .art{height:19svh}}
-@media(hover:hover){:is(#preflight select,#scenario):not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
+[data-theme=dark] #preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#preflight select option{color:var(--ink);background:var(--up)}
+@media(hover:hover){#preflight select:not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
 #preflight select:disabled{color:var(--muted);opacity:.7;cursor:default}
 #preflight :is(select,input):focus-visible{outline-offset:0}
 #preflight input{width:auto;min-height:0}
@@ -795,7 +791,7 @@ function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
 $('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
-let scenarios,scenario,rules,round,sequence=0,request=0,previousResult=null
+let pickScenario,scenario,lastScenarioId,rules,round,sequence=0,request=0,previousResult=null
 let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
 function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
@@ -862,27 +858,17 @@ if(diagnostics){
  },300)
 }
 function intro(){
+ scenario=pickScenario(lastScenarioId)
+ audio.player.scenario=scenario
+ round=rules.createRound(++sequence,scenario.lines,scenario)
+ game=round.read()
+ home()
+}
+function home(){
  reset()
  voice=false
- const options=scenarios.map(item=>'<option value="'+item.id+'">'+safe(item.title)+'</option>').join('')
- show(art+'<h1>Мам, положи трубку</h1><p class="lead" aria-live="polite">'+scenario.lead+'</p>'+
-   '<label class="scenarioPicker">Сценарий<select id="scenario">'+options+'</select></label>'+
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонит мошенник. У тебя четыре хода, чтобы <strong>убедить её положить трубку</strong>.</p>'+
    btn('start',icon('phone')+'Начать тренировку'))
- const picker=$('#scenario')
- picker.value=scenario.id
- function select(){
-   scenario=scenarios.find(item=>item.id===picker.value)||scenarios[0]
-   audio.player.scenario=scenario
-   round=rules.createRound(++sequence,scenario.lines,scenario)
-   game=round.read()
-   $('.lead').innerHTML=scenario.lead
- }
- select()
- picker.onchange=()=>{
-   select()
-   previousResult=null
-   try{localStorage.setItem('mama-scenario',scenario.id)}catch{}
- }
  $('#start').onclick=prepare
 }
 async function devices(){
@@ -944,7 +930,8 @@ function prepare(){
    if(!sound){label.textContent='Включи звук в шапке страницы.';return}
    const id=epoch
    b.disabled=listen.disabled=provider.disabled=true
-   audio.speak(scenario.lines[1][1],false,'Panic',code=>{
+   const [,sample,profile]=scenario.lines.find(([key])=>key==='heard')
+   audio.speak(sample,false,profile,code=>{
      if(id!==epoch)return
      label.textContent=code?'Звук прерван. Проверь выход.':'Если голос слышно, звук настроен.'
      b.disabled=listen.disabled=provider.disabled=false
@@ -953,7 +940,7 @@ function prepare(){
  const events=preflightEvents=new AbortController()
  const cleanup=()=>{events.abort();clearTimeout(testTimer)}
  $('#type').onclick=()=>{cleanup();begin(false)}
- $('#back').onclick=()=>{cleanup();intro()}
+ $('#back').onclick=()=>{cleanup();home()}
  audio.addEventListener('microphone:disconnected',()=>clearTest(voiceMessage('MICROPHONE_DISCONNECTED')),{signal:events.signal})
  audio.addEventListener('recording:level',e=>{
    if(!b.isConnected||audio.phase!=='testing'||!e.detail.speech||++heard<4)return
@@ -979,6 +966,8 @@ function prepare(){
 function begin(v){
  ++epoch;clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
  voice=v
+ lastScenarioId=scenario.id
+ try{sessionStorage.setItem('mama-last-scenario',lastScenarioId)}catch{}
  if(!v)audio.dropMic()
  try{audio.player.warm()}catch{}
  call(scenario.lines[0][1],true)
@@ -1166,7 +1155,7 @@ function result(){
  const win=game.result==='win'
  const comparison=previousResult===null?'':'<p class="meta">Прошлый результат '+previousResult+'% · Сейчас '+game.trust+'%</p>'
  previousResult=game.trust
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':scenario.loss)+'</h2><p>'+(win?scenario.success:'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. '+scenario.warning+' Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">'+safe(scenario.title)+' · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':scenario.loss)+'</h2><p>'+(win?scenario.success:'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. '+scenario.warning+' Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Новая тренировка','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,{best,issue,pivot,next}=rules.summarize(h,scenario)
@@ -1194,7 +1183,7 @@ function review(){
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
  <p>${safe(insights)}</p><div class="tip"><strong>В следующий раз</strong><p>${safe(next)}</p></div>
  <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
- ${cards}<div class="stack">${btn('family','Составить памятку для семьи')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
+ ${cards}<div class="stack">${btn('family','Составить памятку для семьи')+btn('again',icon('retry')+'Новая тренировка','link')}</div></div>`)
  $('#family').onclick=family;$('#again').onclick=intro}
 function family(){
  const badge=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+path+'</svg>'
@@ -1212,7 +1201,7 @@ function family(){
  <div class="actions">${btn('copy',icon('copy')+'Скопировать памятку')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
  ${notice}</div>
  <div class="publicSection"><h3>Пригласи друзей на тренировку</h3><p>На карточке только приглашение, без кодового слова и переписки.</p><public-invite></public-invite></div>
- ${btn('again',icon('retry')+'Повторить тренировку','link')}${btn('review','К разбору','link')}`)
+ ${btn('again',icon('retry')+'Новая тренировка','link')}${btn('review','К разбору','link')}`)
  const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
  check.checked=false
  function update(){
@@ -1256,11 +1245,9 @@ function family(){
 </script>
 <script type="module">
 import * as gameRules from './game/round.mjs'
-import {scenarios as catalog} from './game/scenarios/index.mjs'
+import {pickScenario as drawScenario} from './game/scenarios/index.mjs'
 rules=gameRules
-scenarios=catalog
-let saved
-try{saved=localStorage.getItem('mama-scenario')}catch{}
-scenario=scenarios.find(item=>item.id===saved)||scenarios[0]
+pickScenario=drawScenario
+try{lastScenarioId=sessionStorage.getItem('mama-last-scenario')}catch{}
 intro()
 </script></html>

@@ -15,6 +15,7 @@ const rounds=Number(process.argv[4]||1)
   const errors=[], heaps=[]
   p.on('pageerror',e=>{errors.push(e.message); console.log('error',e.message.slice(0,150))})
   p.on('console',m=>{if (m.type()==='error')console.log('console',m.text().slice(0,150))})
+  await require('./bank-fixture.cjs')(p)
   await p.goto('http://127.0.0.1:'+app.address().port+'/?audio=1')
   await p.evaluate(async files=>{
     const ctx=window.feed=new AudioContext()

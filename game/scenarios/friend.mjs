@@ -4,7 +4,6 @@ import {scenario,knownNumber,personalCall} from './common.mjs'
 const person=words('другу|подруге|знакомому|знакомой|другом|подругой|знакомым')
 export const friend=scenario({
   id:'friend',title:'Взломанный знакомый',money:true,
-  lead:'С аккаунта знакомого просят денег до завтра. <strong>Помоги маме прервать звонок</strong> и связаться с ним напрямую.',
   success:'Теперь можно перезвонить знакомому по сохранённому номеру.',
   warning:'Проверьте просьбу по знакомому номеру. Аккаунт мог попасть в чужие руки.',
   official:knownNumber,
