@@ -44,6 +44,8 @@ function reaction(previous,history,turn){
   // ask "how do I check?" right after hearing "I'll call the bank myself".
   const said=[...history,turn].flatMap(h=>h.tags?.found||[])
   const planned=said.includes('verify'),mine=[...history,turn].some(h=>h.tags?.mine)
+  // A whole plan in one turn (hang up, keep the code, call the bank): acknowledge it, do not ask again.
+  if(x.also!=='none'&&planned&&has(s,'end'))return 'heard'
   if(s.mood==='TRUSTING'&&!has(s,'end'))return choose(planned?'endAfterPlan':'choice','heard')
   if(x.action==='verify')return tags.source?choose('source','heard'):choose(mine?'planCall':'plan','number')
   if(x.action==='end')return planned?choose(mine?'planCall':'source','heard'):choose('hang','heard')
@@ -63,6 +65,7 @@ function feedback(previous,turn,scenario){
   const {x,state,score:b,tags,kind}=turn
   const positive=[]
   if(b.action)positive.push([x.action,b.action])
+  if(b.also)positive.push([x.also,b.also])
   if(b.care)positive.push([x.care===2?'validation':'support',b.care])
   if(b.reason)positive.push([tags.reason,b.reason])
   if(b.repair)positive.push(['repair',b.repair])

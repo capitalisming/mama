@@ -65,7 +65,8 @@ const rounds=Number(process.argv[4]||1)
       }
       const result=await p.evaluate(()=>[game.trust,game.history.length,!!document.querySelector('textarea'),voiceHealth().latest])
       console.log(JSON.stringify(result))
-      assert.equal(result[0],[34,50,66,82][n])
+      // Turn 4 names two new actions, and both count.
+      assert.equal(result[0],[34,50,66,90][n])
       await p.waitForFunction(()=>!!audio.rows.at(-1)?.playback_started||audio.rows.at(-1)?.review)
       if(rounds>1)await p.click('#skip')
     }

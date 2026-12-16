@@ -65,9 +65,11 @@ export function classify(text,history,previous,scenario=bank){
   const mine=found.includes('verify')&&words('я (?:сам|сама)|позвоню|наберу|перезвоню|свяжусь').test(t)
   if(harm==='none'&&(
     words('не (?:надо|нужно|смей|стоит) (?:класть|положить|сбрасывать|бросать|завершать)|не (?:тебе|мне) (?:страшно|тревожно)|не понимаю (?:как |что )?тебе').test(t)||
-    (contact.test(t)&&!found.includes('verify')&&words('перезвони|позвони|набери').test(t))||
     (words(code).test(t)&&!found.length&&!reason&&!care&&!repair)
   ))return {review:scenario.clarify+' Ход ещё не сделан.'}
+  // A call with no clear target: ask where to call, without mentioning a code the player never named.
+  if(harm==='none'&&contact.test(t)&&!found.includes('verify')&&words('перезвони|позвони|набери').test(t))
+    return {review:scenario.clarifyCall+' Ход ещё не сделан.'}
 
   if(!found.length&&!care&&!reason&&!repair&&harm==='none'){
     if(/^(?:алло|привет|мама?|апа|да|нет|проверим|ладно|я не знаю.*|я тебя не понимаю|что)$/.test(t)||words('книгу|погода|футбол').test(t))return neutral('unclear')
@@ -80,5 +82,7 @@ export function classify(text,history,previous,scenario=bank){
   const key=JSON.stringify(tags)
   const repeat=harm==='none'&&!repair&&history.some(h=>h.x.harm==='none'&&
     (h.key===key||normalize(h.text)===t))
-  return {x:move(action,care,!!reason,harm,repair,repeat),key,tags,kind:'dialogue'}
+  // A second new action in the same utterance also counts; the engine credits it only when both are fresh.
+  const also=found.find(k=>k!==action&&!(previous.mask&bitOf(k)))||'none'
+  return {x:move(action,care,!!reason,harm,repair,repeat,false,also),key,tags,kind:'dialogue'}
 }
