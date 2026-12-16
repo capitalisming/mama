@@ -303,7 +303,7 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #preflight label+label{border-top:1px solid var(--line)}
 #preflight label.check{display:flex;justify-content:space-between;gap:16px}
 #preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
- appearance:none;justify-self:end;max-width:100%;min-width:0;height:40px;padding:0 22px 0 6px;border:0;border-radius:10px;background:transparent var(--chevron) no-repeat right 4px center/11px 7px;color:var(--ink);font:inherit;text-align:right;text-overflow:ellipsis;cursor:pointer;box-shadow:none}
+ -webkit-appearance:none;appearance:none;justify-self:end;max-width:100%;min-width:0;height:40px;padding:0 22px 0 6px;border:0;border-radius:10px;background:transparent var(--chevron) no-repeat right 4px center/11px 7px;color:var(--ink);font:inherit;text-align:right;text-overflow:ellipsis;cursor:pointer;box-shadow:none}
 [data-theme=dark] #preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #preflight select option{color:var(--ink);background:var(--up)}
 @media(hover:hover){#preflight select:not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
@@ -311,19 +311,22 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #preflight :is(select,input):focus-visible{outline-offset:0}
 #preflight input{width:auto;min-height:0}
 /* Switch instead of a checkbox, as in phone settings. */
-#preflight input[type=checkbox]{appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border:1px solid var(--edge);border-radius:999px;background:transparent;box-shadow:none;cursor:pointer;transition:background var(--normal),border-color var(--normal)}
+#preflight input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border:1px solid var(--edge);border-radius:999px;background:transparent;box-shadow:none;cursor:pointer;transition:background var(--normal),border-color var(--normal)}
 #preflight input[type=checkbox]:before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--edge);transition:transform var(--normal) var(--enter),background var(--normal)}
 #preflight input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
 #preflight input[type=checkbox]:checked:before{transform:translateX(18px);background:var(--bg)}
 /* Thin ink track; --fill is kept in step with the value by the volume handler. */
-#preflight input[type=range]{--fill:50%;appearance:none;justify-self:stretch;width:100%;min-width:0;height:28px;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer}
+#preflight input[type=range]{--fill:50%;-webkit-appearance:none;appearance:none;justify-self:stretch;width:100%;min-width:0;height:28px;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer}
 #preflight input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--fill) 100% no-repeat,var(--line)}
 #preflight input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:var(--line)}
 #preflight input[type=range]::-moz-range-progress{height:3px;border-radius:3px;background:var(--ink)}
-#preflight input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
-#preflight input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+#preflight input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+#preflight input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
 #preflight #listen{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;margin:16px auto 2px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;box-shadow:none}
 #preflight #listen svg{width:18px;height:18px}
+@media(hover:hover){#preflight #listen:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 6%,var(--panel));box-shadow:none}}
+/* High contrast: custom fills disappear, so draw the states with system colours. */
+@media(forced-colors:active){#preflight input[type=checkbox],#preflight input[type=checkbox]:before{border:1px solid CanvasText}#preflight input[type=checkbox]:checked{background:Highlight}#preflight input[type=checkbox]:checked:before{background:Canvas}#preflight input[type=range]::-webkit-slider-runnable-track{background:CanvasText}#preflight input[type=range]::-webkit-slider-thumb{background:Highlight}}
 #preflight pre{font:12px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #liveHealth{position:fixed;bottom:6px;left:6px;max-width:calc(100vw - 12px);z-index:4;pointer-events:none;font:11px var(--mono);background:var(--panel);color:var(--ink);padding:6px;border-radius:8px}
 #status{min-height:1.5em}
