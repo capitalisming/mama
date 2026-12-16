@@ -1130,12 +1130,7 @@ function submit(raw){
    catch{answer={status:'RETRY'}}
    if(answer.status==='STALE')return
    if(answer.status!=='COMMITTED'){
-     if(answer.status==='REVIEW'){
-       if(audio.row)audio.row.review=true
-       audio.state(audio.node?'ready':'idle')
-     }else{
-       audio.mark('failed');audio.mark('recovered');audio.dropMic()
-     }
+     audio.mark('failed');audio.mark('recovered');audio.dropMic()
      audio.row=null
      voice=false
      controls(text)

@@ -52,11 +52,15 @@ const serve=require('./server.cjs')
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
   }
   await restart()
+  // An unclear reply spends the turn: no points, mama tries to get back to the call.
   await p.fill('textarea','Перезвони')
   await click('send')
-  await p.waitForSelector('textarea')
-  assert.equal(await p.inputValue('textarea'),'Перезвони')
-  assert.equal(await p.evaluate(()=>game.history.length),0)
+  await p.waitForFunction(()=>game.history.length===1)
+  assert.deepEqual(await p.evaluate(()=>[game.trust,game.history[0].lineId]),[30,'lost'])
+  // Three more off-topic turns use up the call.
+  for(const n of [2,3,4])await send('алло',n)
+  await click('next')
+  await restart()
   await send('Я рядом, проверим',1)
   await send('Я рядом, проверим!',2)
   assert.equal(await p.innerText('.meter .num'),'34%')

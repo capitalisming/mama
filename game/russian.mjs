@@ -72,7 +72,7 @@ export function classify(text,history,previous,scenario=bank){
     return {review:scenario.clarifyCall+' Ход ещё не сделан.'}
 
   if(!found.length&&!care&&!reason&&!repair&&harm==='none'){
-    if(/^(?:алло|привет|мама?|апа|да|нет|проверим|ладно|я не знаю.*|я тебя не понимаю|что)$/.test(t)||words('книгу|погода|футбол').test(t))return neutral('unclear')
+    if(/^(?:алло|привет|мама?|апа|да|нет|проверим|ладно|я не знаю.*|я тебя не понимаю|что)$/.test(t)||words('книгу|погода|футбол').test(t))return {review:'Это не про звонок. Ход ещё не сделан.'}
     return {review:'Не удалось понять совет. Скажи короче или уточни текст. Ход ещё не сделан.'}
   }
 
