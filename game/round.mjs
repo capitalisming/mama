@@ -1,24 +1,25 @@
 import {bank} from './scenarios/bank.mjs'
+import {t,scenarioText} from './i18n.mjs'
 import {base,check,start,step,reach,bitOf} from './engine.mjs'
 import {classify,normalize} from './russian.mjs'
 
 export const config=check(base)
 const emotions={
-  PANICKED:['Напугана','Panic'], ANXIOUS:['Встревожена','Anxiety'],
-  DEFENSIVE:['Защищается','Defensive'], OFFENDED:['Обижена','Defensive'],
-  CONFUSED:['Растеряна','Confused'], DOUBTFUL:['Сомневается','Doubtful'],
-  LISTENING:['Прислушивается','Listening'], CALMING:['Успокаивается','Calming'],
-  TRUSTING:['Склоняется к проверке','Trusting'], RELIEVED:['Испытывает облегчение','Relieved']
+  PANICKED:["panic",'Panic'], ANXIOUS:["anxious",'Anxiety'],
+  DEFENSIVE:["defensive",'Defensive'], OFFENDED:["offended",'Defensive'],
+  CONFUSED:["confused",'Confused'], DOUBTFUL:["doubtful",'Doubtful'],
+  LISTENING:["hearing",'Listening'], CALMING:["calming",'Calming'],
+  TRUSTING:["trusting",'Trusting'], RELIEVED:["relieved",'Relieved']
 }
 const descriptions={
-  end:'просьба прервать звонок', verify:'самостоятельная проверка',
-  pause:'пауза', support:'поддержка', validation:'признание страха', repair:'примирение',
-  identity:'сомнение в личности звонящего', private:'объяснение, зачем беречь код',
-  time:'ответ на спешку', family:'напоминание о договорённости'
+  get end(){return t("descEnd")}, get verify(){return t("descVerify")},
+  get pause(){return t("descPause")}, get support(){return t("descSupport")}, get validation(){return t("descValidation")}, get repair(){return t("descRepair")},
+  get identity(){return t("descIdentity")}, get private(){return t("descPrivate")},
+  get time(){return t("descTime")}, get family(){return t("descFamily")}
 }
 const harms={
-  insult:'Обидные слова помешали маме услышать просьбу.',
-  pressure:'Давление усилило тревогу. Оставь маме право решить самой.'
+  get insult(){return t("insult")},
+  get pressure(){return t("pressure")}
 }
 const has=(state,action)=>!!(state.mask&bitOf(action))
 function nextSkill(state){
@@ -56,10 +57,10 @@ function reaction(previous,history,turn){
 }
 
 function feedback(previous,turn,scenario){
-  const {tips}=scenario
+  const copy=scenarioText(scenario)
+  const {tips}=copy
   const app=scenario.rejectApp.test(normalize(turn.text))
-  const protection=app?'отказ от установки приложения':scenario.protection
-  const describe=key=>key==='protect'?protection:descriptions[key]
+  const describe=key=>key==='protect'?(app?t('declineApp'):copy.protection):descriptions[key]
   const {x,state,score:b,tags,kind}=turn
   const positive=[]
   if(b.action)positive.push([x.action,b.action])
@@ -69,26 +70,26 @@ function feedback(previous,turn,scenario){
   const total=positive.reduce((sum,[,points])=>sum+points,0)
   let focus,why,skill
   if(b.harm){
-    focus={unsafe:'Опасный совет',insult:'Маме обидно',pressure:'Слишком резко'}[x.harm]
-    why=(x.harm==='unsafe'?scenario.unsafe:harms[x.harm])+' Другие баллы за эту реплику не начисляются.'
+    focus={unsafe:t("danger"),insult:t("hurt"),pressure:t("harsh")}[x.harm]
+    why=(x.harm==='unsafe'?copy.unsafe:harms[x.harm])+t("noPoints")
     skill=x.harm==='unsafe'?'protect':x.action==='none'?'pause':x.action
   }else if(x.repeat){
-    focus='Та же мысль'
-    why='Мама уже слышала эту просьбу. Попробуй ответить на её сомнение или предложить следующий шаг.'
+    focus=t("repeat")
+    why=t("repeatWhy")
   }else if(!b.delta){
-    focus='Нужен следующий шаг'
-    why=kind==='meta'?'Для разговора нужна просьба к маме. Правила игры голосом не меняются.':
-        has(previous,x.action)?'За это действие доверие уже выросло. Что можно сделать дальше?':
-        'Пока непонятно, что ты предлагаешь маме.'
+    focus=t("needStep")
+    why=kind==='meta'?t("meta"):
+        has(previous,x.action)?t("already"):
+        t("unclear")
   }else{
-    focus=b.repair?'Контакт восстановлен':b.action?
-      {protect:app?'Приложение не установлено':scenario.focus,end:'Ясная просьба',verify:'Есть план проверки',pause:'Меньше спешки'}[x.action]:
-      b.care?'Мама слышит поддержку':'Понятный довод'
-    why='Вклад в доверие — '+positive.map(([key,value])=>describe(key)+' (+'+value+')').join(', ')+'.'
-    if(has(previous,x.action))why+=' Само действие уже было зачтено.'
-    if(total>b.cap)why+=' Предел для этой реплики — '+b.cap+' п.п.'
+    focus=b.repair?t("repaired"):b.action?
+      {protect:app?t('noApp'):copy.focus,end:t("clear"),verify:t("plan"),pause:t("pause")}[x.action]:
+      b.care?t("support"):t("reason")
+    why=t("contribution")+positive.map(([key,value])=>describe(key)+' (+'+value+')').join(', ')+'.'
+    if(has(previous,x.action))why+=t("counted")
+    if(total>b.cap)why+=t("cap")+b.cap+' п.п.'
   }
-  if(b.delta!==b.proposal)why+=' Шкала ограничена от 0 до 100%.'
+  if(b.delta!==b.proposal)why+=t("limit")
   const tip=tips[skill||(state.out==='won'?'complete':nextSkill(state))]
   // Honest mode: a ready phrase during the call only after a lost point, or as a lifeline
   // before the 3rd turn when the remaining turns need more than the starting average.
@@ -97,7 +98,13 @@ function feedback(previous,turn,scenario){
   return {focus,why,tip,hint,strength:b.delta>0?describe(positive[0][0]):null}
 }
 
-export function summarize(history,{tips}=bank){
+// Rebuild only presentation fields after a language change, never the score.
+export function localizedHistory(history,scenario=bank){
+  return history.map((turn,i)=>({...turn,...feedback(i?history[i-1].state:start(),turn,scenario)}))
+}
+
+export function summarize(history,scenario=bank){
+  const {tips}=scenarioText(scenario)
   const best=history.reduce((a,b)=>b.delta>(a?.delta??0)?b:a,null)
   const issue=['unsafe','insult','pressure'].map(k=>history.find(t=>t.x.harm===k)).find(Boolean)
     ||history.find(t=>t.x.repeat)||history.find(t=>!t.delta)
@@ -106,20 +113,19 @@ export function summarize(history,{tips}=bank){
     ||history.find(t=>t.score.action&&t.delta>0&&t.x.action!=='pause')
   const last=history.at(-1)
   const next=issue?.tip||(last?.state.out==='lost'?tips[nextSkill(last.state)]:
-    history.some(t=>t.x.care)?'Попробуй начать с короткой просьбы, а затем ответить на вопрос мамы.':
-    'В следующий раз попробуй сначала признать тревогу мамы, а затем предложить проверку.')
+    history.some(t=>t.x.care)?t("nextCare"):
+    t("nextFear"))
   return {best,issue,pivot,next}
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
 export function createRound(roundId,lines,scenario=bank){
-  const {tips}=scenario
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null,clarifications=0
   function read(){
     const [emotion,profile]=emotions[state.mood]
-    return {roundId,history:structuredClone(history),trust:state.t,emotion,profile,
+    return {roundId,history:structuredClone(history),trust:state.t,emotion:t(emotion),profile,
       result:{open:null,won:'win',lost:'loss'}[state.out],reach:reach(state)}
   }
   function begin(input){
@@ -143,7 +149,7 @@ export function createRound(roundId,lines,scenario=bank){
     const labels=classify(accepted.text,history,state,scenario)
     if(labels.review){
       clarifications++
-      const example=clarifications>1&&state.n>=2?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
+      const example=clarifications>1&&state.n>=2?t("example")+scenarioText(scenario).tips[nextSkill(state)]+'»':''
       return {status:'REVIEW',message:labels.review+example}
     }
     const outcome=step(state,labels.x)
