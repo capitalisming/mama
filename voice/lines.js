@@ -46,3 +46,4 @@ const delivery = {
   Relieved: [.95,.98,'С явным облегчением, спокойно, с тёплой улыбкой.']
 }
 if (typeof module !== 'undefined') module.exports = {bankLines, delivery}
+else Object.assign(globalThis,{bankLines,delivery})
