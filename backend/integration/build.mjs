@@ -12,12 +12,12 @@ function asset(file){
   mkdirSync(dirname(dest+file),{recursive:true})
   copyFileSync('../'+file,dest+file)
 }
-for(const file of ['game/engine.mjs','game/balance.json','mama-icon.svg','mama-180.png',
+for(const file of ['game/engine.mjs','game/b2b.mjs','game/balance.json','mama-icon.svg','mama-180.png',
   'mama-192.png','mama-512.png','site.webmanifest','voice/vendor/ru-0.22.tar.gz','voice/vendor/vosk.js'])asset(file)
-for(const folder of ['ui','voice','voice/media']){
-  for(const name of readdirSync('../'+folder))if(/^[\w-]+\.(js|mp3)$/.test(name))asset(folder+'/'+name)
+for(const folder of ['ui','voice','voice/media','game/scenarios']){
+  for(const name of readdirSync('../'+folder))if(/^[\w-]+\.(mjs|js|mp3)$/.test(name))asset(folder+'/'+name)
 }
-const targets=new Set(['index.html','game/round.mjs','game/russian.mjs'])
+const targets=new Set(['index.html','game/round.mjs','game/russian.mjs','game/i18n.mjs'])
 const patch=readFileSync('integration/hybrid.patch','utf8').replaceAll('\r\n','\n')
 for(const diff of parsePatch(patch)){
   const path=diff.oldFileName
