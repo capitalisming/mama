@@ -1,23 +1,3 @@
-const messages = {
-  MICROPHONE_PERMISSION_DENIED:'Разреши доступ к микрофону в настройках браузера.',
-  MICROPHONE_NOT_FOUND:'Подключи микрофон и попробуй снова.',
-  MICROPHONE_BUSY:'Микрофон занят. Закрой другие приложения для звонков.',
-  MICROPHONE_DISCONNECTED:'Микрофон отключился. Подключи его снова.',
-  AUDIO_CONTEXT_SUSPENDED:'Нажми ещё раз, чтобы включить звук.',
-  AUDIO_CONTEXT_FAILED:'Звук недоступен. Можно продолжить текстом.',
-  UNSUPPORTED_AUDIO_FORMAT:'Для голоса нужен современный браузер и HTTPS или localhost.',
-  RECORDING_TOO_SHORT:'Слишком коротко. Попробуй ещё раз.',
-  NO_SPEECH_DETECTED:'Не слышно голоса. Проверь микрофон.',
-  AUDIO_CAPTURE_FAILED:'Нет аудиоданных. Проверь микрофон.',
-  STT_TIMEOUT:'Распознавание задержалось. Повтори или напиши.',
-  STT_UNAVAILABLE:'Не удалось запустить распознавание. Повтори или напиши.',
-  STT_INVALID_RESPONSE:'Не расслышали тебя. Повтори или напиши.',
-  PLAYBACK_FAILED:'Озвучка недоступна. Читай субтитры.',
-  STREAM_INTERRUPTED:'Запись прервалась. Повтори реплику.',
-  NETWORK_OFFLINE:'Нет связи с распознаванием. Выбери локальный режим или текст.',
-  OPERATION_CANCELLED:'Запись отменена. Ход сохранён.'
-}
-const voiceMessage = code => messages[code] || messages.PLAYBACK_FAILED
 const nowMs = () => performance.now()
 function measure(samples) {
   let sum = 0, peak = 0
@@ -163,7 +143,7 @@ class VoiceEngine extends EventTarget {
       const code = ({NotAllowedError:'MICROPHONE_PERMISSION_DENIED',NotFoundError:'MICROPHONE_NOT_FOUND',
         NotReadableError:'MICROPHONE_BUSY',OverconstrainedError:'MICROPHONE_NOT_FOUND'})[e.name]
       if (code==='MICROPHONE_PERMISSION_DENIED') this.emit('microphone:denied')
-      throw Error(code || (messages[e.message] ? e.message : 'AUDIO_CONTEXT_FAILED'))
+      throw Error(code || (/^(?:MICROPHONE|AUDIO|STT|UNSUPPORTED|OPERATION|STREAM)_/.test(e.message) ? e.message : 'AUDIO_CONTEXT_FAILED'))
     } finally { clearTimeout(timer) }
   }
   probe() {
