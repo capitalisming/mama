@@ -14,7 +14,7 @@ class Speaker {
       this.gain.connect(this.ctx.destination)
       this.abort = new AbortController()
       window.speechSynthesis?.getVoices()
-      for (const [id] of bankLines) this.load(id)
+      for (const [id] of bankLines) if (!this.live || id==='call') this.load(id)
     }
     if (this.ctx.state !== 'running') this.ctx.resume().catch(()=>{})
     return this.ctx
@@ -25,7 +25,7 @@ class Speaker {
       const clip = fetch('./voice/media/'+id+'.mp3',{signal:this.abort.signal})
         .then(res=>{ if (!res.ok) throw Error(); return res.arrayBuffer() })
         .then(data=>ctx.decodeAudioData(data))
-        .then(buffer=>{ if (ctx === this.ctx) this.loaded = (this.loaded||0)+1; return buffer })
+        .then(buffer=>{ if (ctx === this.ctx&&!id.includes('/')) this.loaded = (this.loaded||0)+1; return buffer })
         .catch(()=>null)
       this.clips.set(id,clip)
     }
@@ -49,7 +49,7 @@ class Speaker {
   async play(text, caller, emotion, mark, done) {
     this.cancel()
     clearTimeout(this.drain)
-    const line = bankLines.find(row=>row[1]===text && (row[0]==='call')===caller)
+    const line = !caller&&this.live ? null : bankLines.find(row=>row[1]===text && (row[0]==='call')===caller)
     const profile = caller ? 'Phone' : line?.[2] || emotion
     let timer, frame, source, utterance, started = false, ending = false
     const alive = () => this.finish === finish && !ending
@@ -95,7 +95,7 @@ class Speaker {
         const voice = this.voices[key] ||= voices.find(v=>prefer.test(v.name)) || voices[0]
         if (!voice) return finish('TTS_UNAVAILABLE')
         this.emit('voice:fallback',{provider:'speechSynthesis'})
-        const u = utterance = new SpeechSynthesisUtterance(text)
+        const u = utterance = new SpeechSynthesisUtterance(text.replace(/(?<![а-яё])сомов(?![а-яё])/giu,'со\u0301мов'))
         u.lang = 'ru-RU'
         u.voice = voice
         u.volume = this.volume
@@ -112,10 +112,12 @@ class Speaker {
     }
     this.emit('speech:buffering',{caller})
     mark('tts_request_started')
-    if (!line) return fallback()
+    const voice=!caller&&this.generated?.text===text?this.generated:null
+    if (!line&&!voice) return fallback()
     try {
       const ctx = this.warm()
-      const buffer = await Promise.race([this.load(line[0]),new Promise(r=>timer=setTimeout(r,2500))])
+      const clip=voice?.clip?this.load(voice.clip):voice?ctx.decodeAudioData(Uint8Array.from(atob(voice.wav),v=>v.charCodeAt(0)).buffer):this.load(line[0])
+      const buffer = await Promise.race([clip,new Promise(r=>timer=setTimeout(r,2500))])
       if (!alive()) return
       if (!buffer || ctx.state !== 'running') return fallback()
       clearTimeout(timer)
