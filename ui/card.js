@@ -1,9 +1,7 @@
+import {t} from '../game/i18n.mjs'
 // Public-only constants. Never derive the link from the current page.
 // Regenerate the matrix with node-qrcode (level Q) if publicUrl changes.
 const invite = Object.freeze({
-  title: 'Мам, положи трубку',
-  question: ['Что ты скажешь', 'маме?'],
-  story: ['Ей звонят из «банка» и просят код из СМС.', 'У тебя 4 попытки помочь ей остановиться.'],
   publicUrl: 'https://capitalisming.github.io/mama/'
 })
 const qr = [
@@ -138,14 +136,14 @@ export async function renderCard() {
   ctx.fillStyle = '#dbded4'
   for (let y = 140; y <= 475; y += 18)
     for (let x = 12; x < 1080; x += 18) ctx.fillRect(x,y,2,2)
-  block(ctx,[invite.title],62,44,520,58,45,700,ink)
-  block(ctx,['Голосовой тренажёр'],622,50,396,52,32,500,green,'Consolas, monospace')
+  block(ctx,[t("title")],62,44,520,58,45,700,ink)
+  block(ctx,[t("brand")],622,50,396,52,32,500,green,'Consolas, monospace')
   handset(ctx)
-  block(ctx,invite.question,58,484,966,240,118,700,ink)
-  block(ctx,invite.story,64,758,952,110,44,500,ink)
+  block(ctx,[t("question1"),t("question2")],58,484,966,240,118,700,ink)
+  block(ctx,[t("story1"),t("story2")],64,758,952,110,44,500,ink)
   ctx.fillStyle = ink
   ctx.fillRect(0,889,1080,461)
-  block(ctx,['Попробуй','бесплатно'],60,966,560,163,78,650,paper)
+  block(ctx,[t("free1"),t("free2")],60,966,560,163,78,650,paper)
   ctx.fillStyle = '#87dfb3'
   ctx.fillRect(64,1164,90,8)
   block(ctx,[invite.publicUrl.slice(8)],62,1200,565,66,36,500,'#a4edc7','Consolas, monospace')

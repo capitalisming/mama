@@ -1,3 +1,4 @@
+import {t} from '../game/i18n.mjs'
 // The page renders each screen in one replacement of main's direct children.
 const root = document.querySelector('main')
 const params = new URLSearchParams(location.search).getAll('stage')
@@ -72,8 +73,8 @@ function renderCall() {
   if (!delta) return
   const change = Number(delta.dataset.points)
   if (!fresh) return
-  status.textContent = 'Доверие ' + end + '%. ' + delta.title + '.' +
-    ' Мама — ' + call.querySelector('.emotion').textContent.toLowerCase() + '.'
+  status.textContent = t("trustAnnounce") + end + '%. ' + delta.title + '.' +
+    t("momAnnounce") + call.querySelector('.emotion').textContent.toLowerCase() + '.'
   if (reduced.matches || document.hidden) return
 
   meter.classList.add('react')

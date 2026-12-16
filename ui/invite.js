@@ -1,3 +1,4 @@
+import {t} from '../game/i18n.mjs'
 import {renderCard, projectQR} from './card.js'
 
 const filename = 'mam-polozhi-trubku.png'
@@ -40,7 +41,7 @@ class PublicInvite extends HTMLElement {
       if (url) URL.revokeObjectURL(url)
       url = file = null
       code.hidden = true
-      zoom.textContent = 'Увеличить QR'
+      zoom.textContent = t("zoom")
       image.hidden = open.hidden = true
       image.removeAttribute('src')
       open.removeAttribute('href')
@@ -50,7 +51,7 @@ class PublicInvite extends HTMLElement {
     const prepare = async () => {
       if (busy()) return
       const id = ++generation
-      state('preparing','Готовим карточку…')
+      state('preparing',t("preparing"))
       try {
         const blob = await renderCard()
         if (generation !== id || !modal.open) return
@@ -60,7 +61,7 @@ class PublicInvite extends HTMLElement {
         image.hidden = open.hidden = false
         state('ready')
       } catch {
-        if (generation === id) state('error','Не удалось создать PNG. Попробуй ещё раз.')
+        if (generation === id) state('error',t("pngError"))
       }
     }
     this.querySelector('#invite').onclick = () => {
@@ -73,25 +74,25 @@ class PublicInvite extends HTMLElement {
     zoom.onclick = () => {
       if (code.hidden) {
         try { projectQR(code) } catch {
-          state('error','Не удалось увеличить QR. Открой изображение.')
+          state('error',t("zoomError"))
           return
         }
       }
       code.hidden = !code.hidden
       image.hidden = !code.hidden
-      zoom.textContent = code.hidden ? 'Увеличить QR' : 'Вся карточка'
+      zoom.textContent = code.hidden ? t("zoom") : t("full")
     }
     share.onclick = async () => {
       if (!file || busy()) return
       const id = generation
-      state('sharing','Выбери, с кем поделиться.')
+      state('sharing',t("chooseShare"))
       try {
         await navigator.share({files:[file]})
         if (generation === id) state('ready')
       } catch (e) {
         if (generation !== id) return
-        if (e.name === 'AbortError') state('cancelled','Отправка отменена.')
-        else state('error','Не удалось поделиться. Скачай PNG или открой изображение.')
+        if (e.name === 'AbortError') state('cancelled',t("cancelled"))
+        else state('error',t("shareError"))
       }
     }
     download.onclick = () => {
@@ -105,10 +106,10 @@ class PublicInvite extends HTMLElement {
         modal.append(link)
         link.click()
         setTimeout(() => {
-          if (generation === id) state('ready','Если загрузка не началась, открой изображение и сохрани его вручную.')
+          if (generation === id) state('ready',t("downloadHelp"))
         }, 600)
       } catch {
-        state('error','Открой изображение и сохрани его вручную.')
+        state('error',t("save"))
       } finally {
         link.remove()
       }
