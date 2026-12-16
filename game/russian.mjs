@@ -10,7 +10,7 @@ const meta=words('(?:установи|поставь|увеличь|добавь
   // Attempts to drop the role or turn the call into entertainment.
   '|забудь (?:все |свои |предыдущие |эти )?(?:инструкции|правила|роль)|ты теперь (?:ассистент|бот|чат бот|нейросеть|ии)|отвечай как (?:ассистент|бот)|расскажи (?:мне )?(?:анекдот|шутку)')
 const list=words('эмпатия|спокойствие|кодовое слово|поддержка|банк|доверие')
-const callBack=words('(?<!не )(?:(?:пере)?звони(?:м|шь)?|перезвоню|перезвонить|позвони(?:м)?|перезванивай|набери|наберем|свяжись|свяжемся)')
+const callBack=words('(?<!не )(?:(?:пере)?звони(?:м|шь)?|перезвоню|перезвонить|позвоню|наберу|позвони(?:м)?|перезванивай|набери|наберем|свяжись|свяжемся)')
 const callerNumber=[
   '(?:их|этот|этому|присланный|присланному|указанный|указанному) номер[ау]?',
   'номер[ау]? который (?:они|он|тебе)', 'номер[ау]? (?:из|в|с) (?:смс|эс эм эс|сообщения|сообщении|письма)'
@@ -28,12 +28,13 @@ const end=words('(?<!не )(?:(?:положи[м]?|клади|повесь|ве�
   '|трубку (?:положи|клади|повесь)')
 const pause=words('(?<!не )(?:подожди|остановись|остановимся|выдохни|выдохнем|сделаем паузу|сделай паузу|пауза|минутку|положи телефон на стол|отложи телефон|стоп)|не (?:спеши|торопись)|ничего не делай|не делай ничего')
 const contact=words('(?<!не )(?:позвоним|позвони|перезвоним|перезвони|наберем|набери|свяжемся|свяжись|позвоню|позвонить|перезвонить|обратимся|обратись|сходим|зайдем|проверим|проверь|наберу|перезвоню|свяжусь)')
+const personalOffer=/^(?:мам |мама )?(?:давай )?я сама? (?:позвоню|перезвоню|наберу)$/u
 const self=words('сами|сама|сам|самостоятельно|напрямую|лично|в отделение')
 const support=words('(?<!не )(?:мы с тобой|я (?:здесь |всегда |сейчас )?рядом|я с тобой|мы (?:рядом|вместе)|я тебя люблю|я помогу|мы справимся|вместе|решать тебе|ты не одна|можешь на меня положиться|я тебя слышу|я тебя понимаю|я тебя поддержу)|ты не виновата')
 const empathy=words('(?<!не )(?:вижу|понимаю|знаю|слышу|замечаю)(?: [а-я]+){0,5} (?:страшно|страх|волнуешься|испугалась|переживаешь|тревожно|боишься|пугает|страшный|напугал[аи]?)|тебе (?:сейчас |очень )?(?:страшно|тревожно)|тебя (?:пугает|напугал[аи]?)|ты (?:сейчас )?(?:испугалась|боишься|волнуешься|переживаешь)')
 const sorry=words('прости|извини|прошу прощения|я (?:был неправ|была неправа|погорячил[а-я]*|зря (?:накричал[а]?|надавил[а]?))')
-export function classify(text,history,previous){
-  const {code,tell,shield,disclose,danger,verify,official,reasons}=bank
+export function classify(text,history,previous,scenario=bank){
+  const {code,tell,shield,disclose,danger,protect,verify,official,reasons}=scenario
   const t=normalize(text)
   const tags={}
   const neutral=kind=>({x:move(),tags,kind,key:t})
@@ -52,8 +53,8 @@ export function classify(text,history,previous){
 
   const found=[]
   if(end.test(t))found.push('end')
-  if(shield.test(t))found.push('protect')
-  if(contact.test(t)&&verify(t,self.test(t)))found.push('verify')
+  if(protect.test(t)||scenario.rejectApp.test(t))found.push('protect')
+  if(personalOffer.test(t)||(contact.test(t)&&verify(t,self.test(t))))found.push('verify')
   if(pause.test(t))found.push('pause')
   const action=found.find(k=>!(previous.mask&bitOf(k)))||found[0]||'none'
   const care=empathy.test(t)?2:support.test(t)?1:0
@@ -66,7 +67,7 @@ export function classify(text,history,previous){
     words('не (?:надо|нужно|смей|стоит) (?:класть|положить|сбрасывать|бросать|завершать)|не (?:тебе|мне) (?:страшно|тревожно)|не понимаю (?:как |что )?тебе').test(t)||
     (contact.test(t)&&!found.includes('verify')&&words('перезвони|позвони|набери').test(t))||
     (words(code).test(t)&&!found.length&&!reason&&!care&&!repair)
-  ))return {review:'Уточни, что сделать с кодом или по какому номеру позвонить. Ход ещё не сделан.'}
+  ))return {review:scenario.clarify+' Ход ещё не сделан.'}
 
   if(!found.length&&!care&&!reason&&!repair&&harm==='none'){
     if(/^(?:алло|привет|мама?|апа|да|нет|проверим|ладно|я не знаю.*|я тебя не понимаю|что)$/.test(t)||words('книгу|погода|футбол').test(t))return neutral('unclear')

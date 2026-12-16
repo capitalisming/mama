@@ -14,7 +14,7 @@ class Speaker {
       this.gain.connect(this.ctx.destination)
       this.abort = new AbortController()
       window.speechSynthesis?.getVoices()
-      for (const [id] of bankLines) this.load(id)
+      for (const [id,,,clip] of this.scenario.lines) this.load(clip||id)
     }
     if (this.ctx.state !== 'running') this.ctx.resume().catch(()=>{})
     return this.ctx
@@ -49,7 +49,8 @@ class Speaker {
   async play(text, caller, emotion, mark, done) {
     this.cancel()
     clearTimeout(this.drain)
-    const line = bankLines.find(row=>row[1]===text && (row[0]==='call')===caller)
+    const {lines,profiles}=this.scenario
+    const line = lines.find(row=>row[1]===text && (row[0]==='call')===caller)
     const profile = caller ? 'Phone' : line?.[2] || emotion
     let timer, frame, source, utterance, started = false, ending = false
     const alive = () => this.finish === finish && !ending
@@ -99,7 +100,7 @@ class Speaker {
         u.lang = 'ru-RU'
         u.voice = voice
         u.volume = this.volume
-        const [rate,pitch] = delivery[profile] || delivery.Listening
+        const [rate,pitch] = profiles[profile] || profiles.Listening
         u.rate = rate
         u.pitch = pitch
         u.onstart = start
@@ -115,7 +116,7 @@ class Speaker {
     if (!line) return fallback()
     try {
       const ctx = this.warm()
-      const buffer = await Promise.race([this.load(line[0]),new Promise(r=>timer=setTimeout(r,2500))])
+      const buffer = await Promise.race([this.load(line[3]||line[0]),new Promise(r=>timer=setTimeout(r,2500))])
       if (!alive()) return
       if (!buffer || ctx.state !== 'running') return fallback()
       clearTimeout(timer)
@@ -124,7 +125,7 @@ class Speaker {
       source.buffer = buffer
       // Slight trust-dependent tempo shift. Do not change the selected speaker.
       source.playbackRate.value = caller || profile==='Relieved' ? 1 :
-        Math.min(1.035, Math.max(.97, delivery[emotion]?.[0] || 1))
+        Math.min(1.035, Math.max(.97, profiles[emotion]?.[0] || 1))
       source.connect(this.gain)
       source.onended = () => finish(started ? undefined : 'PLAYBACK_FAILED')
       const at = ctx.currentTime + .012

@@ -1,6 +1,6 @@
 import {bank} from './scenarios/bank.mjs'
 import {base,check,start,step,reach,bitOf} from './engine.mjs'
-import {classify} from './russian.mjs'
+import {classify,normalize} from './russian.mjs'
 
 export const config=check(base)
 const emotions={
@@ -11,17 +11,15 @@ const emotions={
   TRUSTING:['Склоняется к проверке','Trusting'], RELIEVED:['Испытывает облегчение','Relieved']
 }
 const descriptions={
-  end:'просьба прервать звонок', protect:'защита кода', verify:'самостоятельная проверка',
+  end:'просьба прервать звонок', verify:'самостоятельная проверка',
   pause:'пауза', support:'поддержка', validation:'признание страха', repair:'примирение',
   identity:'сомнение в личности звонящего', private:'объяснение, зачем беречь код',
   time:'ответ на спешку', family:'напоминание о договорённости'
 }
 const harms={
-  unsafe:'Такой совет мог помочь звонящему. Помоги маме остановить разговор и никому не сообщать код.',
   insult:'Обидные слова помешали маме услышать просьбу.',
   pressure:'Давление усилило тревогу. Оставь маме право решить самой.'
 }
-const {tips}=bank
 const has=(state,action)=>!!(state.mask&bitOf(action))
 function nextSkill(state){
   if(state.conflict)return 'repair'
@@ -57,7 +55,11 @@ function reaction(previous,history,turn){
   return choose('care','heard')
 }
 
-function feedback(previous,turn){
+function feedback(previous,turn,scenario){
+  const {tips}=scenario
+  const app=scenario.rejectApp.test(normalize(turn.text))
+  const protection=app?'отказ от установки приложения':scenario.protection
+  const describe=key=>key==='protect'?protection:descriptions[key]
   const {x,state,score:b,tags,kind}=turn
   const positive=[]
   if(b.action)positive.push([x.action,b.action])
@@ -68,7 +70,7 @@ function feedback(previous,turn){
   let focus,why,skill
   if(b.harm){
     focus={unsafe:'Опасный совет',insult:'Маме обидно',pressure:'Слишком резко'}[x.harm]
-    why=harms[x.harm]+' Другие баллы за эту реплику не начисляются.'
+    why=(x.harm==='unsafe'?scenario.unsafe:harms[x.harm])+' Другие баллы за эту реплику не начисляются.'
     skill=x.harm==='unsafe'?'protect':x.action==='none'?'pause':x.action
   }else if(x.repeat){
     focus='Та же мысль'
@@ -80,9 +82,9 @@ function feedback(previous,turn){
         'Пока непонятно, что ты предлагаешь маме.'
   }else{
     focus=b.repair?'Контакт восстановлен':b.action?
-      {protect:'Код остаётся в тайне',end:'Ясная просьба',verify:'Есть план проверки',pause:'Меньше спешки'}[x.action]:
+      {protect:app?'Приложение не установлено':scenario.focus,end:'Ясная просьба',verify:'Есть план проверки',pause:'Меньше спешки'}[x.action]:
       b.care?'Мама слышит поддержку':'Понятный довод'
-    why='Вклад в доверие — '+positive.map(([key,value])=>descriptions[key]+' (+'+value+')').join(', ')+'.'
+    why='Вклад в доверие — '+positive.map(([key,value])=>describe(key)+' (+'+value+')').join(', ')+'.'
     if(has(previous,x.action))why+=' Само действие уже было зачтено.'
     if(total>b.cap)why+=' Предел для этой реплики — '+b.cap+' п.п.'
   }
@@ -92,10 +94,10 @@ function feedback(previous,turn){
   // before the 3rd turn when the remaining turns need more than the starting average.
   const behind=state.n===2&&reach(state).average>(base.win-base.start)/base.turns
   const hint=state.out==='open'&&(b.delta<0||behind)?tips[nextSkill(state)]:null
-  return {focus,why,tip,hint,strength:b.delta>0?descriptions[positive[0][0]]:null}
+  return {focus,why,tip,hint,strength:b.delta>0?describe(positive[0][0]):null}
 }
 
-export function summarize(history){
+export function summarize(history,{tips}=bank){
   const best=history.reduce((a,b)=>b.delta>(a?.delta??0)?b:a,null)
   const issue=['unsafe','insult','pressure'].map(k=>history.find(t=>t.x.harm===k)).find(Boolean)
     ||history.find(t=>t.x.repeat)||history.find(t=>!t.delta)
@@ -110,7 +112,8 @@ export function summarize(history){
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
-export function createRound(roundId,lines){
+export function createRound(roundId,lines,scenario=bank){
+  const {tips}=scenario
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null,clarifications=0
@@ -137,7 +140,7 @@ export function createRound(roundId,lines){
     const accepted=pending
     pending=null
     if(failed)return {status:'RETRY'}
-    const labels=classify(accepted.text,history,state)
+    const labels=classify(accepted.text,history,state,scenario)
     if(labels.review){
       clarifications++
       const example=clarifications>1&&state.n>=2?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
@@ -148,7 +151,7 @@ export function createRound(roundId,lines){
     turn.lineId=reaction(state,history,turn)
     turn.reply=captions.get(turn.lineId)
     if(!turn.reply)return {status:'RETRY'}
-    Object.assign(turn,feedback(state,turn))
+    Object.assign(turn,feedback(state,turn,scenario))
     // Nothing visible is changed until all fields (including caption) are ready.
     history.push(turn)
     state=turn.state
