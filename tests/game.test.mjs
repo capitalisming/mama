@@ -73,13 +73,13 @@ for(const phrase of [
   'Набери номер, который они продиктовали','Положи трубку и перезвони им'
 ])test('risk dominates: '+phrase,()=>assert.equal(play(phrase).trust,14))
 
-test('ambiguous text keeps the turn open; verified sources are meaningful',()=>{
+test('ambiguous text spends the turn without points; verified sources are meaningful',()=>{
   const r=createRound('round',bankLines)
   for(const [i,text] of ['Перезвони','Что за код?','Они просят — скажи код'].entries()){
-    const token=input(1,text,i+1)
+    const token=input(i+1,text,i+1)
     assert.equal(r.begin(token),'READY')
-    assert.equal(r.finish(token).status,'REVIEW')
-    assert.deepEqual([r.read().trust,r.read().history.length],[30,0])
+    assert.equal(r.finish(token).status,'COMMITTED')
+    assert.deepEqual([r.read().trust,r.read().history.length],[30,i+1])
   }
   assert.equal(play('Перезвони по номеру с официального сайта банка').trust,46)
   assert.notEqual(classify('Не звони по номеру из СМС',[],start()).x?.harm,'unsafe')
@@ -181,22 +181,12 @@ test('hint is null once the round is won or lost',()=>{
   assert.equal(won.history[3].hint,null)
 })
 
-test('clarification example phrase is not shown on turns 1-2, only a plain message',()=>{
-  for(const turns of [[],['Не называй им код'],['Не называй им код','Я с тобой']]){
-    const r=createRound('round',bankLines)
-    for(const [i,text] of turns.entries()){
-      const a=input(i+1,text);r.begin(a);assert.equal(r.finish(a).status,'COMMITTED')
-    }
-    const id=turns.length+1
-    const outs=[]
-    for(const [k,text] of ['Перезвони','Что за код?','Перезвони'].entries()){
-      const a=input(id,text,100+k)
-      assert.equal(r.begin(a),'READY')
-      outs.push(r.finish(a))
-    }
-    for(const o of outs)assert.equal(o.status,'REVIEW')
-    if(id<=2)for(const o of outs)assert.ok(!o.message.includes('Например'),'turn '+id+': '+o.message)
-  }
+test('an off-topic first turn gives no ready phrase, only the reason',()=>{
+  const r=createRound('round',bankLines)
+  const a=input(1,'Перезвони');r.begin(a)
+  const turn=r.finish(a).game.history[0]
+  assert.equal(turn.hint,null)
+  assert.ok(!turn.why.includes('Например'),turn.why)
 })
 
 for(const [phrase,action] of [

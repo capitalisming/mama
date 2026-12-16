@@ -1,5 +1,5 @@
 import {bank} from './scenarios/bank.mjs'
-import {base,check,start,step,reach,bitOf} from './engine.mjs'
+import {base,check,start,step,reach,bitOf,move} from './engine.mjs'
 import {classify,normalize} from './russian.mjs'
 
 export const config=check(base)
@@ -116,10 +116,9 @@ export function summarize(history,{tips}=bank){
 
 // One instance per round. No timers, microphone or storage inside the game.
 export function createRound(roundId,lines,scenario=bank){
-  const {tips}=scenario
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
-  let state=start(),pending=null,clarifications=0
+  let state=start(),pending=null
   function read(){
     const [emotion,profile]=emotions[state.mood]
     return {roundId,history:structuredClone(history),trust:state.t,emotion,profile,
@@ -144,21 +143,21 @@ export function createRound(roundId,lines,scenario=bank){
     pending=null
     if(failed)return {status:'RETRY'}
     const labels=classify(accepted.text,history,state,scenario)
-    if(labels.review){
-      clarifications++
-      const example=clarifications>1&&state.n>=2?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
-      return {status:'REVIEW',message:labels.review+example}
-    }
-    const outcome=step(state,labels.x)
-    const turn={...accepted,...labels,...outcome,trust:outcome.state.t,delta:outcome.score.delta}
-    turn.lineId=reaction(state,history,turn)
+    // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
+    const offtopic=labels.review
+    const outcome=step(state,offtopic?move():labels.x)
+    const turn={...accepted,...(offtopic?{x:move(),tags:{},key:normalize(accepted.text),kind:'offtopic'}:labels),
+      ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
+    const last=history.at(-1)?.lineId
+    turn.lineId=offtopic&&outcome.state.out==='open'?(last==='lost'?'next':'lost'):reaction(state,history,turn)
     turn.reply=captions.get(turn.lineId)
     if(!turn.reply)return {status:'RETRY'}
     Object.assign(turn,feedback(state,turn,scenario))
+    if(offtopic)Object.assign(turn,{focus:'Не по теме',
+      why:offtopic.replace(' Ход ещё не сделан.','')+' Ход потрачен, доверие не изменилось.'})
     // Nothing visible is changed until all fields (including caption) are ready.
     history.push(turn)
     state=turn.state
-    clarifications=0
     return {status:'COMMITTED',game:read()}
   }
   return {begin,finish,read}
