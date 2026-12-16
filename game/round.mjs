@@ -104,7 +104,9 @@ export function summarize(history,{tips}=bank){
   const best=history.reduce((a,b)=>b.delta>(a?.delta??0)?b:a,null)
   const issue=['unsafe','insult','pressure'].map(k=>history.find(t=>t.x.harm===k)).find(Boolean)
     ||history.find(t=>t.x.repeat)||history.find(t=>!t.delta)
-  const pivot=history.find(t=>t.score.repair)
+  // A lost round had no turning point; announcing one would contradict the outcome.
+  const lost=history.at(-1)?.state.out==='lost'
+  const pivot=lost?null:history.find(t=>t.score.repair)
     ||history.find(t=>t.score.before<base.emotion.calm&&t.trust>=base.emotion.calm)
     ||history.find(t=>t.score.action&&t.delta>0&&t.x.action!=='pause')
   const last=history.at(-1)
@@ -148,8 +150,8 @@ export function createRound(roundId,lines,scenario=bank){
     const outcome=step(state,offtopic?move():labels.x)
     const turn={...accepted,...(offtopic?{x:move(),tags:{},key:normalize(accepted.text),kind:'offtopic'}:labels),
       ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
-    const last=history.at(-1)?.lineId
-    turn.lineId=offtopic&&outcome.state.out==='open'?(last==='lost'?'next':'lost'):reaction(state,history,turn)
+    // Mama keeps returning to the call; «Я поняла…» would sound like she heard advice.
+    turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn)
     turn.reply=captions.get(turn.lineId)
     if(!turn.reply)return {status:'RETRY'}
     Object.assign(turn,feedback(state,turn,scenario))
