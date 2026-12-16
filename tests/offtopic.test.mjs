@@ -39,15 +39,16 @@ for(const s of scenarios){
     })
   }
 
-  test(s.id+': second off-topic reply uses "next", turn counter advances',()=>{
+  // User decision: mama answers every off-topic turn with 'lost' («Я поняла…» sounded like heard advice).
+  test(s.id+': second off-topic reply also uses "lost", turn counter advances',()=>{
     const r=createRound(1,s.lines,s)
     const a=say(r,'Что на ужин?',1)
     assert.equal(a.game.history[0].lineId,'lost')
     const b=say(r,'Положи книгу на полку',2)
     assert.equal(b.status,'COMMITTED')
     assert.equal(b.game.history.length,2)
-    assert.equal(b.game.history[1].lineId,'next')
-    assert.equal(b.game.history[1].reply,lineId(s,'next'))
+    assert.equal(b.game.history[1].lineId,'lost')
+    assert.equal(b.game.history[1].reply,lineId(s,'lost'))
     assert.equal(b.game.trust,a.game.trust)
     assert.equal(b.game.history[1].delta,0)
     const c=say(r,'Что на ужин?',3)
