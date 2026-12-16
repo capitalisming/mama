@@ -3,7 +3,8 @@
 const invite = Object.freeze({
   title: 'Мам, положи трубку',
   question: ['Что ты скажешь', 'маме?'],
-  story: ['Ей звонят из «банка» и просят код из СМС.', 'У тебя 4 попытки помочь ей остановиться.'],
+  // One card for every scenario: the call is chosen at random.
+  story: ['Маме звонят мошенники и торопят.', 'У тебя 4 попытки помочь ей остановиться.'],
   publicUrl: 'https://capitalisming.github.io/mama/'
 })
 const qr = [
