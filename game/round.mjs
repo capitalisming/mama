@@ -1,3 +1,4 @@
+import {bank} from './scenarios/bank.mjs'
 import {base,check,start,step,reach,bitOf} from './engine.mjs'
 import {classify} from './russian.mjs'
 
@@ -20,14 +21,7 @@ const harms={
   insult:'Обидные слова помешали маме услышать просьбу.',
   pressure:'Давление усилило тревогу. Оставь маме право решить самой.'
 }
-const tips={
-  repair:'Прости, это было резко. Я вижу, как ты испугалась.',
-  end:'Мам, положи трубку, пожалуйста. Я с тобой.',
-  protect:'Мам, никому не говори код. Он нужен только тебе.',
-  verify:'Давай сами позвоним в банк по номеру из приложения.',
-  pause:'Давай выдохнем. Я рядом.',
-  complete:'Сохрани этот план. Прервите звонок и сами свяжитесь с банком по официальному номеру.'
-}
+const {tips}=bank
 const has=(state,action)=>!!(state.mask&bitOf(action))
 function nextSkill(state){
   if(state.conflict)return 'repair'

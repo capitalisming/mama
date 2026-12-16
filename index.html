@@ -584,7 +584,6 @@ public-invite .poster::backdrop{background:var(--bg)}
   <a class="link" target="_blank" rel="noopener noreferrer" hidden>Открыть изображение</a>
  </dialog>
 </template>
-<script src="./voice/lines.js"></script>
 <script src="./voice/stt.js"></script>
 <script src="./voice/playback.js"></script>
 <script src="./voice/engine.js"></script>
@@ -956,13 +955,12 @@ function prepare(){
    }catch(e){if(id===epoch)clearTest(voiceMessage(e.message))}
  }
 }
-const scam=bankLines[0][1]
 function begin(v){
  ++epoch;clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
  voice=v
  if(!v)audio.dropMic()
  try{audio.player.warm()}catch{}
- call(scam,true)
+ call(bankLines[0][1],true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
 const movement=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+' п.п.'
