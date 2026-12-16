@@ -22,7 +22,7 @@ TARGET_LUFS, PEAK_LIMIT, TOLERANCE, SYNTH_RATE = -19.0, 0.84, 0.5, 48000  # 0.84
 TRIM = 'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.025'
 PHONE = 'highpass=f=300:poles=2,lowpass=f=3500:poles=2'
 MOTHER_PROSODY = ('x-low', 'slow')  # Silero SSML pitch and rate
-CALLER_TEMPO = 0.97  # calm bank tone; replaces the brisk, low Phone delivery used by the browser fallback
+CALLER_TEMPO = 0.93  # calm bank tone; replaces the brisk, low Phone delivery used by the browser fallback
 
 
 def load_lines():
@@ -34,7 +34,41 @@ def load_lines():
 def speakable(text):
     # Same normalisation as the Piper renderer: digits and the acronym are read as words.
     # Silero takes a manual stress as + before the stressed vowel.
-    return text.replace(' ', ' ').replace('300 000', 'триста тысяч').replace('СМС', 'эс эм эс').replace('сомов', 'сом+ов').replace('«', '').replace('»', '')
+    return text.replace(' ', ' ').replace('300 000', 'триста тысяч').replace('СМС', 'эс эм эс').replace('сомов', 'с+омов').replace('«', '').replace('»', '')
+
+
+# Timing of the selected takes. Synthesize sentences separately to prevent
+# spurious breaths and long model-generated pauses. Timings are in ms.
+TAKES = {
+    'call': (CALLER_TEMPO, 270), 'intro': (1.04, 220), 'win': (.9776, 210),
+    'afraid': (1.02, 245), 'where': (1.02, 225), 'repair': (1., 250),
+    'wonTogether': (.98, 275), 'wonHurt': (.99, 290, 215),
+    'who': (1.04, 195), 'planKnown': (1.02, 230), 'protectPlan': (1.01, 220),
+    'endAfterPlan': (.99,), 'heard': (1.01, 260), 'planCall': (1.04, 180, 230),
+    'respect': (1.05, 180), 'lost': (1.04, 220), 'loss': (.98,),
+    'hang': (1.04,), 'wait': (1.03, 200), 'repeat': (1.02, 210),
+    'offended': (1.02, 220), 'scam': (1.03, 200, 230),
+    'privacy': (1.02, 210), 'care': (.99, 205), 'doubt': (1.02, 190)
+}
+
+
+def directed_take(say, name, text, speaker, rate):
+    prosody = None if name == 'call' else MOTHER_PROSODY
+    if name not in TAKES:
+        return say(speakable(text), speaker, prosody), rate
+    tempo, *gaps = TAKES[name]
+    parts = re.split(r'(?<=[.!?]) +', speakable(text).replace('…', '.'))
+    if len(parts) != len(gaps) + 1:
+        raise ValueError(f'Adjust timing in TAKES for {name}')
+    audio = []
+    for i, part in enumerate(parts):
+        samples = say(part, speaker, prosody)
+        first = next(j for j, sample in enumerate(samples) if abs(sample) > .006)
+        tail = next(j for j, sample in enumerate(reversed(samples)) if abs(sample) > .006)
+        if i:
+            audio.extend([0.] * (SYNTH_RATE * gaps[i-1] // 1000))
+        audio.extend(samples[max(0, first-1600):len(samples)-tail+3499])
+    return audio, tempo
 
 
 def write_wav(path, samples):
@@ -118,10 +152,11 @@ def main():
         tmp = Path(tmp)
         for name, text, profile in lines:
             phone = name == 'call'
-            audio = say(speakable(text), args.caller) if phone else say(speakable(text), args.mother, MOTHER_PROSODY)
+            audio, speed = directed_take(say, name, text, args.caller if phone else args.mother,
+                                         delivery[profile][0])
             write_wav(tmp / f'{name}.wav', audio)
             mp3 = tmp / f'{name}.mp3'
-            lufs, peak = encode(tmp / f'{name}.wav', mp3, chain(delivery[profile][0], phone))
+            lufs, peak = encode(tmp / f'{name}.wav', mp3, chain(speed, phone))
             fmt = probe(mp3)
             ok = fmt == (24000, 1, 80000) and abs(lufs - TARGET_LUFS) <= TOLERANCE and peak <= -1.0
             print(f'{"OK  " if ok else "FAIL"} {name:12} {lufs:6.1f} LUFS  peak {peak:5.1f} dBFS  {fmt}')

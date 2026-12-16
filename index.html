@@ -41,8 +41,8 @@ main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 .review h2{text-align:center;margin-bottom:28px}
 .overview,.turn{background:#ffffffeb;border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 16px #24261f06}
 .overview{padding:18px 24px;background:#f5f7f3}
-.review>.overview+p{max-width:none;margin:16px 0}
-.review>.tip p{margin:4px 0 0}
+.reviewSummary>.overview+p{max-width:none;margin:16px 0}
+.reviewSummary>.tip p{margin:4px 0 0}
 .overview b{font:500 32px/1.1 var(--body);letter-spacing:-.04em}
 .track{height:8px;background:#dedfd9;position:relative;border-radius:10px;margin:16px 0 10px}
 .track i{display:block;height:100%;border-radius:10px;background:#367861}
@@ -357,7 +357,7 @@ main:has(.call) section,.call .art canvas{animation:none}
  .call .meter .row:first-child .toYou{display:none}
 }
 @media(min-width:960px) and (max-height:950px){
- html:not([data-stage]) .call .art{height:clamp(68px,11dvh,108px)}
+ html:not([data-stage]) .call .art{height:clamp(58px,10dvh,102px)}
  html:not([data-stage]) .call .meter{margin-block:8px;padding-block:10px}
  html:not([data-stage]) .call form{display:flex;gap:10px}
  html:not([data-stage]) .call textarea{margin:0}
@@ -554,6 +554,56 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .portrait .emotion{padding:.06em .45em}
  .call #controls form+.link{margin-top:2px}
 }
+/* Keep the current action and the feedback legible on small screens and on stage. */
+#notice .undoDraft{padding:6px;min-height:44px;font-size:inherit}
+#notice:has(.undoDraft){color:var(--sub)}
+.call .meter>small[role=status]{font-weight:600;color:var(--ink)}
+.call .speech small{font-size:max(15px,.88em)}
+.call .caption{overflow-wrap:anywhere}
+.call .meter .row:first-child .delta{font-variant-numeric:tabular-nums}
+.call .meter .goalText strong{color:var(--ink)}
+.call .hintCue{font-size:15px}
+.call #controls .link:disabled{box-shadow:none;background:none}
+.call #controls :is(#mic,#next,#send):focus-visible{outline-offset:4px}
+.call:has(#mic.live) .wave{color:var(--audio)}
+.call .speech .caption{text-wrap:balance}
+@media(min-width:960px) and (max-height:760px){
+ html:not([data-stage]) .call:has(#hintCue) .art{height:55px}
+ html:not([data-stage]) .call .hintCue{margin-bottom:6px}
+ html:not([data-stage]) .call textarea{height:66px}
+}
+.review .stack:has(#family){margin-top:16px}
+.review .stack #family{font-size:17px;min-height:52px;padding-block:12px}
+.reviewSummary>.overview+p{line-height:1.42}
+.familyBox #wordState{margin-bottom:22px}
+.familyBox .memo{margin-top:8px;line-height:1.46}
+.familyBox #include:checked~.tick{border-color:var(--good)}
+@media(min-width:960px) and (min-height:600px){
+ [data-stage] main:has(.review){width:min(92vw,1320px)}
+ [data-stage] .review{display:grid;grid-template-columns:1fr 1.2fr;gap:16px 4vw;max-width:none;font-size:clamp(18px,1.35vw,26px);align-items:start}
+ [data-stage] .review h2{grid-column:1/-1;margin:0 0 1vh;font-size:clamp(32px,3vw,56px)}
+ [data-stage] .reviewSummary,[data-stage] .history{min-width:0}
+ [data-stage] .reviewSummary .stack{width:100%;max-width:none}
+ [data-stage] .reviewSummary .tip p{max-width:none}
+ [data-stage] .review .historyTitle{margin-top:0}
+ [data-stage] .review .turn summary{padding:12px 16px;gap:10px}
+ [data-stage] .review :is(.bodyTurn,.quote strong,.trend,small,.values,.turnNo,#family,#again){font-size:clamp(16px,1.1vw,22px)}
+ [data-stage] .review .quote{grid-template-columns:4em 1fr}
+ [data-stage] .review .overview b{font-size:clamp(42px,3.4vw,62px)}
+}
+@media(max-width:650px){
+ .call #controls textarea{padding:6px 8px}
+ .call .meter>small[role=status]{font-size:14px;margin-top:5px}
+ .call .speech small{font-size:15px}
+ .call .hintCue{font-size:14px;line-height:1.3}
+ .review .stack #family{width:100%}
+ .call:has(.undoDraft) .art{height:48px}
+}
+@media(max-width:650px) and (max-height:700px){
+ .call:has(#hintCue) .art,.call:has(.undoDraft) .art{height:34px}
+ .call .meter>small[role=status]{font-size:13px}
+ .call .hintCue{font-size:13px}
+}
 </style>
 <script type="module" src="./ui/call.js"></script>
 <script type="module" src="./ui/invite.js"></script>
@@ -585,6 +635,7 @@ public-invite .poster::backdrop{background:var(--bg)}
  </dialog>
 </template>
 <script src="./voice/lines.js"></script>
+
 <script src="./voice/stt.js"></script>
 <script src="./voice/playback.js"></script>
 <script src="./voice/engine.js"></script>
@@ -791,7 +842,30 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
+$('#help').onclick=()=>modal('Как играть','Мама верит незнакомцу больше, чем тебе. Её доверие к тебе в начале — 30%. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
+const localAI=document.documentElement.hasAttribute('data-local-ai')
+let generation
+// Only the mother's recent words, in memory for this tab. Never persist raw user speech.
+const spoken=[]
+function rememberReply(text){
+ if(!text)return
+ const index=spoken.indexOf(text)
+ if(index>=0)spoken.splice(index,1)
+ spoken.push(text)
+ if(spoken.length>32)spoken.shift()
+}
+function isQuestion(text){
+ const t=text.toLowerCase().replaceAll('ё','е').replace(/^(?:ма|мам[а-я]*|апа)[, !]+/u,'')
+ return text.includes('?')||/^(?:ну |а )?(?:почему|зачем|как|где|когда|сколько|кто|что|чего|чем|кому|какой|какая|какие|куда|откуда|хочешь|ты можешь|может быть|может присядем|успела ли|ты уже|он еще|ты сама|тебе сейчас|он тебе|он тебя|тебе надо|ты веришь|ты его|ты успела|ты знаешь|тебе принести|с чего|мне принести|я правильно понял|у тебя|ты помнишь)(?: |$)/u.test(t)
+}
+async function modelRequest(kind,data,id){
+ const active=generation=new AbortController()
+ const timer=setTimeout(()=>active.abort(),kind==='intent'?4700:9000)
+ try{
+   const res=await fetch('/dialogue/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:active.signal})
+   if(res.ok&&id===epoch)return await res.json()
+ }catch{}finally{clearTimeout(timer);if(generation===active)generation=null}
+}
 let rules,round,sequence=0,request=0,previousResult=null
 let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
@@ -809,6 +883,8 @@ function clearLevel(){
 }
 function reset(){
  epoch++
+ generation?.abort()
+ audio.player.generated=null
  preflightEvents?.abort()
  clearInterval(diagnosticsTimer)
  clearTimeout(testTimer)
@@ -838,10 +914,10 @@ function health(){
  const ctx=audio.player.ctx,track=audio.stream?.getAudioTracks()[0]
  const {sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl}=track?.getSettings()||{}
  return {phase:audio.phase,stt:audio.provider,model:audio.local.model?.ready||false,tts:'MP3 / localService',
-   clips:(audio.player.loaded||0)+'/'+bankLines.length,mic:track?.label,initMs:Math.round(audio.initMs||0),
+   clips:(audio.player.loaded||0)+'/'+(localAI?1:bankLines.length),mic:track?.label,initMs:Math.round(audio.initMs||0),
    track:{sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl},
    context:ctx?.state,rate:ctx?.sampleRate,format:'mono float32 · 40 ms',signal:inputLevel.toFixed(2),
-   engine:'local rules '+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
+   engine:(localAI?'local dialogue ':'local rules ')+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
 }
 if(diagnostics){
  window.voiceHealth=health
@@ -860,7 +936,8 @@ if(diagnostics){
 }
 function intro(){
  reset()
- round=rules.createRound(++sequence,bankLines)
+ audio.player.live=localAI
+ round=rules.createRound(++sequence,bankLines,localAI)
  game=round.read()
  voice=false
  show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку'))
@@ -887,7 +964,7 @@ function prepare(){
  reset()
  show('<div class="stack" id="preflight"><h2>Как ответишь маме?</h2>'+btn('test',icon('mic')+'Ответить голосом')+
  '<div id="probe" hidden>'+wave+'<div role="status" id="check"></div></div>'+
- btn('type',icon('text')+'Текстом без микрофона','')+'<p id="privacy"></p>'+
+ btn('type',icon('text')+'Написать своими словами','')+'<p id="privacy"></p>'+
  '<details><summary>'+icon('on')+'Настройки звука<svg class="caret" aria-hidden="true" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="settings"><label>Распознавание <select id="provider"><option value="vosk">Локально · Vosk</option>'+
  (BrowserRussian.api?'<option value="browser">Сервис браузера · возможна отправка речи</option>':'')+
  '</select></label><label>Микрофон <select id="inputDevice"><option value="">Системный</option></select></label>'+
@@ -899,8 +976,7 @@ function prepare(){
  let heard=0, ready=false
  mode='vosk';micDevice=''
  const probe=$('#probe')
- // Only the browser recogniser needs a notice: it may send audio to its provider.
- const privacy=()=>$('#privacy').textContent=mode==='vosk'?'':'Браузер может отправить запись своему сервису. Используется системный микрофон.'
+ const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
  privacy()
  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
  $('#confirm').checked=confirmAll
@@ -919,12 +995,24 @@ function prepare(){
  $('#outputDevice').onchange=async e=>{
    try{await audio.player.ctx.setSinkId(e.target.value)}catch{label.textContent='Проверь выход в настройках системы.'}
  }
- listen.onclick=()=>{
+ listen.onclick=async()=>{
    probe.hidden=false
    if(!sound){label.textContent='Включи звук в шапке страницы.';return}
    const id=epoch
    b.disabled=listen.disabled=provider.disabled=true
-   audio.speak(bankLines[1][1],false,'Panic',code=>{
+   let sample
+   if(localAI){
+     label.textContent='Готовим звук…'
+     sample=await makeOpening(id)
+     if(id!==epoch)return
+     if(!sample){
+       label.textContent='Не удалось проверить звук. Повтори попытку.'
+       b.disabled=listen.disabled=provider.disabled=false
+       return
+     }
+     useVoice(sample)
+   }
+   audio.speak(localAI?sample.reply:bankLines[1][1],false,'Panic',code=>{
      if(id!==epoch)return
      label.textContent=code?'Звук прерван. Проверь выход.':'Если голос слышно, звук настроен.'
      b.disabled=listen.disabled=provider.disabled=false
@@ -938,27 +1026,27 @@ function prepare(){
  audio.addEventListener('recording:level',e=>{
    if(!b.isConnected||audio.phase!=='testing'||!e.detail.speech||++heard<4)return
    clearTimeout(testTimer);audio.endProbe();clearLevel()
-   label.textContent='Тебя слышно. Можно начинать!'
+   label.textContent='Микрофон работает. Можно начинать!'
    b.disabled=listen.disabled=false;b.textContent='Начать звонок';ready=true
  },{signal:events.signal})
  b.onclick=async()=>{
    if(ready){cleanup();begin(true);return}
    const id=++epoch
    b.disabled=listen.disabled=true
-   probe.hidden=false;label.textContent='Разреши микрофон. Готовим распознавание…'
+   probe.hidden=false;label.textContent='Разреши доступ к микрофону. Готовим голосовой ввод…'
    try{
      if(fail('mic'))throw Error('MICROPHONE_PERMISSION_DENIED')
      await audio.prepare(mode,micDevice)
      if(epoch!==id)return
      devices();audio.probe()
-     label.textContent='Скажи пару слов для проверки'
+     label.textContent='Скажи для проверки «Меня слышно?»'
      testTimer=setTimeout(()=>{if(id===epoch)clearTest(voiceMessage('NO_SPEECH_DETECTED'))},12000)
    }catch(e){if(id===epoch)clearTest(voiceMessage(e.message))}
  }
 }
 const scam=bankLines[0][1]
 function begin(v){
- ++epoch;clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
+ ++epoch;generation?.abort();clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
  voice=v
  if(!v)audio.dropMic()
  try{audio.player.warm()}catch{}
@@ -970,10 +1058,10 @@ const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
  const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
- const goal=game.result==='win'?'Мама доверилась тебе и завершила звонок.':
+ const goal=game.result==='win'?'Цель достигнута. Мама положила трубку.':
    game.result==='loss'?'Для победы нужно было <strong>80%</strong> доверия.':
    'При <strong>80%</strong> мама положит трубку.'
- show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">'+safe(line.includes('«')?line:'«'+line+'»')+'</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -981,19 +1069,43 @@ function call(line,caller=false,old=game.trust){
  // #skip appears where #next was: a double tap on #next must not cut the line it just started.
  const shown=performance.now()
  box.innerHTML=btn('skip','Пропустить озвучку','link');$('#skip').onclick=()=>{if(performance.now()-shown>700)stopSpeech()}
+ const opening=caller&&localAI?makeOpening(id):null
  speak(line,caller,()=>{
  if(epoch!==id)return
  if(caller||game.result){
  box.innerHTML=btn('next',caller?'Что говорит мама?':'Узнать результат')
  if(game.result)audio.reset()
- $('#next').onclick=()=>caller?call(bankLines[1][1]):result()
+ $('#next').onclick=()=>!caller?result():localAI?awaitMother(id,()=>makeOpening(id),opening):call(bankLines[1][1])
  }else controls()})
+}
+function makeOpening(id){
+ return modelRequest('reply',{text:'',stage:'intro',seen:[],recent:[],avoid:spoken.slice(),mood:game.emotion,sound},id)
+}
+function useVoice(part){
+ rememberReply(part.reply)
+ audio.player.generated=part.wav?{text:part.reply,wav:part.wav}:null
+}
+// A failed request never advances the round again or substitutes a recorded line.
+async function awaitMother(id,requestPart,first=null,turnId=null,old=game.trust){
+ const box=$('#controls')
+ box.innerHTML='<div role="status">Мама отвечает…</div>'
+ const part=await (first||requestPart())
+ if(epoch!==id)return
+ if(!part?.reply||part.source!=='generated'||(turnId!==null&&!round.setReply(turnId,part.reply))){
+   box.innerHTML='<div role="status">Ответ не прозвучал. Попробуй ещё раз.</div>'+btn('againVoice','Повторить попытку')
+   $('#againVoice').onclick=()=>awaitMother(id,requestPart,null,turnId,old)
+   return
+ }
+ if(turnId!==null)game=round.read()
+ useVoice(part)
+ audio.mark('evaluation_confirmed')
+ call(part.reply,false,old)
 }
 function controls(value=''){
  const box=$('#controls')
- // Honest mode: no ready phrase until the game sets a hint (after a lost point or as a lifeline).
+ // Offer a goal, never a line to copy during the call.
  const hint=game.history.at(-1)?.hint
- const cue=hint?'<div class="hintCue" id="hintCue"><strong>Попробуй сказать:</strong> «'+safe(hint)+'»</div>':''
+ const cue=hint?'<div class="hintCue" id="hintCue">'+safe(hint)+'</div>':''
 
  if(!voice){
  box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме прямо сейчас?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
@@ -1009,16 +1121,20 @@ function controls(value=''){
    if(audio.node)voice=true
    submit(field.value)
  }
- field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}}
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
  $('#switch').onclick=async()=>{
    const id=++epoch
    if(!audio.node){
      const button=$('#switch')
-     button.disabled=true;note(mode==='vosk'?'Готовим локальное распознавание…':'Браузер может отправить речь своему сервису.')
+     button.disabled=true;note(mode==='vosk'?'Подключаем микрофон… Можно писать.':'Браузер может отправить речь своему сервису.')
      try{await audio.prepare(mode,micDevice)}
      catch(e){if(id===epoch){button.disabled=false;note(voiceMessage(e.message))}return}
    }
    if(id!==epoch||!field.isConnected)return
+   // Stage preflight may finish while someone is typing. Preserve the active draft.
+   if(field.value!==value||field===document.activeElement){
+     audio.dropMic();$('#switch').disabled=false;note('');return
+   }
    note('');voice=true;controls(field.value)
  }
  return}
@@ -1048,7 +1164,7 @@ function controls(value=''){
  on('recording:stopped',()=>{clearLevel();b.classList.remove('live');label('Распознаём речь…')})
  on('voice:error',({code})=>{idle();note(voiceMessage(code))})
  on('recording:cancelled',()=>{idle();note(voiceMessage('OPERATION_CANCELLED'))})
- on('transcript:final',({text,warnings,sessionId,turnId,requestId})=>{
+ on('transcript:final',({text,original,warnings,sessionId,turnId,requestId})=>{
    if(sessionId!==audio.sessionId||turnId!==game.history.length+1||requestId!==audio.row?.requestId)return
    controller.abort()
    clearLevel()
@@ -1057,7 +1173,21 @@ function controls(value=''){
      audio.row=null
      audio.state('ready');voice=false;controls(text)
      $('#switch').textContent='Записать заново'
-     note('Проверь, правильно ли записана фраза. Ход ещё не сделан.')
+     note(original?'Проверь исправление перед отправкой.':'Проверь текст перед отправкой. Ход не потрачен.')
+     const field=$('textarea')
+     field.setAttribute('aria-describedby','notice')
+     if(original){
+       const undo=document.createElement('button')
+       undo.className='link undoDraft'
+       undo.type='button'
+       undo.textContent='Вернуть исходный текст'
+       undo.onclick=()=>{
+         field.value=original;field.dispatchEvent(new Event('input'));field.focus()
+         note('Проверь текст перед отправкой. Ход не потрачен.')
+       }
+       field.addEventListener('input',()=>{if(undo.isConnected)note('Проверь текст перед отправкой. Ход не потрачен.')},{once:true})
+       $('#notice').append(' ',undo)
+     }
    }else submit(text)
  })
  function start(){
@@ -1110,15 +1240,22 @@ function submit(raw){
  const status=round.begin(input)
  if(status==='REVIEW')return note('Проверь длину реплики. Максимум 480 символов.')
  if(status!=='READY')return
+ generation?.abort()
  const id=++epoch
  note('')
- $('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
+ $('#controls').innerHTML='<div role="status">Мама слушает…</div>'
  const slow=fail('slow')
- setTimeout(()=>{
+ setTimeout(async()=>{
    if(id!==epoch)return
    audio.mark('ai_request_started')
+   const failed=slow||fail('network')||fail('reply')
+   const recent=game.history.map(({text,reply})=>[text,reply])
+   // A question without an action is neutral. Scoring and safety still run locally first.
+   const meaning=localAI&&!failed&&round.needsMeaning(input)?
+     (isQuestion(text)?{intent:'conversation'}:await modelRequest('intent',{text,recent},id)):null
+   if(id!==epoch)return
    let answer
-   try{answer=round.finish(input,slow||fail('network')||fail('reply'))}
+   try{answer=round.finish(input,failed,meaning?.intent)}
    catch{answer={status:'RETRY'}}
    if(answer.status==='STALE')return
    if(answer.status!=='COMMITTED'){
@@ -1137,6 +1274,14 @@ function submit(raw){
    const old=game.trust
    audio.mark('ai_first_result')
    game=answer.game
+   const turn=game.history.at(-1)
+   audio.player.generated=null
+   if(localAI){
+     const seen=game.history.filter(h=>h.x.harm==='none').flatMap(h=>h.tags.found||[])
+     const data={text,recent,avoid:spoken.slice(),seen:[...new Set(seen)],kind:turn.kind,line:turn.lineId,
+       harm:turn.x.harm,stage:game.result||'turn',mood:game.emotion}
+     return awaitMother(id,()=>modelRequest('reply',{...data,sound},id),null,input.requestId,old)
+   }
    audio.mark('evaluation_confirmed')
    call(game.history.at(-1).reply,false,old)
  },slow?3200:0)
@@ -1147,14 +1292,14 @@ function result(){
  const win=game.result==='win'
  const comparison=previousResult===null?'':'<p class="meta">Прошлый результат '+previousResult+'% · Сейчас '+game.trust+'%</p>'
  previousResult=game.trust
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Теперь можно спокойно связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Теперь можно спокойно связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. До цели не хватило '+(80-game.trust)+' п.п. Посмотри, как можно было поддержать маму.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,{best,issue,pivot,next}=rules.summarize(h)
  const insights=[
-   best&&'Лучший ход — '+best.turnId+'. Помогает '+best.strength+'.',
+   best&&'Лучший ход — '+best.turnId+'. '+best.why.split('. ')[0].replace(/\.$/,'')+'.',
    pivot&&pivot!==best&&'Перелом на ходу '+pivot.turnId+' — '+pivot.focus.toLowerCase()+'.',
-   issue&&'Обрати внимание на ход '+issue.turnId+'. '+issue.focus+'.'
+   issue&&issue!==pivot&&'Разберём ход '+issue.turnId+' — '+issue.focus.toLowerCase()+'.'
  ].filter(Boolean).join(' ')
  const cards=h.map((v,i)=>{
   const before=v.trust-v.delta
@@ -1167,15 +1312,16 @@ function review(){
   <div class="bodyTurn"><div class="quote"><strong>Ты</strong><span>${safe(v.text)}</span></div>
   <div class="quote"><strong>Мама</strong><span>${safe(v.reply)}</span></div>
   <div class="reason"><strong>Почему так</strong><p>${safe(v.why)}</p></div>
-  <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${safe(v.tip)}</p></div></div></details>`
+  ${v.tip && v.tip!==next ? '<div class="tip"><strong>'+(/^(Мам|Давай|Прости)/.test(v.tip)?'Попробуй сказать':'Что можно сделать')+'</strong><p>'+safe(v.tip)+'</p></div>':''}</div></details>`
  }).join('')
  show(`<div class="review"><h2>Разбор разговора</h2>
- <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
+ <div class="reviewSummary"><div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
- <p>${safe(insights)}</p><div class="tip"><strong>В следующий раз</strong><p>${safe(next)}</p></div>
- <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
- ${cards}<div class="stack">${btn('family','Составить памятку для семьи')+btn('again',icon('retry')+'Повторить тренировку','link')}</div></div>`)
+ <p>${safe(insights)}</p><div class="tip"><strong>${issue?'Как сказать иначе':'Что взять с собой'}</strong><p>${safe(next)}</p></div>
+ <div class="stack">${btn('family','Составить памятку для семьи')}</div>
+ </div><div class="history"><div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
+ ${cards}<div class="stack">${btn('again',icon('retry')+'Повторить тренировку','link')}</div></div></div>`)
  $('#family').onclick=family;$('#again').onclick=intro}
 function family(){
  const badge=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">'+path+'</svg>'
@@ -1183,12 +1329,12 @@ function family(){
  const tg=badge('<path d="M21.8 3.4c.8-.3 1.3.2 1.1 1.3L19.6 20c-.2 1-1 1.2-1.8.7l-6-4.4c-.6-.5-.6-.9-.1-1.4l7.1-7.1c.4-.5.1-.6-.4-.3L8.6 14c-.5.4-1 .4-1.6.2l-5.2-1.6c-1.2-.4-1.1-1.1.1-1.6Z"/>')
  const sms=badge('<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4ZM7 9h10M7 13h6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>')
  show(`<h2>Семейная памятка</h2>
- <p>Договорись с близкими о кодовом слове. Оно поможет сделать паузу, но не заменит обратный звонок.</p>
+ <p>Сообщение для мамы уже готово. Кодовое слово лучше выбрать вместе при встрече.</p>
  <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen',icon('refresh')+'Предложить вариант','')}</div>
  <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
  <small id="wordState" role="status"></small>
- <div class="surface memo" id="memo"></div>
  <strong>Личная памятка для близких</strong>
+ <div class="surface memo" id="memo"></div>
  <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
  <div class="actions">${btn('copy',icon('copy')+'Скопировать памятку')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
  ${notice}</div>
@@ -1199,7 +1345,7 @@ function family(){
  function update(){
   $('#notice').style.color='';note('')
   const value=word.value.trim(),include=check.checked&&!!value
-  state.textContent=!check.checked?'Пока слово в памятку не добавлено.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Впиши своё слово или выбери предложенный вариант.'
+  state.textContent=!check.checked?'В сообщении нет кодового слова.':include?'Слово видно получателю и может остаться в буфере обмена. Отправляй только близким.':'Впиши своё слово или выбери предложенный вариант.'
   state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
   memo.textContent='Мам, давай договоримся ❤️\n\nЕсли позвонят из «банка» и скажут, что на тебя оформляют кредит, не спеши и ничего не подтверждай.\n\nБанк никогда не просит код из СМС. Положи трубку и сама набери номер с обратной стороны карты или из приложения банка.\n\nЕсли звонят от имени Нацбанка, милиции или ГКНБ и просят перевести деньги или что-то продать — ничего не делай, положи трубку и позвони мне.\n\nЕсли скажут, что я в беде и срочно нужны деньги, сначала сама перезвони мне по знакомому номеру.\n\n'+(include?'Наше семейное слово — «'+value+'».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nИ если вдруг ты уже что-то сказала или перевела — сразу скажи мне. Я не буду ругать. Мы вместе разберёмся.\n\nЛюблю тебя. Береги себя!'
  }

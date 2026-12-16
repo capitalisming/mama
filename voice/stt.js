@@ -1,3 +1,12 @@
+// Contextual draft suggestions only. Keep the actual recognition for one-click undo.
+// Never add/remove a negation, silently confirm a suggestion or use the caller's text.
+function russianDraft(raw) {
+  return raw
+    .replace(/(^| )(код|цифры|пароль) из (?:мэс|эм эс|эсэмэс|нас|смс)(?= |$)/gu,'$1$2 из эс эм эс')
+    .replace(/(^| )((?:говори|скажи|назови|называй|сообщи|сообщай|диктуй|передай|отправь) (?:(?:никому|им|ему|мне|ей|этот|свой) ){0,2})кот(?= |$)/gu,'$1$2код')
+    .replace(/^а по (?=я рядом|я с тобой|не говори|подожди|положи трубку)/u,'апа ')
+}
+
 // One WebAssembly model per active training. Each attempt gets its own recognizer.
 class LocalRussian {
   async load() {
@@ -64,7 +73,8 @@ class LocalRussian {
       if (result.text?.trim()) segments.push(result.text.trim())
       for (const word of result.result || []) if (Number.isFinite(word.conf)) scores.push(word.conf)
       if (stopping && !outstanding) {
-        final(segments.join(' '), scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : undefined)
+        const raw=segments.join(' '), draft=russianDraft(raw)
+        final(draft, scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : undefined, draft!==raw ? raw : undefined)
       }
     })
     return {

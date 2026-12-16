@@ -1,5 +1,6 @@
 const messages = {
   MICROPHONE_PERMISSION_DENIED:'Разреши доступ к микрофону в настройках браузера.',
+  MICROPHONE_UNSUPPORTED:'Микрофон недоступен. Ответь текстом или смени браузер.',
   MICROPHONE_NOT_FOUND:'Подключи микрофон и попробуй снова.',
   MICROPHONE_BUSY:'Микрофон занят. Закрой другие приложения для звонков.',
   MICROPHONE_DISCONNECTED:'Микрофон отключился. Подключи его снова.',
@@ -160,7 +161,7 @@ class VoiceEngine extends EventTarget {
     } catch (e) {
       if (version!==this.micVersion) throw Error('OPERATION_CANCELLED')
       this.dropMic()
-      const code = ({NotAllowedError:'MICROPHONE_PERMISSION_DENIED',NotFoundError:'MICROPHONE_NOT_FOUND',
+      const code = ({NotSupportedError:'MICROPHONE_UNSUPPORTED',NotAllowedError:'MICROPHONE_PERMISSION_DENIED',NotFoundError:'MICROPHONE_NOT_FOUND',
         NotReadableError:'MICROPHONE_BUSY',OverconstrainedError:'MICROPHONE_NOT_FOUND'})[e.name]
       if (code==='MICROPHONE_PERMISSION_DENIED') this.emit('microphone:denied')
       throw Error(code || (messages[e.message] ? e.message : 'AUDIO_CONTEXT_FAILED'))
@@ -203,9 +204,9 @@ class VoiceEngine extends EventTarget {
         this.emit('transcript:partial',{text,isFinal:false})
       },
       error:code=>{if (current()) this.fail(code)},
-      final:(text,confidence)=>{
+      final:(text,confidence,original)=>{
         if (!current()) return
-        a.final = {text,confidence}
+        a.final = {text,confidence,original}
         this.complete()
       }
     }
@@ -274,16 +275,17 @@ class VoiceEngine extends EventTarget {
   complete() {
     const a = this.active
     if (!a?.drained || !a.final) return
-    const {text,confidence}=a.final
+    const {text,confidence,original}=a.final
     if (typeof text!=='string' || text.length>480 || !/\p{L}/u.test(text)) return this.fail('STT_INVALID_RESPONSE')
     this.mark('stt_final')
     const warnings=[]
+    if(original)warnings.push('checkDraft')
     if (confidence!=null && confidence<.83) warnings.push('lowConfidence')
-    if (text.split(/\s+/).length<=2 || /(?:^|\s)не\s|код|кот(?:\s|$)|назов|дикту|сообщ|скажи|клади|переда/i.test(text)) warnings.push('checkMeaning')
+    if (text.split(/\s+/).length<=2 || /(?:^|\s)не\s|цифр|эс эм эс|пароль|код|кот(?:\s|$)|назов|дикту|сообщ|скажи|клади|переда/i.test(text)) warnings.push('checkMeaning')
     if (a.peak>=.995) warnings.push('clipping')
     this.clear()
     this.state('evaluating')
-    this.emit('transcript:final',{text,language:'ru-RU',isFinal:true,confidence,provider:this.provider,
+    this.emit('transcript:final',{text,original,language:'ru-RU',isFinal:true,confidence,provider:this.provider,
       durationMs:a.samples*1000/a.rate,speechDurationMs:a.speechMs,emotion:'unknown',
       processingTimeMs:this.row.stt_final-this.row.ptt_released,warnings})
   }

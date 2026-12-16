@@ -28,6 +28,13 @@ const tips={
   pause:'Давай выдохнем. Я рядом.',
   complete:'Сохрани этот план. Прервите звонок и сами свяжитесь с банком по официальному номеру.'
 }
+const cues={
+  repair:'Как вернуть мамино доверие после резких слов?',
+  protect:'Подумай, что сейчас важно сохранить в тайне.',
+  end:'Как помочь маме выйти из разговора?',
+  verify:'Как вы сами проверите, кто звонил?',
+  complete:'Что ещё беспокоит маму?'
+}
 const has=(state,action)=>!!(state.mask&bitOf(action))
 function nextSkill(state){
   if(state.conflict)return 'repair'
@@ -44,19 +51,27 @@ function reaction(previous,history,turn){
   if(x.harm==='unsafe')return choose('privacy','risk')
   if(x.harm==='insult')return choose('offended','respect')
   if(x.harm==='pressure')return choose('hurt','respect')
-  if(score.repair)return 'repair'
+  if(score.repair)return tags.found?.includes('verify')?choose('heard','source'):'repair'
   if(s.conflict)return choose('respect','hurt')
+  if(turn.kind==='requestQuestion')return 'intro'
+  if(turn.kind==='callerQuestion')return choose('who','lost')
   if(x.repeat)return choose('repeat','next')
   if(!score.delta)return choose('lost','next')
   // Everything the player has already offered, not only the action that scored: mama must not
   // ask "how do I check?" right after hearing "I'll call the bank myself".
-  const said=[...history,turn].flatMap(h=>h.tags?.found||[])
-  const planned=said.includes('verify'),mine=[...history,turn].some(h=>h.tags?.mine)
-  if(s.mood==='TRUSTING'&&!has(s,'end'))return choose(planned?'endAfterPlan':'choice','heard')
-  if(x.action==='verify')return tags.source?choose('source','heard'):choose(mine?'planCall':'plan','number')
-  if(x.action==='end')return planned?choose(mine?'planCall':'source','heard'):choose('hang','heard')
-  if(x.action==='protect')return planned?choose(mine?'protectPlan':'protect','heard'):choose(s.n>=2?'where':'protect','heard')
-  if(has(s,'verify'))return choose('next','source')
+  const safeTurns=[...history,turn].filter(h=>h.x.harm==='none'&&!h.x.repeat)
+  const said=safeTurns.flatMap(h=>h.tags?.found||[])
+  const planned=said.includes('verify'),mine=safeTurns.some(h=>h.tags?.mine)
+  if(planned&&said.includes('protect')&&['protect','end'].includes(x.action))return choose('protectPlan','heard')
+  if(s.mood==='TRUSTING'&&!said.includes('end'))return choose(planned?'endAfterPlan':'choice','heard')
+  if(x.action==='verify'){
+    if(mine)return choose('planCall','heard')
+    if(said.includes('end'))return choose('source','heard')
+    return choose(tags.source?'planKnown':'plan','endAfterPlan')
+  }
+  if(x.action==='end')return planned?choose(mine?'planCall':'heard','source'):choose('hang','heard')
+  if(x.action==='protect')return choose(s.n>=2?'where':'protect','heard')
+  if(planned)return choose('heard','source')
   if(x.action==='pause')return choose('wait','pause')
   if(x.reason)return tags.reason==='identity'?choose('scam','doubt'):choose('doubt','heard')
   if(x.care===2)return choose('afraid','heard')
@@ -74,8 +89,11 @@ function feedback(previous,turn){
   let focus,why,skill
   if(b.harm){
     focus={unsafe:'Опасный совет',insult:'Маме обидно',pressure:'Слишком резко'}[x.harm]
-    why=harms[x.harm]+' Другие баллы за эту реплику не начисляются.'
-    skill=x.harm==='unsafe'?'protect':x.action==='none'?'pause':x.action
+    why=harms[x.harm]
+    skill=x.harm==='unsafe'?'protect':x.action==='end'?'end':x.harm==='pressure'?'pause':'repair'
+  }else if(kind==='callerQuestion'||kind==='requestQuestion'||kind==='conversation'){
+    focus=kind==='conversation'?'Разговор с мамой':'Вопрос о звонящем'
+    why='Мама тебя услышала. Ей ещё нужен конкретный совет.'
   }else if(x.repeat){
     focus='Та же мысль'
     why='Мама уже слышала эту просьбу. Попробуй ответить на её сомнение или предложить следующий шаг.'
@@ -88,16 +106,30 @@ function feedback(previous,turn){
     focus=b.repair?'Контакт восстановлен':b.action?
       {protect:'Код остаётся в тайне',end:'Ясная просьба',verify:'Есть план проверки',pause:'Меньше спешки'}[x.action]:
       b.care?'Мама слышит поддержку':'Понятный довод'
-    why='Вклад в доверие — '+positive.map(([key,value])=>descriptions[key]+' (+'+value+')').join(', ')+'.'
-    if(has(previous,x.action))why+=' Само действие уже было зачтено.'
-    if(total>b.cap)why+=' Предел для этой реплики — '+b.cap+' п.п.'
+    const explanations={
+      end:'Теперь мама знает, что разговор можно просто закончить.',
+      protect:'Теперь мама знает, что код нужно оставить при себе.',
+      verify:'Маме легче прервать звонок, когда она знает, как проверить всё самой.',
+      pause:'Пауза даёт маме время подумать, даже если её торопят.',
+      validation:'Мама чувствует, что ты понимаешь её страх.',
+      support:'Маме спокойнее, когда она знает, что ты рядом.',
+      identity:'Теперь мама сомневается, что на линии действительно банк.',
+      private:'Мама услышала, почему код нельзя передавать.',
+      time:'У мамы появилось время на решение.',
+      family:'Мама вспомнила вашу договорённость.'
+    }
+    why=b.repair?'Извинение помогло маме снова тебя услышать.':explanations[positive[0][0]]
+    if(b.action&&b.care&&!b.repair)why+=' '+explanations[x.care===2?'validation':'support']
+    if(tags.found?.length>1)why+=' За один ход учитывается один новый шаг. Остальные можно обсудить дальше.'
+    if(has(previous,x.action))why+=' Сама просьба уже звучала раньше.'
+    if(total>b.cap)why+=' За такой ответ доверие может вырасти максимум на '+b.cap+' п.п.'
   }
   if(b.delta!==b.proposal)why+=' Шкала ограничена от 0 до 100%.'
   const tip=tips[skill||(state.out==='won'?'complete':nextSkill(state))]
-  // Honest mode: a ready phrase during the call only after a lost point, or as a lifeline
+  // Only a guiding question during the call. Worked examples belong in the debrief.
   // before the 3rd turn when the remaining turns need more than the starting average.
   const behind=state.n===2&&reach(state).average>(base.win-base.start)/base.turns
-  const hint=state.out==='open'&&(b.delta<0||behind)?tips[nextSkill(state)]:null
+  const hint=state.out==='open'&&(b.delta<0||behind)?cues[nextSkill(state)]:null
   return {focus,why,tip,hint,strength:b.delta>0?descriptions[positive[0][0]]:null}
 }
 
@@ -111,15 +143,15 @@ export function summarize(history){
   const last=history.at(-1)
   const next=issue?.tip||(last?.state.out==='lost'?tips[nextSkill(last.state)]:
     history.some(t=>t.x.care)?'Попробуй начать с короткой просьбы, а затем ответить на вопрос мамы.':
-    'В следующий раз попробуй сначала признать тревогу мамы, а затем предложить проверку.')
+    'Сначала признай тревогу мамы, а затем предложи проверку.')
   return {best,issue,pivot,next}
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
-export function createRound(roundId,lines){
+export function createRound(roundId,lines,live=false){
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
-  let state=start(),pending=null,clarifications=0
+  let state=start(),pending=null
   function read(){
     const [emotion,profile]=emotions[state.mood]
     return {roundId,history:structuredClone(history),trust:state.t,emotion,profile,
@@ -134,32 +166,43 @@ export function createRound(roundId,lines){
     if(old)return old.text===text?structuredClone(old):'CONFLICT'
     if(state.out!=='open')return 'CLOSED'
     if(turnId!==state.n+1)return 'STALE'
-    if(pending)return 'BUSY'
+    if(pending||(live&&history.length&&!history.at(-1).generated))return 'BUSY'
     pending={roundId,turnId,requestId,text}
     return 'READY'
   }
-  function finish(input,failed=false){
+  function needsMeaning(input){
+    return pending?.requestId===input.requestId&&classify(input.text,history,state).askModel===true
+  }
+  function setReply(requestId,reply,opening=false){
+    const turn=history.at(-1)
+    if(!turn||turn.requestId!==requestId||(!live&&state.out!=='open')||turn.generated||pending||
+       typeof reply!=='string'||!reply.trim()||reply.length>132)return false
+    if(live&&opening)return false
+    if(turn.opening&&(opening||!reply.startsWith(turn.opening+' ')))return false
+    turn.reply=reply
+    if(opening)turn.opening=reply
+    else turn.generated=true
+    return true
+  }
+  function finish(input,failed=false,intent){
     if(!pending||Object.keys(pending).some(k=>pending[k]!==input[k]))return {status:'STALE'}
     const accepted=pending
     pending=null
     if(failed)return {status:'RETRY'}
-    const labels=classify(accepted.text,history,state)
+    const labels=classify(accepted.text,history,state,intent)
     if(labels.review){
-      clarifications++
-      const example=clarifications>1&&state.n>=2?' Например, можно сказать своими словами «'+tips[nextSkill(state)]+'»':''
-      return {status:'REVIEW',message:labels.review+example}
+      return {status:'REVIEW',message:labels.review}
     }
     const outcome=step(state,labels.x)
     const turn={...accepted,...labels,...outcome,trust:outcome.state.t,delta:outcome.score.delta}
     turn.lineId=reaction(state,history,turn)
-    turn.reply=captions.get(turn.lineId)
-    if(!turn.reply)return {status:'RETRY'}
+    turn.reply=live?'':captions.get(turn.lineId)
+    if(!live&&!turn.reply)return {status:'RETRY'}
     Object.assign(turn,feedback(state,turn))
     // Nothing visible is changed until all fields (including caption) are ready.
     history.push(turn)
     state=turn.state
-    clarifications=0
     return {status:'COMMITTED',game:read()}
   }
-  return {begin,finish,read}
+  return {begin,finish,read,needsMeaning,setReply}
 }
