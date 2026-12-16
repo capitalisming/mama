@@ -31,6 +31,30 @@ class Speaker {
     }
     return this.clips.get(id)
   }
+  // Read only the active playback graph. No recording or second output.
+  level() {
+    if (!this.analyser || !this.sampled) return null
+    this.analyser.getByteTimeDomainData(this.samples)
+    let sum = 0
+    for (const b of this.samples) sum += (b/128 - 1) ** 2
+    return Math.min(1, 6 * Math.sqrt(sum / this.samples.length))
+  }
+  latch() {
+    const ctx=this.ctx
+    if (!ctx || ctx.state!=='running' || !this.volume) return
+    for (const [offset,hz,volume] of [[0,315,.095],[.061,184,.055]]) {
+      const o=ctx.createOscillator(), g=ctx.createGain(), at=ctx.currentTime+offset
+      o.type='triangle'
+      o.frequency.setValueAtTime(hz,at)
+      o.frequency.exponentialRampToValueAtTime(hz*.42,at+.045)
+      g.gain.setValueAtTime(volume,at)
+      g.gain.exponentialRampToValueAtTime(.0001,at+.08)
+      o.connect(g).connect(this.gain)
+      o.onended=()=>{o.disconnect();g.disconnect()}
+      o.start(at)
+      o.stop(at+.09)
+    }
+  }
   setVolume(value) {
     this.volume = Math.min(1,Math.max(0,value))
     if (this.ctx) this.gain.gain.setTargetAtTime(this.volume,this.ctx.currentTime,.015)
@@ -43,6 +67,7 @@ class Speaker {
     this.clips.clear()
     this.loaded = 0
     this.ctx?.close().catch(()=>{})
+    this.analyser = null
     this.ctx = null
     this.voices = {}
   }
@@ -56,6 +81,7 @@ class Speaker {
     const finish = code => {
       if (!alive()) return
       ending = true
+      this.sampled = false
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       if (source) {
@@ -128,6 +154,13 @@ class Speaker {
       source.playbackRate.value = caller || profile==='Relieved' ? 1 :
         Math.min(1.035, Math.max(.97, delivery[emotion]?.[0] || 1))
       source.connect(this.gain)
+      if (ctx.createAnalyser) {
+        this.analyser ||= ctx.createAnalyser()
+        this.analyser.fftSize = 256
+        this.samples ||= new Uint8Array(256)
+        source.connect(this.analyser)
+        this.sampled = true
+      }
       source.onended = () => finish(started ? undefined : 'PLAYBACK_FAILED')
       const at = ctx.currentTime + .012
       source.start(at)

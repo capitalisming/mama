@@ -222,7 +222,6 @@ button svg{width:20px;height:20px}
  .call .caption{font-size:17px}
  #controls #mic{width:62px;height:62px}
  #controls #status{font-size:14px}
- .call:has(#mic) .art{height:48px}
  .call:has(form:focus-within) .art{margin-block:0}
  main:has(#review) .art{height:32svh}
 }
@@ -332,7 +331,7 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #status{min-height:1.5em}
 /* Live call. The handset still responds to the original audio signal. */
 .visuallyHidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-[data-stage] :is(footer,#liveHealth,.call .meta>span:first-child){display:none}
+[data-stage] :is(footer,#liveHealth){display:none}
 main:has(.call) section,.call .art canvas{animation:none}
 .portrait{display:contents}
 .call{--mood:var(--sub)}
@@ -389,7 +388,6 @@ main:has(.call) section,.call .art canvas{animation:none}
  .call .speech small{font-size:14px}
  .call .meta{margin-bottom:auto}
  .call .art{height:clamp(52px,14dvh,140px)}
- .call:has(#mic) .art,.call:has(#notice:not(:empty)) .art{height:clamp(48px,11dvh,120px)}
  .call #controls{padding-top:4px}
  .call:has(form:focus-within) #controls{position:static}
  .call .caption{font-size:clamp(17px,2.35dvh,21px)}
@@ -402,7 +400,6 @@ main:has(.call) section,.call .art canvas{animation:none}
  .call .meter .row:first-child .delta{font-size:16px}
  .call .meter{margin:6px auto;padding:8px 10px}
  .call .wave{margin:2px auto;height:16px}
- .call .art,.call:has(#mic) .art,.call:has(#notice:not(:empty)) .art{height:9dvh}
  .call .meter .row:first-child .toYou{display:none}
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:600px){
@@ -530,7 +527,6 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .meter .row:first-child .delta{font-size:13px}
  .call .meter .row:first-child{font-size:14px;gap:4px 8px}
  .call .meter .row:first-child .num{font-size:26px}
- .call:has(#hintCue) .art{height:clamp(50px,11dvh,104px)}
 
 }
 @media(max-width:380px){
@@ -538,7 +534,6 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .meter .row:first-child{font-size:13px}
 }
 @media(max-height:660px) and (max-width:650px){
- .call:has(#hintCue) .art{height:40px}
  .call:has(#hintCue) .wave{height:16px}
  .call .meter{margin-block:6px}
  .call #controls .hintCue{margin-bottom:5px;font-size:13px}
@@ -550,7 +545,6 @@ public-invite .poster::backdrop{background:var(--bg)}
 }
 @media(max-width:650px) and (max-height:610px){
  .call:has(#notice:not(:empty)) .hintCue{display:none}
- .call:has(#notice:not(:empty)) .portrait .art{height:30px}
  .call .portrait .emotion{padding:.06em .45em}
  .call #controls form+.link{margin-top:2px}
 }
@@ -568,7 +562,6 @@ public-invite .poster::backdrop{background:var(--bg)}
 .call:has(#mic.live) .wave{color:var(--audio)}
 .call .speech .caption{text-wrap:balance}
 @media(min-width:960px) and (max-height:760px){
- html:not([data-stage]) .call:has(#hintCue) .art{height:55px}
  html:not([data-stage]) .call .hintCue{margin-bottom:6px}
  html:not([data-stage]) .call textarea{height:66px}
 }
@@ -597,13 +590,152 @@ public-invite .poster::backdrop{background:var(--bg)}
  .call .speech small{font-size:15px}
  .call .hintCue{font-size:14px;line-height:1.3}
  .review .stack #family{width:100%}
- .call:has(.undoDraft) .art{height:48px}
 }
 @media(max-width:650px) and (max-height:700px){
- .call:has(#hintCue) .art,.call:has(.undoDraft) .art{height:34px}
  .call .meter>small[role=status]{font-size:13px}
  .call .hintCue{font-size:13px}
 }
+/* Handset and turn status */
+body:has(.session){background:var(--bg)}
+body:has(.session)::before{mask-image:none;background:radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) .7px,transparent .9px) center/13px 13px}
+body:has(.session) footer{display:none}
+.session{--tone:var(--good)}
+.session[data-phase=caller],.session[data-result=loss]{--tone:var(--bad)}
+.session:is([data-phase=turn],[data-phase=recording],[data-phase=decoding]){--tone:var(--audio)}
+.session.call>.meta{width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);gap:12px;margin:0;padding:0 0 6px}
+.session.call .meta .callState{display:flex;align-items:center;gap:10px;color:var(--tone);font:600 14px/1.3 var(--body);text-align:left}
+.callState:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent);margin-left:4px}
+.steps,.steps span{display:flex;align-items:center;gap:9px}
+.steps{margin-left:auto;font:13px var(--mono);white-space:nowrap}
+.steps span{gap:4px}
+.steps i{background:var(--line);width:17px;height:5px;border-radius:5px}
+.steps .on{background:var(--ink)}
+.session #quit{font:500 14px var(--body);padding:0 7px;min-width:44px}
+.session #quit svg{color:var(--bad)}
+.session.call .portrait .emotion{background:none;color:var(--tone);margin:4px auto;padding:0;font-weight:500}
+.session.call .portrait h2{font:600 clamp(29px,4vw,40px)/1.14 var(--body);letter-spacing:-.05em}
+.session .art canvas{display:block}
+.session .meter .row:first-child strong{margin-right:auto;font-weight:500}
+.session .meter .row:first-child .num{font-size:24px}
+.session .meter .row:first-child .delta{width:auto;font-size:14px}
+.session .meter .bar{height:8px;margin:8px 0 0}
+.session .meter .bar:before{display:none}
+.session .meter .bar:after{width:2px;background:var(--ink);outline:none;top:-3px;height:calc(100% + 6px)}
+.session .meter .bar i{background:var(--good)}
+.session .meter .goalText{font:12px var(--mono);padding-top:7px;text-align:right}
+.session[data-result=""] .meter .goalText{width:fit-content;position:relative;left:80%;transform:translateX(-50%)}
+.session .meter small[role=status]{margin-top:-15px;max-width:64%;font-weight:500;text-wrap:pretty}
+.session:not([data-result=""]) .meter small[role=status]{margin-top:3px;max-width:none}
+.session #controls>.primary{width:100%;min-height:52px}
+.session #controls>div[role=status]:not(#status){padding:15px 4px;color:var(--sub)}
+.session .sent{max-width:92%;width:fit-content;margin:0 0 0 auto;padding:12px 16px;border-radius:16px 16px 4px 16px;color:var(--ink);background:color-mix(in srgb,var(--audio) 11%,var(--bg));overflow-wrap:anywhere;text-align:left;max-height:5.8em;overflow:auto}
+.session .sent:before{content:"Ты";display:block;font-weight:600;font-size:.83em;color:var(--audio)}
+.session #controls:has(#skip){display:grid;justify-items:center}
+.session #skip{min-height:46px;box-shadow:none;border:0;background:transparent}
+.session #skip:hover{background:var(--wash)}
+.session #controls .primary:not(#mic){border-radius:16px;box-shadow:0 3px 8px #0001}
+.session .portrait .art{margin:0 auto}
+.session .portrait .art canvas{width:100%;height:100%}
+.session .caption{letter-spacing:-.015em}
+@media(min-height:501px),(max-width:599px){
+ html:not([data-stage]) .call.session{max-width:610px;display:flex;flex-direction:column;justify-content:flex-start;gap:0}
+ html:not([data-stage]) main:has(.session){margin:0 auto;padding:0 0 max(12px,env(safe-area-inset-bottom))}
+ html:not([data-stage]) .call.session .portrait{display:block}
+ html:not([data-stage]) .call.session .portrait .art{height:clamp(118px,29dvh,315px);margin:0 auto -4px}
+ html:not([data-stage]) .call.session .meter{width:100%;max-width:none;padding:0;margin:clamp(12px,2.4dvh,26px) auto 14px}
+ html:not([data-stage]) .call.session .speech{margin:8px 0 0}
+ html:not([data-stage]) .call.session .caption{font-size:clamp(18px,2.5dvh,23px);min-height:2.7em;margin:0 auto;max-width:540px}
+ html:not([data-stage]) .call.session #controls{margin:0;padding:0;min-height:0}
+ html:not([data-stage]) .session #controls:has(form){display:flex;align-items:center;flex-direction:column}
+ html:not([data-stage]) .session #controls form{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:0;border:0;background:none;outline:none}
+ html:not([data-stage]) .session #controls textarea{background:var(--panel);resize:none;border:1px solid var(--edge);border-radius:14px;padding:12px 15px;font:17px/1.35 var(--body);height:74px;margin:0;box-shadow:none}
+ html:not([data-stage]) .session #controls textarea:focus{outline:2px solid var(--focus);outline-offset:2px}
+ html:not([data-stage]) .session #send{width:100%;height:52px;border-radius:16px;gap:12px}
+ html:not([data-stage]) .session #send span{position:static;clip-path:none;width:auto;height:auto}
+ html:not([data-stage]) .session #controls form+.link{margin:2px auto 0}
+}
+@media(max-width:650px){
+ .call.session>.meta{gap:5px}
+ .call.session .meta .callState{font-size:13px}
+ .session .steps{font-size:12px}
+ .session .steps i{width:11px}
+ .session .steps span{gap:3px}
+ .session #quit span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .session .meter .row:first-child .num{font-size:21px}
+ .session .meter .row:first-child strong{font-size:14px}
+ .session .meter .row:first-child .delta{font-size:13px}
+ .session .meter small[role=status]{font-size:13px}
+ .session .portrait .emotion{font-size:14px}
+ html:not([data-stage]) .call.session .portrait .art{height:clamp(105px,25dvh,235px)}
+}
+@media(max-height:810px) and (min-height:501px),(max-width:599px) and (max-height:810px){
+ html:not([data-stage]) .call.session .portrait .art{height:clamp(82px,calc(48dvh - 176px),202px)}
+ html:not([data-stage]) .call.session .meter{margin-block:10px}
+ .session.call .portrait h2{font-size:clamp(28px,4dvh,32px)}
+ html:not([data-stage]) .call.session .caption{font-size:17px;min-height:0}
+ html:not([data-stage]) .session #controls textarea{height:60px;padding:7px 12px}
+ html:not([data-stage]) .session #controls form{gap:8px}
+ html:not([data-stage]) .session #send{height:46px}
+}
+@media(max-height:680px){
+ html:not([data-stage]) .session.call .portrait h2{font-size:22px}
+ .session.call>.meta{padding-bottom:0}
+ html:not([data-stage]) .session #controls form{grid-template-columns:minmax(0,1fr) 50px;align-items:center;gap:6px}
+ html:not([data-stage]) .session #send span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ html:not([data-stage]) .session #controls textarea{height:58px;padding:6px 9px;font-size:16px}
+}
+@media(max-height:500px) and (min-width:600px){
+ .session.call .portrait h2{font-size:24px}
+ .session.call .meta{padding:0}
+ .session.call{grid-template-rows:auto 1fr auto auto;row-gap:4px;align-items:center}
+ .session.call .portrait{display:block;grid-area:2/1/3/2}
+ .session.call .portrait .art{height:clamp(64px,24dvh,120px)}
+ .session.call .portrait .emotion{margin-top:2px;font-size:13px}
+ .session.call .speech{grid-area:2/2/3/3;align-self:center}
+ .session.call .meter{grid-area:3/1/4/2;padding:0;margin:0}
+ .session.call #controls{grid-area:3/2/4/3}
+ .session.call #notice{grid-area:4/1/5/3}
+ .session.call .meter small[role=status]{font-size:12px}
+ .session.call #controls .hintCue{font-size:13px;margin-bottom:5px}
+ .session.call #controls form+.link{margin-top:0}
+ .session.call:has(#mic){grid-template-rows:auto auto 1fr auto}
+ .session.call:has(#mic) .portrait{grid-row:2 / 4;align-self:start}
+ .session.call:has(#mic) .meter{align-self:end}
+ .session.call:has(#mic) .speech{align-self:start}
+ .session.call #controls #mic{width:56px;height:56px;margin:0 auto}
+ .session.call #controls #status{font-size:14px}
+ .session .meter .row:first-child .num{font-size:19px}
+ .session .meter .row:first-child{font-size:13px}
+ .session .meter .bar{margin-top:4px}
+ .session .meter .goalText{font-size:11px}
+}
+@media(min-width:960px) and (min-height:600px){
+ [data-stage] .session .portrait h2{font-size:clamp(36px,3.4vw,56px)}
+ [data-stage] .session .meta .callState,[data-stage] .session .steps{font-size:clamp(18px,1.4vw,26px)}
+ [data-stage] .session .meter .row:first-child .num{font-size:clamp(34px,4vw,72px)}
+ [data-stage] .session .meter .bar{height:14px}
+ [data-stage] .session .meter .goalText{font-size:var(--secondary)}
+}
+@media(min-width:651px) and (min-height:701px) and (max-height:810px){
+ html:not([data-stage]) .call.session .portrait .art{height:clamp(150px,calc(84dvh - 438px),233px)}
+ .session.call .portrait h2{font-size:36px}
+ html:not([data-stage]) .call.session .caption{font-size:20px;min-height:2.75em}
+ html:not([data-stage]) .call.session .meter{margin-block:16px}
+}
+@media(min-height:900px) and (min-width:651px){
+ html:not([data-stage]) main:has(.session){padding-top:3dvh}
+}
+@media(max-width:650px) and (max-height:760px){
+ html:not([data-stage]) .session:has(#mic,#notice:not(:empty)) .portrait .art{height:clamp(68px,calc(44dvh - 188px),140px)}
+}
+@media(max-width:365px){
+ .session .steps span{display:none}
+}
+@media(forced-colors:active){
+ .session .steps i,.session .meter .bar{outline:1px solid CanvasText}
+ .session .steps .on,.session .meter .bar i,.session .meter .bar:after,.session .callState:before{forced-color-adjust:none;background:CanvasText}
+}
+
 </style>
 <script type="module" src="./ui/call.js"></script>
 <script type="module" src="./ui/invite.js"></script>
@@ -637,6 +769,7 @@ public-invite .poster::backdrop{background:var(--bg)}
 <script src="./voice/lines.js"></script>
 
 <script src="./voice/stt.js"></script>
+<script src="./ui/handset.js"></script>
 <script src="./voice/playback.js"></script>
 <script src="./voice/engine.js"></script>
 <script>
@@ -758,14 +891,19 @@ function draw(){
    cells.push({x,y,shade:Math.min(10,Math.floor(v*9+rand()*2)),color:a<.13?1:a<.29?2:0,
     alpha:Math.min(1,v*(.68+.65*rand())),phase:rand()*6.28,offset:rand()*95,delay:rand()*.27})
  }
+ if(c.closest('.call') || (hanging && game.result==='win')){
+   stopHandset=mountHandset(c,{cells,ramp,ink,output:()=>audio.player.level(),input:()=>inputLevel,
+     latch:()=>{if(sound)audio.player.latch()}})
+   return
+ }
  const edge=w/(2*s)
  for(let i=0;i<205;i++)dust.push([(rand()*2-1)*edge,rand()*266-133,rand()*6.28])
  const len=Math.max(190,Math.min(570,edge-110))
  for(let i=0;i<len*1.6;i++)wire.push([i/(len*1.6),rand()])
- const callView=$('.call'),home=$('#start'),bars=$('.wave'),media=window.matchMedia('(prefers-reduced-motion: reduce)')
+ const home=$('#start'),media=window.matchMedia('(prefers-reduced-motion: reduce)')
  const clamp=n=>Math.max(0,Math.min(1,n))
  const burst=t=>t<=0||t>=.48?0:Math.sin(t*Math.PI/.48)**2
- let level=0,raf=0,previous=-100,origin=performance.now()
+ let raf=0,previous=-100,origin=performance.now()
  origin=c.motionOrigin??origin;c.motionOrigin=origin
  ctx.font='bold 6px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
  function glyph(x,y,char,a,k=0){
@@ -773,16 +911,12 @@ function draw(){
  }
  function paint(t,still){
    ctx.clearRect(-edge-2,-h/s/2-2,2*edge+4,h/s+4)
-   const speaking=callView&&bars?.classList.contains('talking')
-   const signal=callView?Math.max(inputLevel,speaking ? .54+.25*Math.sin(t*14)+.16*Math.sin(t*24):0):0
-   level+= (signal-level)*(signal>level ? .55:.22)
    const cycle=t%3.8,ring=home&&!still?burst(cycle-.72)+burst(cycle-1.34):0
-   const voice=still?0:level
-   const lift=still?0:home?Math.sin(2*Math.PI*cycle/3.8)*4+ring*10:voice*9
+   const lift=still?0:home?Math.sin(2*Math.PI*cycle/3.8)*4+ring*10:0
    const q=still?1:clamp(t/.84),fall=q*q*(3-2*q)
    const age=Math.max(0,t-.6)
    const swing=still?0:Math.sin(age*5.3)*.34*Math.exp(-age*1.35)+.046*Math.sin(age*3.1)
-   const tilt=hanging?-.34+fall*(Math.PI/2+.34+swing):-.34+(still?0:ring*.094*Math.sin(40*cycle)+voice*.045*Math.sin(t*9))
+   const tilt=hanging?-.34+fall*(Math.PI/2+.34+swing):-.34+(still?0:ring*.094*Math.sin(40*cycle))
    const dx=hanging?fall*(23-245*Math.sin(swing)):ring*3*Math.sin(cycle*44)
    const dy=hanging?-48+66*fall-245*fall*(1-Math.cos(swing))-(still?0:8*Math.sin(age*10)*Math.exp(-age*2.2)):-lift-6
    const cs=Math.cos(tilt),sn=Math.sin(tilt)
@@ -802,20 +936,20 @@ function draw(){
    }else for(const [u,p] of wire){
     const a=u*len*.45,r=9*Math.min(1,u*15)
     const x=ax-u*len+r*Math.cos(a)
-    const y=ay+Math.sin(u*5.4)*34-92*u+r*Math.sin(a)+Math.sin(t*9-u*15)*(ring*9+voice*6)*u
+    const y=ay+Math.sin(u*5.4)*34-92*u+r*Math.sin(a)+Math.sin(t*9-u*15)*(ring*9)*u
     glyph(x,y,p<.5?'#':'%',(.52+.4*p)*(1-u)**1.45*clamp(t*3))
    }
    for(const q of cells){
     const f=still||!home?0:(1-clamp((t-q.delay)/.58))**3
     const x=q.x*cs-q.y*sn+dx,y=q.x*sn+q.y*cs+dy
     const shine=Math.exp(-(((q.x+300-cycle*174)/45)**2))
-    const flow=shine*.45+voice*.44+ring*.3
+    const flow=shine*.45+ring*.3
     const swap=Math.sin(q.phase+t*12)>1-flow
     glyph(x+Math.cos(q.phase)*q.offset*f,y+Math.sin(q.phase)*q.offset*f,
      ramp[swap?Math.max(0,q.shade-2):q.shade],q.alpha*(1-f),swap?1:q.color)
    }
    for(const k of [-1,1])for(let j=-1;j<=1;j++){
-    const a=tilt-k*.58+j*.46,amp=ring+voice
+    const a=tilt-k*.58+j*.46,amp=ring
     for(let i=0;i<11;i++){
      const r=14+i*1.65+amp*6
      glyph(dx+k*(204*cs+r*Math.cos(a))+12*sn,dy+k*(204*sn+r*Math.sin(a))-12*cs,i<7?'#':'+',home ? .32+amp*.65:amp)
@@ -830,7 +964,7 @@ function draw(){
  function resume(){
    cancelAnimationFrame(raf)
    if(document.hidden)return
-   if(media.matches||(!home&&!callView&&!hanging)){paint(2,true);return}
+   if(media.matches||(!home&&!hanging)){paint(2,true);return}
    raf=requestAnimationFrame(frame)
  }
  stopHandset=()=>{cancelAnimationFrame(raf);media.removeEventListener('change',resume);document.removeEventListener('visibilitychange',resume)}
@@ -903,9 +1037,9 @@ function speak(text,caller,done){
    done()
  })
 }
-audio.addEventListener('playback:started',()=>$('.wave')?.classList.add('talking'))
+audio.addEventListener('playback:started',()=>$('.call')?.classList.add('speaking'))
 for(const type of ['playback:completed','playback:cancelled'])
- audio.addEventListener(type,()=>$('.wave')?.classList.remove('talking'))
+ audio.addEventListener(type,()=>$('.call')?.classList.remove('speaking'))
 audio.addEventListener('recording:level',({detail:d})=>{
  inputLevel=Math.min(1,d.rms*9)
  document.querySelectorAll('.wave i').forEach((b,i)=>b.style.height=(3+inputLevel*(12+12*Math.sin(i*7)**2))+'px')
@@ -1055,14 +1189,57 @@ function begin(v){
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
 const movement=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+' п.п.'
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
+function turnPhase(phase){
+ const el=$('.call')
+ if(!el||el.dataset.phase===phase)return
+ el.dataset.phase=phase
+ el.dataset.since=performance.now()
+ const title=el.querySelector('h2')
+ const label=el.querySelector('.callState')
+ const [status,name]={
+   turn:['Твой ход','Мама слушает'],
+   recording:['Идёт запись','Мама слушает'],
+   decoding:['Распознаём речь','Мама слушает'],
+   waiting:['Мама отвечает','Мама'],
+   retry:['На линии','Мама'],
+   done:['Звонок завершён','Мама']
+ }[phase]
+ label.textContent=status
+ title.textContent=name
+ el.querySelector('.emotion').textContent=game.emotion
+ if(el.dataset.speaker==='caller' && (phase==='waiting'||phase==='retry'))el.querySelector('.speech').hidden=true
+}
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
  const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
- const goal=game.result==='win'?'Цель достигнута. Мама положила трубку.':
-   game.result==='loss'?'Для победы нужно было <strong>80%</strong> доверия.':
-   'При <strong>80%</strong> мама положит трубку.'
- show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">'+safe(line.includes('«')?line:'«'+line+'»')+'</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
- $('.wave').style.color=caller?'var(--bad)':'var(--good)'
+ const turn=Math.min(4,n+(game.result?0:1))
+ const title=caller?'Незнакомец':'Мама'
+ const state=caller?'Входящий звонок':game.result==='win'?'Звонок завершён':sound?'Говорит мама':'Мама отвечает'
+ const mood=caller?'Мошенник представился сотрудником банка':game.emotion
+ const ticks=Array.from({length:4},(_,i)=>'<i'+(i<turn?' class="on"':'')+'></i>').join('')
+ const goal=game.result==='win'?'Цель достигнута':game.result==='loss'?'До цели не хватило '+(80-game.trust)+' п.п.':'Цель 80%'
+ const quote=line.includes('«')?line:'«'+line+'»'
+ show(`<div class="call session" data-round="${game.roundId}" data-turn="${n}" data-profile="${game.profile}"
+     data-phase="${caller?'caller':'mother'}" data-speaker="${caller?'caller':'mother'}" data-result="${game.result||''}">
+   <div class="row meta">
+     <span class="callState" role="status">${state}</span>
+     <div class="steps">Ход ${turn} из 4 <span aria-hidden="true">${ticks}</span></div>
+     ${btn('quit',icon('hang')+'<span>Завершить</span>','link')}
+   </div>
+   <div class="portrait">${art}<h2>${title}</h2><div class="emotion">${mood}</div></div>
+   <div class="speech" aria-live="polite"><div class="caption">${safe(quote)}</div></div>
+   <div class="meter">
+     <div class="row">
+       <strong>Доверие мамы<span class="toYou"> к тебе</span></strong>
+       ${last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':''}
+       <span class="num" aria-hidden="true">${game.trust}%</span>
+     </div>
+     <div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100"
+          aria-valuenow="${game.trust}" aria-valuetext="${game.trust}% из необходимых 80%"><i style="width:${old}%"></i></div>
+     <div class="goalText">${goal}</div>
+     ${hint?'<small role="status">'+safe(hint)+'</small>':''}
+   </div>
+   ${notice}<div id="controls"></div></div>`)
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
  const box=$('#controls')
@@ -1074,9 +1251,20 @@ function call(line,caller=false,old=game.trust){
  if(epoch!==id)return
  if(caller||game.result){
  box.innerHTML=btn('next',caller?'Что говорит мама?':'Узнать результат')
- if(game.result)audio.reset()
+ if(game.result){turnPhase('done');audio.reset()}
  $('#next').onclick=()=>!caller?result():localAI?awaitMother(id,()=>makeOpening(id),opening):call(bankLines[1][1])
  }else controls()})
+}
+function showPending(text){
+ turnPhase('waiting')
+ const box=$('#controls')
+ box.replaceChildren()
+ if(text){
+   const sent=document.createElement('div')
+   sent.className='sent'
+   sent.textContent=text
+   box.append(sent)
+ }
 }
 function makeOpening(id){
  return modelRequest('reply',{text:'',stage:'intro',seen:[],recent:[],avoid:spoken.slice(),mood:game.emotion,sound},id)
@@ -1088,10 +1276,11 @@ function useVoice(part){
 // A failed request never advances the round again or substitutes a recorded line.
 async function awaitMother(id,requestPart,first=null,turnId=null,old=game.trust){
  const box=$('#controls')
- box.innerHTML='<div role="status">Мама отвечает…</div>'
+ showPending(turnId===null?'':game.history.at(-1).text)
  const part=await (first||requestPart())
  if(epoch!==id)return
  if(!part?.reply||part.source!=='generated'||(turnId!==null&&!round.setReply(turnId,part.reply))){
+   turnPhase('retry')
    box.innerHTML='<div role="status">Ответ не прозвучал. Попробуй ещё раз.</div>'+btn('againVoice','Повторить попытку')
    $('#againVoice').onclick=()=>awaitMother(id,requestPart,null,turnId,old)
    return
@@ -1102,6 +1291,7 @@ async function awaitMother(id,requestPart,first=null,turnId=null,old=game.trust)
  call(part.reply,false,old)
 }
 function controls(value=''){
+ turnPhase('turn')
  const box=$('#controls')
  // Offer a goal, never a line to copy during the call.
  const hint=game.history.at(-1)?.hint
@@ -1141,10 +1331,10 @@ function controls(value=''){
  box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
  const b=$('#mic'),status=$('#status')
  if(cue)b.setAttribute('aria-describedby','hintCue')
- $('.wave').style.color='var(--audio)'
  let pointer,key
  function label(t){status.textContent=t;b.setAttribute('aria-label',t)}
  function idle(){
+   turnPhase('turn')
    pointer=key=undefined
    clearLevel()
    b.classList.remove('live');b.innerHTML=icon('mic')
@@ -1158,10 +1348,11 @@ function controls(value=''){
    fn(e.detail)
  },{signal:controller.signal})}
  on('recording:started',()=>{
+   turnPhase('recording')
    b.classList.add('live');b.innerHTML=icon('stop')
    label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь')
  })
- on('recording:stopped',()=>{clearLevel();b.classList.remove('live');label('Распознаём речь…')})
+ on('recording:stopped',()=>{turnPhase('decoding');clearLevel();b.classList.remove('live');label('Распознаём речь…')})
  on('voice:error',({code})=>{idle();note(voiceMessage(code))})
  on('recording:cancelled',()=>{idle();note(voiceMessage('OPERATION_CANCELLED'))})
  on('transcript:final',({text,original,warnings,sessionId,turnId,requestId})=>{
@@ -1243,7 +1434,7 @@ function submit(raw){
  generation?.abort()
  const id=++epoch
  note('')
- $('#controls').innerHTML='<div role="status">Мама слушает…</div>'
+ showPending(text)
  const slow=fail('slow')
  setTimeout(async()=>{
    if(id!==epoch)return
