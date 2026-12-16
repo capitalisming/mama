@@ -160,5 +160,12 @@ export function createRound(roundId,lines,scenario=bank){
     state=turn.state
     return {status:'COMMITTED',game:read()}
   }
-  return {begin,finish,read}
+  // Read-only look at how a phrase would be judged, so a voice transcript the game cannot use
+  // (or a dangerous one) can be shown for checking before it costs the turn.
+  function doubtful(text){
+    if(typeof text!=='string'||!text.trim()||state.out!=='open')return false
+    const labels=classify(text,history,state,scenario)
+    return !!labels.review||labels.x.harm==='unsafe'
+  }
+  return {begin,finish,read,doubtful}
 }
