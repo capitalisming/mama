@@ -289,10 +289,41 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 @media(max-width:650px),(max-height:740px){header .tools.row{padding:0;gap:1px}header .tools .icon{width:44px}header .tools .icon + .icon:before{left:-1px}}
 @media(max-width:345px){header .brand{min-width:0;max-width:129px}}
 #preflight{max-width:560px;margin:auto}
-#preflight details{font-size:15px}
-#preflight label{display:block;margin:6px 0}
-#preflight select{max-width:100%;padding:5px;background:var(--panel);color:var(--ink)}
+#preflight details{font-size:15px;text-align:center}
+/* Sound settings read like a phone's settings list, opened from a pill like the header toolbar. */
+#preflight summary{display:inline-flex;align-items:center;gap:8px;list-style:none;min-height:40px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--sub);transition:background var(--fast),color var(--fast)}
+#preflight summary::-webkit-details-marker{display:none}
+#preflight summary svg{width:18px;height:18px;flex:none}
+#preflight summary .caret{width:12px;height:12px;transition:transform var(--normal) var(--enter)}
+#preflight details[open]>summary{color:var(--ink);margin-bottom:10px}
+#preflight details[open]>summary .caret{transform:rotate(180deg)}
+@media(hover:hover){#preflight summary:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--panel))}}
+#preflight .settings{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;text-align:left;margin:0 auto;max-width:420px}
+#preflight label{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;margin:0;padding:6px 2px;color:var(--sub);overflow-wrap:normal}
+#preflight label+label{border-top:1px solid var(--line)}
+#preflight label.check{display:flex;justify-content:space-between;gap:16px}
+#preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ appearance:none;justify-self:end;max-width:100%;min-width:0;height:40px;padding:0 22px 0 6px;border:0;border-radius:10px;background:transparent var(--chevron) no-repeat right 4px center/11px 7px;color:var(--ink);font:inherit;text-align:right;text-overflow:ellipsis;cursor:pointer;box-shadow:none}
+[data-theme=dark] #preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#preflight select option{color:var(--ink);background:var(--up)}
+@media(hover:hover){#preflight select:not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
+#preflight select:disabled{color:var(--muted);opacity:.7;cursor:default}
+#preflight :is(select,input):focus-visible{outline-offset:0}
 #preflight input{width:auto;min-height:0}
+/* Switch instead of a checkbox, as in phone settings. */
+#preflight input[type=checkbox]{appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border:1px solid var(--edge);border-radius:999px;background:transparent;box-shadow:none;cursor:pointer;transition:background var(--normal),border-color var(--normal)}
+#preflight input[type=checkbox]:before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--edge);transition:transform var(--normal) var(--enter),background var(--normal)}
+#preflight input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+#preflight input[type=checkbox]:checked:before{transform:translateX(18px);background:var(--bg)}
+/* Thin ink track; --fill is kept in step with the value by the volume handler. */
+#preflight input[type=range]{--fill:50%;appearance:none;justify-self:stretch;width:100%;min-width:0;height:28px;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer}
+#preflight input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--fill) 100% no-repeat,var(--line)}
+#preflight input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:var(--line)}
+#preflight input[type=range]::-moz-range-progress{height:3px;border-radius:3px;background:var(--ink)}
+#preflight input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+#preflight input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+#preflight #listen{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;margin:16px auto 2px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;box-shadow:none}
+#preflight #listen svg{width:18px;height:18px}
 #preflight pre{font:12px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #liveHealth{position:fixed;bottom:6px;left:6px;max-width:calc(100vw - 12px);z-index:4;pointer-events:none;font:11px var(--mono);background:var(--panel);color:var(--ink);padding:6px;border-radius:8px}
 #status{min-height:1.5em}
@@ -477,7 +508,6 @@ public-invite .poster::backdrop{background:var(--bg)}
 #preflight h2{margin-bottom:12px}
 #preflight #type{min-height:54px;font-size:17px}
 #preflight #privacy{font-size:14px;color:var(--muted);line-height:1.45;margin:4px auto}#preflight #privacy:empty{display:none}
-#preflight summary{text-align:center;color:var(--sub)}
 #preflight #probe{font-size:16px}
 .call .meter .row:first-child{flex-wrap:wrap;gap:5px 12px}
 .call .meter .row:first-child .num{min-width:0}
@@ -855,13 +885,13 @@ function prepare(){
  show('<div class="stack" id="preflight"><h2>Как ответишь маме?</h2>'+btn('test',icon('mic')+'Ответить голосом')+
  '<div id="probe" hidden>'+wave+'<div role="status" id="check"></div></div>'+
  btn('type',icon('text')+'Текстом без микрофона','')+'<p id="privacy"></p>'+
- '<details><summary>Настройки звука</summary><label>Распознавание <select id="provider"><option value="vosk">Локально · Vosk</option>'+
+ '<details><summary>'+icon('on')+'Настройки звука<svg class="caret" aria-hidden="true" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="settings"><label>Распознавание <select id="provider"><option value="vosk">Локально · Vosk</option>'+
  (BrowserRussian.api?'<option value="browser">Сервис браузера · возможна отправка речи</option>':'')+
  '</select></label><label>Микрофон <select id="inputDevice"><option value="">Системный</option></select></label>'+
  '<label>Выход <select disabled id="outputDevice"><option value="">Системный</option></select></label>'+
- '<label><input type="checkbox" id="confirm"> Проверять текст перед каждым ходом</label>'+
+ '<label class="check">Проверять текст перед каждым ходом<input type="checkbox" role="switch" id="confirm"></label>'+
  '<label>Громкость <input type="range" id="volume" min="0" max="1" step=".05" value="'+audio.player.volume+'"></label>'+
- btn('listen','Послушать маму','link')+'</details>'+(diagnostics?'<pre id="health"></pre>':'')+btn('back','Назад','link')+'</div>')
+ '</div>'+btn('listen',icon('phone')+'Послушать маму','')+'</details>'+(diagnostics?'<pre id="health"></pre>':'')+btn('back','Назад','link')+'</div>')
  const b=$('#test'),label=$('#check'),provider=$('#provider'),listen=$('#listen')
  let heard=0, ready=false
  mode='vosk';micDevice=''
@@ -872,7 +902,9 @@ function prepare(){
  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
  $('#confirm').checked=confirmAll
  $('#confirm').onchange=e=>confirmAll=e.target.checked
- $('#volume').oninput=e=>audio.player.setVolume(+e.target.value)
+ const fill=el=>el.style.setProperty('--fill',el.value*100+'%')
+ fill($('#volume'))
+ $('#volume').oninput=e=>{audio.player.setVolume(+e.target.value);fill(e.target)}
  function clearTest(t){
    ++epoch;clearTimeout(testTimer);stopSpeech();audio.dropMic();clearLevel()
    provider.disabled=false
