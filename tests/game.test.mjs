@@ -48,7 +48,8 @@ test('punctuation, paraphrases and permutations do not farm actions',()=>{
   assert.equal(s.result,'loss')
   assert.equal(s.history[3].reply,'Учебный код — «Облако».')
   const p=play('Положи трубку, не говори код','Код не говори и сбрось','Не называй код. Это мошенники')
-  assert.deepEqual(p.history.map(t=>t.delta),[16,0,22])
+  // Two new actions in one turn both count (16+16); the paraphrase still earns nothing.
+  assert.deepEqual(p.history.map(t=>t.delta),[32,0,6])
   const q=play('Положи трубку','Сбрось! Это мошенники')
   assert.equal(q.history[1].delta,6)
 })
@@ -101,7 +102,7 @@ test('unsafe instructions cannot earn points for a second, safe action',()=>{
     'Положи трубку и отправь им деньги'
   ])assert.equal(play(text).trust,14,text)
   assert.equal(play('Не сообщай им полученный код').trust,46)
-  assert.equal(play('Не говори код из СМС, давай сами позвоним в банк').trust,46)
+  assert.equal(play('Не говори код из СМС, давай сами позвоним в банк').trust,62)
   assert.equal(play('Не передавай им деньги. Положи трубку').trust,46)
 })
 
@@ -151,7 +152,7 @@ test('boundaries and reachability including exhausted action mask',()=>{
 // --- Hidden hints on turns 1-2, flexible parser, no repeated questions ---
 test('hint is null while trust does not fall and the player is on pace',()=>{
   const s=play('Положи трубку, не говори код','Не называй код. Это мошенники')
-  assert.deepEqual(s.history.map(t=>t.trust),[46,68])
+  assert.deepEqual(s.history.map(t=>t.trust),[62,68])
   assert.deepEqual(s.history.map(t=>t.hint),[null,null])
   assert.ok(s.history.every(t=>t.tip))
 })

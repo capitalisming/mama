@@ -5,6 +5,7 @@ const institution=words('банк[аеу]?|банком|отделение ба�
 const official=words('(?:в|из|через|на|с) (?:официальном |официального |официальное |мобильном |мобильного )?(?:приложении|приложение|приложения|сайте банка|сайта банка|карте|обороте карты)|официальн(?:ому|ый|ом) (?:номеру?|каналу?|сайте)|с карты')
 // An official channel is not sufficient when the advice names a different service.
 const otherTarget=words('заказ|посылку|доставки|доставку|маркетплейса|магазина|курьеру|сыну|другу|знакомому|милицию')
+const callee=words('им|ему|ей|их|этот|этого|тот|тому|туда|перезвони|который (?:тебе |только что )*звонил|они ждут')
 const affirmed='(?<!не )(?<!не правда что )(?<!неправда что )(?<!настоящий )'
 const without='без (?:тебя|твоего (?:согласия|кода)|твоей подписи)'
 const reasons=[
@@ -19,7 +20,8 @@ const reasons=[
 
 export const bank=scenario({
   id:'bank',title:'Звонок из банка',official,reasons,
-  verify:(text,self)=>(official.test(text)&&!otherTarget.test(text))||(self&&institution.test(text)),
+  // «Позвони в банк» is a check call; «позвони им в банк» goes back to the caller.
+  verify:(text,self)=>(official.test(text)&&!otherTarget.test(text))||((self||!callee.test(text))&&institution.test(text)&&!otherTarget.test(text)),
   success:'Теперь можно спокойно связаться с банком по официальному номеру.',
   warning:'Настоящие коды из СМС никому не сообщаем.',
   tips:{
