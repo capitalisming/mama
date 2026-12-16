@@ -298,9 +298,7 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #status{min-height:1.5em}
 /* Live call. The handset still responds to the original audio signal. */
 .visuallyHidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.stageHint,[data-stage] .hint span:first-of-type,[data-stage] :is(footer,#liveHealth,.call .meta>span:first-child){display:none}
-[data-stage] .stageHint{display:inline}
-[data-stage] .hint{max-width:30em}
+[data-stage] :is(footer,#liveHealth,.call .meta>span:first-child){display:none}
 main:has(.call) section,.call .art canvas{animation:none}
 .portrait{display:contents}
 .call{--mood:var(--sub)}
@@ -478,7 +476,7 @@ public-invite .poster::backdrop{background:var(--bg)}
 #preflight{max-width:470px}
 #preflight h2{margin-bottom:12px}
 #preflight #type{min-height:54px;font-size:17px}
-#preflight #privacy{font-size:14px;color:var(--muted);line-height:1.45;margin:4px auto}
+#preflight #privacy{font-size:14px;color:var(--muted);line-height:1.45;margin:4px auto}#preflight #privacy:empty{display:none}
 #preflight summary{text-align:center;color:var(--sub)}
 #preflight #probe{font-size:16px}
 .call .meter .row:first-child{flex-wrap:wrap;gap:5px 12px}
@@ -832,7 +830,7 @@ function intro(){
  round=rules.createRound(++sequence,bankLines)
  game=round.read()
  voice=false
- show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку')+'<div class="hint"><span>4 попытки · Цель — 80% доверия<br>Отвечай голосом или текстом</span><span class="stageHint">Цель — 80% доверия за 4 попытки. Запросим доступ к микрофону. Можно писать.</span></div>')
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку'))
  $('#start').onclick=prepare}
 async function devices(){
  if(!navigator.mediaDevices?.enumerateDevices)return
@@ -868,7 +866,8 @@ function prepare(){
  let heard=0, ready=false
  mode='vosk';micDevice=''
  const probe=$('#probe')
- const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Для голоса нужны микрофон и загрузка около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
+ // Only the browser recogniser needs a notice: it may send audio to its provider.
+ const privacy=()=>$('#privacy').textContent=mode==='vosk'?'':'Браузер может отправить запись своему сервису. Используется системный микрофон.'
  privacy()
  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
  $('#confirm').checked=confirmAll
@@ -944,7 +943,9 @@ function call(line,caller=false,old=game.trust){
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
  const box=$('#controls')
- box.innerHTML=btn('skip','Пропустить озвучку','link');$('#skip').onclick=()=>stopSpeech()
+ // #skip appears where #next was: a double tap on #next must not cut the line it just started.
+ const shown=performance.now()
+ box.innerHTML=btn('skip','Пропустить озвучку','link');$('#skip').onclick=()=>{if(performance.now()-shown>700)stopSpeech()}
  speak(line,caller,()=>{
  if(epoch!==id)return
  if(caller||game.result){
