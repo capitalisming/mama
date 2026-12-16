@@ -20,7 +20,6 @@ const reasons=[
 export const bank=scenario({
   id:'bank',title:'Звонок из банка',official,reasons,
   verify:(text,self)=>(official.test(text)&&!otherTarget.test(text))||(self&&institution.test(text)),
-  lead:'Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.',
   success:'Теперь можно спокойно связаться с банком по официальному номеру.',
   warning:'Настоящие коды из СМС никому не сообщаем.',
   tips:{

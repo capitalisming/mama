@@ -4,7 +4,6 @@ import {scenario,knownNumber,personalCall} from './common.mjs'
 const family=words('сыну|сына|сыном|сынку|родственнику|родственникам|родным|дочери|дочке')
 export const relative=scenario({
   id:'relative',title:'Родственник в беде',money:true,
-  lead:'Звонящий уверяет, что сын попал в аварию, и просит денег. <strong>Убеди маму положить трубку</strong> и проверить, как сын.',
   success:'Теперь мама может сама позвонить сыну по знакомому номеру.',
   warning:'Сначала свяжитесь с сыном напрямую. Не переводите деньги звонящему.',
   official:knownNumber,
