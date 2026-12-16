@@ -1,9 +1,9 @@
-"""Render every voice clip from voice/lines.js with local Silero TTS (no voice cloning).
+"""Render every voice clip from the scenario registry with local Silero TTS (no voice cloning).
 
 Requires Python with torch and the `silero` pip package, plus ffmpeg and node on PATH.
 Every clip: MP3 mono, 24 kHz, 80 kbit/s, -19 LUFS integrated, true peak <= -1.5 dBTP.
 Voices chosen by listening: the mother is kseniya made older with Silero's own SSML prosody
-(x-low pitch, slow rate); the bank caller is eugene at natural pitch, slightly slower, with a
+(x-low pitch, slow rate); the caller is eugene at natural pitch, slightly slower, with a
 300-3500 Hz telephone band on call.mp3.
 
 All clips are rendered and verified in a temporary folder first; voice/media is only
@@ -25,10 +25,19 @@ MOTHER_PROSODY = ('x-low', 'slow')  # Silero SSML pitch and rate
 CALLER_TEMPO = 0.97  # calm bank tone; replaces the brisk, low Phone delivery used by the browser fallback
 
 
-def load_lines():
-    src = "JSON.stringify(require('./voice/lines.js'))"
-    data = json.loads(subprocess.check_output(['node', '-p', src], cwd=ROOT, text=True, encoding='utf-8'))
-    return data['bankLines'], data['delivery']
+def load_lines(only):
+    src = "JSON.stringify(require('./game/scenarios/index.mjs').scenarios)"
+    scenarios = json.loads(subprocess.check_output(['node', '-p', src], cwd=ROOT, text=True, encoding='utf-8'))
+    clips = {}
+    for scenario in scenarios:
+        for key, text, profile, *override in scenario['lines']:
+            name = override[0] if override else key
+            if only and (scenario['id'] not in only or (not override and scenario['id'] != 'bank')):
+                continue
+            line = (text, scenario['profiles'][profile][0], key == 'call')
+            if clips.setdefault(name, line) != line:
+                raise ValueError(f'Conflicting captions or profiles for {name}')
+    return clips
 
 
 def speakable(text):
@@ -107,21 +116,21 @@ def main():
     ap.add_argument('--caller', default='eugene', help='speaker for call.mp3 (eugene, aidar)')
     ap.add_argument('--device', default='cpu', help='torch device; cpu works everywhere, cuda for a ROCm/CUDA build')
     ap.add_argument('--out', type=Path, default=ROOT / 'voice/media', help='folder that receives one MP3 per line')
+    ap.add_argument('--scenario', action='append', help='only render clips specific to this scenario (repeatable)')
     args = ap.parse_args()
 
-    lines, delivery = load_lines()
+    lines = load_lines(args.scenario)
     if not lines:
-        sys.exit('No lines found in voice/lines.js')
+        sys.exit('No matching scenario clips')
     say = synthesizer(args.model, args.device)
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        for name, text, profile in lines:
-            phone = name == 'call'
+        for name, (text, rate, phone) in lines.items():
             audio = say(speakable(text), args.caller) if phone else say(speakable(text), args.mother, MOTHER_PROSODY)
             write_wav(tmp / f'{name}.wav', audio)
             mp3 = tmp / f'{name}.mp3'
-            lufs, peak = encode(tmp / f'{name}.wav', mp3, chain(delivery[profile][0], phone))
+            lufs, peak = encode(tmp / f'{name}.wav', mp3, chain(rate, phone))
             fmt = probe(mp3)
             ok = fmt == (24000, 1, 80000) and abs(lufs - TARGET_LUFS) <= TOLERANCE and peak <= -1.0
             print(f'{"OK  " if ok else "FAIL"} {name:12} {lufs:6.1f} LUFS  peak {peak:5.1f} dBFS  {fmt}')
@@ -130,7 +139,7 @@ def main():
         if failures:
             sys.exit(f'Not replaced, failed: {failures}')
         args.out.mkdir(parents=True, exist_ok=True)
-        for name, _, _ in lines:
+        for name in lines:
             shutil.copyfile(tmp / f'{name}.mp3', args.out / f'{name}.mp3')
     print(f'Wrote {len(lines)} clips to {args.out}')
 

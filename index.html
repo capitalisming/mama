@@ -302,11 +302,15 @@ header .tools .icon:active{transform:scale(.92);background:color-mix(in srgb,var
 #preflight label{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;margin:0;padding:6px 2px;color:var(--sub);overflow-wrap:normal}
 #preflight label+label{border-top:1px solid var(--line)}
 #preflight label.check{display:flex;justify-content:space-between;gap:16px}
-#preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+#preflight select,#scenario{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362645f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
  -webkit-appearance:none;appearance:none;justify-self:end;max-width:100%;min-width:0;height:40px;padding:0 22px 0 6px;border:0;border-radius:10px;background:transparent var(--chevron) no-repeat right 4px center/11px 7px;color:var(--ink);font:inherit;text-align:right;text-overflow:ellipsis;cursor:pointer;box-shadow:none}
-[data-theme=dark] #preflight select{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-#preflight select option{color:var(--ink);background:var(--up)}
-@media(hover:hover){#preflight select:not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
+[data-theme=dark] :is(#preflight select,#scenario){--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23aaaab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:is(#preflight select,#scenario) option{color:var(--ink);background:var(--up)}
+.scenarioPicker{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,360px);margin:0 auto 14px;padding:3px 12px 3px 16px;border:1px solid var(--line);border-radius:18px;color:var(--sub);font-size:15px;background:var(--up)}
+#scenario{font-weight:600;flex:1;min-width:0}
+@media(max-width:360px){.scenarioPicker{font-size:14px;gap:2px;padding-inline:10px}#scenario{padding-left:0}}
+@media(max-height:720px){main:has(#start) .art{height:19svh}}
+@media(hover:hover){:is(#preflight select,#scenario):not(:disabled):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
 #preflight select:disabled{color:var(--muted);opacity:.7;cursor:default}
 #preflight :is(select,input):focus-visible{outline-offset:0}
 #preflight input{width:auto;min-height:0}
@@ -791,7 +795,7 @@ function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
 $('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
-let rules,round,sequence=0,request=0,previousResult=null
+let scenarios,scenario,rules,round,sequence=0,request=0,previousResult=null
 let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
 function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
@@ -837,7 +841,7 @@ function health(){
  const ctx=audio.player.ctx,track=audio.stream?.getAudioTracks()[0]
  const {sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl}=track?.getSettings()||{}
  return {phase:audio.phase,stt:audio.provider,model:audio.local.model?.ready||false,tts:'MP3 / localService',
-   clips:(audio.player.loaded||0)+'/'+bankLines.length,mic:track?.label,initMs:Math.round(audio.initMs||0),
+   clips:(audio.player.loaded||0)+'/'+scenario.lines.length,mic:track?.label,initMs:Math.round(audio.initMs||0),
    track:{sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl},
    context:ctx?.state,rate:ctx?.sampleRate,format:'mono float32 · 40 ms',signal:inputLevel.toFixed(2),
    engine:'local rules '+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
@@ -859,11 +863,28 @@ if(diagnostics){
 }
 function intro(){
  reset()
- round=rules.createRound(++sequence,bankLines)
- game=round.read()
  voice=false
- show(art+'<h1>Мам, положи трубку</h1><p class="lead">Мошенник просит у мамы код из СМС. <strong>Убеди её положить трубку</strong>, пока она не назвала код.</p>'+btn('start',icon('phone')+'Начать тренировку'))
- $('#start').onclick=prepare}
+ const options=scenarios.map(item=>'<option value="'+item.id+'">'+safe(item.title)+'</option>').join('')
+ show(art+'<h1>Мам, положи трубку</h1><p class="lead" aria-live="polite">'+scenario.lead+'</p>'+
+   '<label class="scenarioPicker">Сценарий<select id="scenario">'+options+'</select></label>'+
+   btn('start',icon('phone')+'Начать тренировку'))
+ const picker=$('#scenario')
+ picker.value=scenario.id
+ function select(){
+   scenario=scenarios.find(item=>item.id===picker.value)||scenarios[0]
+   audio.player.scenario=scenario
+   round=rules.createRound(++sequence,scenario.lines,scenario)
+   game=round.read()
+   $('.lead').innerHTML=scenario.lead
+ }
+ select()
+ picker.onchange=()=>{
+   select()
+   previousResult=null
+   try{localStorage.setItem('mama-scenario',scenario.id)}catch{}
+ }
+ $('#start').onclick=prepare
+}
 async function devices(){
  if(!navigator.mediaDevices?.enumerateDevices)return
  const input=$('#inputDevice'),output=$('#outputDevice')
@@ -923,7 +944,7 @@ function prepare(){
    if(!sound){label.textContent='Включи звук в шапке страницы.';return}
    const id=epoch
    b.disabled=listen.disabled=provider.disabled=true
-   audio.speak(bankLines[1][1],false,'Panic',code=>{
+   audio.speak(scenario.lines[1][1],false,'Panic',code=>{
      if(id!==epoch)return
      label.textContent=code?'Звук прерван. Проверь выход.':'Если голос слышно, звук настроен.'
      b.disabled=listen.disabled=provider.disabled=false
@@ -960,7 +981,7 @@ function begin(v){
  voice=v
  if(!v)audio.dropMic()
  try{audio.player.warm()}catch{}
- call(bankLines[0][1],true)
+ call(scenario.lines[0][1],true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
 const movement=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+' п.п.'
@@ -984,7 +1005,7 @@ function call(line,caller=false,old=game.trust){
  if(caller||game.result){
  box.innerHTML=btn('next',caller?'Что говорит мама?':'Узнать результат')
  if(game.result)audio.reset()
- $('#next').onclick=()=>caller?call(bankLines[1][1]):result()
+ $('#next').onclick=()=>caller?call(scenario.lines[1][1]):result()
  }else controls()})
 }
 function controls(value=''){
@@ -1145,10 +1166,10 @@ function result(){
  const win=game.result==='win'
  const comparison=previousResult===null?'':'<p class="meta">Прошлый результат '+previousResult+'% · Сейчас '+game.trust+'%</p>'
  previousResult=game.trust
- show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':'Мама назвала учебный код')+'</h2><p>'+(win?'Теперь можно спокойно связаться с банком по официальному номеру.':'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. Настоящие коды из СМС никому не сообщаем. Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
+ show(art+'<p class="meta">Звонок завершён · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':scenario.loss)+'</h2><p>'+(win?scenario.success:'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. '+scenario.warning+' Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Повторить тренировку','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
- const h=game.history,{best,issue,pivot,next}=rules.summarize(h)
+ const h=game.history,{best,issue,pivot,next}=rules.summarize(h,scenario)
  const insights=[
    best&&'Лучший ход — '+best.turnId+'. Помогает '+best.strength+'.',
    pivot&&pivot!==best&&'Перелом на ходу '+pivot.turnId+' — '+pivot.focus.toLowerCase()+'.',
@@ -1235,6 +1256,11 @@ function family(){
 </script>
 <script type="module">
 import * as gameRules from './game/round.mjs'
+import {scenarios as catalog} from './game/scenarios/index.mjs'
 rules=gameRules
+scenarios=catalog
+let saved
+try{saved=localStorage.getItem('mama-scenario')}catch{}
+scenario=scenarios.find(item=>item.id===saved)||scenarios[0]
 intro()
 </script></html>
