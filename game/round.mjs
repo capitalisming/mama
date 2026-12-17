@@ -181,6 +181,7 @@ export function createRound(roundId,lines,scenario=bank,options=false){
     const said=parse(accepted.text)
     const labels=classify(said,history,state,scenario,intent)
     if(labels.review&&intent!==undefined&&labels.askModel)return {status:'REVIEW',message:labels.review}
+    if(labels.uncertain)return {status:'REVIEW',message:labels.review}
     // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
     const offtopic=labels.review
     const outcome=step(state,offtopic?move():labels.x)
