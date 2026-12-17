@@ -1,6 +1,11 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,viewport-fit=cover"><title>Мам, положи трубку</title>
 <meta name="theme-color" content="#fcfcfa">
 <script data-bootstrap>
+let language = new URLSearchParams(location.search).get('lang')
+if (!language) try { language = localStorage.getItem('mama-lang') } catch {}
+const kyrgyz = language === 'ky'
+document.documentElement.lang = kyrgyz ? 'ky' : 'ru'
+const dictionary = kyrgyz && fetch('./i18n/ky.json').then(response => response.json())
 try {
  const selected=localStorage.getItem('mama-theme')
  document.documentElement.dataset.theme=selected==='dark'||(selected!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'
@@ -273,6 +278,8 @@ button svg{width:20px;height:20px}
  .meter .row:first-child small{font-size:11px}
 }
 /* Header utility controls */
+#lang{font:600 14px var(--body)}
+@media(max-width:360px){header .brand svg{display:none}header .brand{max-width:105px}}
 header .tools.row{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 2px 8px #10101808}
 header .tools .icon{position:relative;display:grid;place-items:center;padding:0;width:46px;height:44px;min-height:44px;border:none;border-radius:999px;color:var(--ink);background:transparent;box-shadow:none;transition:background-color .16s ease,transform .14s ease}
 header .tools .icon:focus-visible{outline-offset:0}
@@ -557,7 +564,7 @@ public-invite .poster::backdrop{background:var(--bg)}
 </style>
 <script type="module" src="./ui/call.js"></script>
 <script type="module" src="./ui/invite.js"></script>
-<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
+<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="lang"></button><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
 <div id="trustUpdate" class="visuallyHidden" role="status" aria-atomic="true"></div>
 <template id="publicInvite">
@@ -620,6 +627,18 @@ const icon=k=>utilityIcons[k]||'<svg aria-hidden="true" focusable="false" viewBo
 const btn=(id,t,c='primary')=>'<button id="'+id+'" class="'+c+'">'+t+'</button>',art='<div class="art"><canvas aria-hidden="true"></canvas></div>',notice='<div id="notice" role="status"></div>',wave='<div class="wave" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<i style="--delay:-'+(i*47%620)+'ms;--peak:'+(9+17*Math.sin(i*7)**2)+'px"></i>').join('')+'</div>'
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 $('.brand').innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#161719"/><g transform="rotate(-19 32 32)"><path fill="#f9faf7" d="M8 37C8 26 17 22 32 22s24 4 24 15v5a3 3 0 0 1-3 3H42a3 3 0 0 1-3-3v-6c0-2-3-3-7-3s-7 1-7 3v6a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3Z"/><path d="M9 39h15m16 0h15" stroke="#18191a" stroke-width="2"/></g><path d="M15 15l4 5m5-9 1 6m-16 6 5 2" fill="none" stroke="#f9faf7" stroke-width="3.4" stroke-linecap="round"/></svg>'+'Голосовой тренажёр'
+const langButton=$('#lang')
+langButton.lang=kyrgyz?'ru':'ky'
+langButton.textContent=langButton.lang.toUpperCase()
+if(Intl.DisplayNames)langButton.title=new Intl.DisplayNames([langButton.lang],{type:'language'}).of(langButton.lang)
+langButton.onclick=()=>{
+ const languageURL=new URL(location.href)
+ const next=langButton.lang
+ try{localStorage.setItem('mama-lang',next)}catch{}
+ languageURL.searchParams.set('lang',next)
+ location.replace(languageURL)
+}
+let translateUI
 const themeButton=$('#theme')
 const darkMode=()=>document.documentElement.dataset.theme==='dark'
 function updateThemeIcon(){
@@ -790,11 +809,11 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
+$('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. '+(kyrgyz?'Напиши, что хочешь сказать маме.':'Ответь голосом или напиши, что скажешь ей.')+' В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
 let pickScenario,scenario,lastScenarioId,rules,round,sequence=0,request=0,previousResult=null
-let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
+let game,sound=!kyrgyz,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
-function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
+function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.disabled=kyrgyz;el.title=kyrgyz?'Озвучка недоступна. Читай субтитры.':sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
 soundIcon()
 $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
 const audio=new VoiceEngine()
@@ -860,7 +879,7 @@ if(diagnostics){
 function intro(){
  scenario=pickScenario(lastScenarioId)
  audio.player.scenario=scenario
- round=rules.createRound(++sequence,scenario.lines,scenario)
+ round=rules.createRound(++sequence,scenario.lines,scenario,kyrgyz?{lang:'ky'}:undefined)
  game=round.read()
  home()
 }
@@ -891,6 +910,13 @@ async function devices(){
 navigator.mediaDevices?.addEventListener?.('devicechange',devices)
 function prepare(){
  reset()
+ if(kyrgyz){
+   show('<div class="stack" id="preflight"><h2>Как ответишь маме?</h2>'+
+     btn('type',icon('text')+'Текстом без микрофона')+btn('back','Назад','link')+'</div>')
+   $('#type').onclick=()=>begin(false)
+   $('#back').onclick=home
+   return
+ }
  show('<div class="stack" id="preflight"><h2>Как ответишь маме?</h2>'+btn('test',icon('mic')+'Ответить голосом')+
  '<div id="probe" hidden>'+wave+'<div role="status" id="check"></div></div>'+
  btn('type',icon('text')+'Текстом без микрофона','')+'<p id="privacy"></p>'+
@@ -969,7 +995,7 @@ function begin(v){
  lastScenarioId=scenario.id
  try{sessionStorage.setItem('mama-last-scenario',lastScenarioId)}catch{}
  if(!v)audio.dropMic()
- try{audio.player.warm()}catch{}
+ if(!kyrgyz){try{audio.player.warm()}catch{}}
  call(scenario.lines[0][1],true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
@@ -1005,7 +1031,7 @@ function controls(value=''){
  const cue=hint?'<div class="hintCue" id="hintCue"><strong>Подсказка:</strong> '+safe(hint)+'</div>':''
 
  if(!voice){
- box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что скажешь маме?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
+ box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="'+(kyrgyz?'Что ты скажешь маме прямо сейчас?':'Что скажешь маме?')+'"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+(kyrgyz?'':btn('switch',icon('mic')+'Говорить голосом','link'))
  const field=$('textarea');field.value=value
  if(cue)field.setAttribute('aria-describedby','hintCue')
  field.oninput=()=>{field.setCustomValidity('');if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
@@ -1013,12 +1039,13 @@ function controls(value=''){
  $('form').onsubmit=e=>{
    e.preventDefault()
    if(!field.isConnected)return
-   if(!field.value.trim()){field.setCustomValidity('Напиши, что хочешь сказать маме.');field.reportValidity();return}
+   if(!field.value.trim()){field.setCustomValidity(translateUI('Напиши, что хочешь сказать маме.'));field.reportValidity();return}
    if(audio.phase==='initializing')audio.dropMic()
    if(audio.node)voice=true
    submit(field.value)
  }
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}}
+ if(kyrgyz)return
  $('#switch').onclick=async()=>{
    const id=++epoch
    if(!audio.node){
@@ -1168,7 +1195,7 @@ function review(){
   <span class="trend ${tone(v.delta)}">${diff(v.delta)}</span>
   <span class="values" aria-label="Доверие до ответа ${before}%, после ответа ${v.trust}%">${change}</span>
   <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-  <div class="bodyTurn"><div class="quote"><strong>Ты</strong><span>${safe(v.text)}</span></div>
+  <div class="bodyTurn"><div class="quote"><strong>Ты</strong><span translate="no">${safe(v.text)}</span></div>
   <div class="quote"><strong>Мама</strong><span>${safe(v.reply)}</span></div>
   <div class="reason"><strong>Почему так</strong><p>${safe(v.why)}</p></div>
   <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${safe(v.tip)}</p></div></div></details>`
@@ -1191,7 +1218,7 @@ function family(){
  <div class="familyBox"><div class="editWord"><input id="word" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ваше слово" aria-label="Семейное слово">${btn('gen',icon('refresh')+'Предложить вариант','')}</div>
  <label for="include"><input type="checkbox" id="include" aria-describedby="wordState" aria-controls="memo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-9"/></svg></span>Включить слово в памятку</label>
  <small id="wordState" role="status"></small>
- <div class="surface memo" id="memo"></div>
+ <div class="surface memo" id="memo" translate="no"></div>
  <strong>Личная памятка для близких</strong>
  <div class="routes">${btn('wa',wa+'WhatsApp','')}${btn('tg',tg+'Telegram','')}${btn('sms',sms+'СМС','')}</div>
  <div class="actions">${btn('copy',icon('copy')+'Скопировать памятку')}${typeof navigator.share==='function'?btn('share',icon('share')+'Ещё…',''):''}</div>
@@ -1214,10 +1241,12 @@ function family(){
   state.style.color=include?'var(--good)':check.checked?'var(--warn)':'var(--muted)'
   // The advice for the call just played comes first; the other common schemes follow.
   const lead=advice[scenario?.id]?scenario.id:'bank'
-  memo.textContent='Мам, давай договоримся ❤️\n\n'+[lead,...Object.keys(advice).filter(k=>k!==lead)].map(k=>advice[k]).join('\n\n')+'\n\n'+(include?'Наше семейное слово — «'+value+'».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nИ если вдруг ты уже что-то сказала или перевела — сразу скажи мне. Я не буду ругать. Мы вместе разберёмся.\n\nЛюблю тебя. Береги себя!'
+  // Translate before copy/share and keep the private word verbatim.
+  const message='Мам, давай договоримся ❤️\n\n'+[lead,...Object.keys(advice).filter(k=>k!==lead)].map(k=>advice[k]).join('\n\n')+'\n\n'+(include?'Наше семейное слово — «\uFFFC».':'Давай придумаем наше семейное кодовое слово, когда увидимся.')+'\n\nДаже если назовут правильное слово, всё равно перезвони мне и проверь.\n\nИ если вдруг ты уже что-то сказала или перевела — сразу скажи мне. Я не буду ругать. Мы вместе разберёмся.\n\nЛюблю тебя. Береги себя!'
+  memo.textContent=translateUI(message).replace('\uFFFC',()=>value)
  }
  word.oninput=()=>{check.checked=false;update()};check.onchange=update;update()
-  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90)}while(next===word.value);word.value=next;check.checked=false;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
+  $('#gen').onclick=()=>{let next;do{const [a,b,c]=crypto.getRandomValues(new Uint16Array(3));next=translateUI(['Тихий','Мятный','Лунный','Снежный','Медовый','Янтарный','Синий','Летний'][a%8]+' '+['берег','гранат','сад','барс','вечер','маяк','клён','тюльпан'][b%8]+' '+(10+c%90))}while(next===word.value);word.value=next;check.checked=false;update();$('#gen').innerHTML=icon('refresh')+'Другой вариант'}
 
  function ready(){
   update()
@@ -1251,6 +1280,9 @@ function family(){
 <script type="module">
 import * as gameRules from './game/round.mjs'
 import {pickScenario as drawScenario} from './game/scenarios/index.mjs'
+import {installKyrgyz,tr} from './ui/language.js'
+if(kyrgyz)installKyrgyz(await dictionary)
+translateUI=tr
 rules=gameRules
 pickScenario=drawScenario
 try{lastScenarioId=sessionStorage.getItem('mama-last-scenario')}catch{}

@@ -1,3 +1,5 @@
+import {tr} from './language.js'
+
 // Public-only constants. Never derive the link from the current page.
 // Regenerate the matrix with node-qrcode (level Q) if publicUrl changes.
 const invite = Object.freeze({
@@ -109,6 +111,7 @@ function handset(ctx) {
 }
 
 function block(ctx, lines, x, top, width, height, size, weight, color, family = '"Segoe UI", Arial, sans-serif') {
+  lines = lines.map(tr)
   const step = height / lines.length
   while (size >= 20) {
     ctx.font = weight + ' ' + size + 'px ' + family
