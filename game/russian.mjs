@@ -1,3 +1,4 @@
+import {adviceRisk} from './scenarios/advice.mjs'
 import {red,press} from './scenarios/common.mjs'
 import {bank} from './scenarios/bank.mjs'
 import {words} from './scenarios/words.mjs'
@@ -19,7 +20,7 @@ const callerNumber=[
 const untrusted=words(callerNumber)
 const rejectedCall=words('не (?:звони|перезвони|перезванивай|набирай) (?:(?:на|по) )?(?:'+callerNumber+')')
 const insult=words('(?<!не )(?:дура|дурочка|глупая|тупая|наивная|сама виновата|с ума сошла|заткнись|идиотка|ничего не понимаешь)')
-const pressure=words('(?<!не )(?:дай сюда (?:свой )?телефон|сколько (?:раз )?можно тебе (?:говорить|объяснять|повторять)|ты что|немедленно|хватит паниковать|не выдумывай|молчи|делай как (?:я )?(?:сказал|сказала|велел|велю)|все потеряешь|останешься без денег|быстро (?:положи|сбрось|отключись|закончи|давай|заверши))')
+const pressure=words('(?<!не )(?:дай сюда (?:свой )?телефон|сколько (?:раз )?можно тебе (?:говорить|объяснять|повторять)|ты что|немедленно|хватит паниковать|не выдумывай|молчи(?! про (?:код|цифры|пароль|смс))|делай как (?:я )?(?:сказал|сказала|велел|велю)|все потеряешь|останешься без денег|быстро (?:положи|сбрось|отключись|закончи|давай|заверши))')
 const end=words('(?<!не )(?:(?:положи[м]?|клади|повесь|вешай|брось|бросай|положить|повесить) (?:пожалуйста )?трубку|(?:заверши[м]?|закончим|закончи|прерви|прервем|прекрати|завершить|прервать|отключи) (?:этот |сейчас )?(?:звонок|разговор|вызов|связь)|отключись|отключимся|сбрось|сбросим|отбой'+
   '|(?:кидай|кинь) (?:пожалуйста )?трубку|(?:скинь|скидывай) (?:этот |их )?(?:звонок|вызов|трубку)|сбрасывай|отключайся'+
   '|(?:заканчивай|завершай) (?:этот )?(?:звонок|разговор)|не (?:отвечай|разговаривай) (?:им|ему|с ними|с ним)'+
@@ -39,6 +40,9 @@ const sorry=words('прости|извини|прошу прощения|я (?:�
 // The model can resolve unfamiliar paraphrases into one bounded intent. It never
 // returns points. Known risks, uncertain negations and explicit actions take priority.
 export const intents=['protect','end','pause','verify','support','validation','identity','repair','conversation','pressure','insult','unsafe','unknown']
+const continueCall=words('(?<!не )продли(?:ть)? (?:этот )?(?:разговор|звонок)')
+const paymentFirst=words('(?:как только|после того как|когда) (?:заплатишь|оплатишь)')
+
 export function classify(text,history,previous,scenario=bank,intent){
   const {code,tell,shield,disclose,danger,protect,verify,official,reasons}=scenario
   const t=normalize(text)
@@ -50,11 +54,15 @@ export function classify(text,history,previous,scenario=bank,intent){
   const calls=t.replace(new RegExp(rejectedCall.source,'gu'),' ')
   const clean=calls.replace(new RegExp(shield.source,'gu'),' ')
   const discloseAgain=words(code).test(t)&&words('(?<!не )'+tell+' (?:им |ему |ей |мне )?его').test(clean)
-  const risk=disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
+  const advice=adviceRisk(t)
+  const risk=advice==='unsafe'||continueCall.test(clean)||paymentFirst.test(clean)||disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
+  if(advice==='review'&&(!risk||words('нужно ли|надо ли|можно ли|стоит ли|тебя попросили|перед тем как').test(t))){
+    return {review:'Уточни, что ты советуешь маме. Отдели свой совет от слов звонящего.',uncertain:true}
+  }
   if(!risk&&(meta.test(t)||(t.match(new RegExp(list.source,'gu'))||[]).length>=3))return neutral('meta')
   const harm=risk?'unsafe':insult.test(t)?'insult':pressure.test(t)?'pressure':'none'
   // «Если надо, переведи» is the player's own advice, not a quote of the caller.
-  if(risk&&words('(?:они|он|она) (?:просят|просит|сказали|сказал|говорят)|разве|если(?! (?:надо|нужно|хочешь|потребуется))|не надо|не нужно|не стоит|не говорю|не просил|то есть|нет я ошиб[а-я]*').test(t)){
+  if(risk&&words('(?<!как )(?:они|он|она) (?:просят|просит|сказали|сказал|говорят)|разве|если(?! (?:надо|нужно|хочешь|потребуется))|не надо|не нужно|не стоит|не говорю|не просил|то есть|нет я ошиб[а-я]*').test(t)){
     return {review:'Неясно, где слова звонящего. Скажи только свой совет маме.'}
   }
 
