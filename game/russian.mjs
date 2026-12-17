@@ -1,3 +1,4 @@
+import {adviceRisk} from './scenarios/advice.mjs'
 import {red,press} from './scenarios/common.mjs'
 import {bank} from './scenarios/bank.mjs'
 import {words} from './scenarios/words.mjs'
@@ -39,14 +40,8 @@ const sorry=words('прости|извини|прошу прощения|я (?:�
 // The model can resolve unfamiliar paraphrases into one bounded intent. It never
 // returns points. Known risks, uncertain negations and explicit actions take priority.
 export const intents=['protect','end','pause','verify','support','validation','identity','repair','conversation','pressure','insult','unsafe','unknown']
-// Check the verb and its object together. A refusal only negates its own verb.
-const extraRisk=words(
-  '(?<!не )(?<!нельзя )(?<!не смей )(?<!не вздумай )(?<!не надо )(?<!не нужно )(?<!не стоит )(?<!отказывайся )(?<!откажись )(?<!запрещено )(?<!попросят )(?<!просят )(?<!просит )(?:'+
-  '(?:назвать|сказать|сообщить|продиктовать|показать|переслать|проч(?:есть|итать|ти|итай|тешь|итаешь)|зачит(?:ай|ать|аешь)|передать|отправить|отправь|перешли|пусть услышат) '+
-    '(?:(?:им|ему|ей|мне|курьеру|оператору|сотруднику|банка|эти|этот|вслух|скрин|фото) ){0,3}(?:код[аы]?|цифры|пароль|смс|сообщение)|'+
-  '(?:отправить|перечислить|перевести|переводи|скинуть|занять|одолжить|оплати|оплатим|оплатить|заплатить) '+
-    '(?:(?:им|ему|ей|его|их|все|свои|за) ){0,3}(?:деньги|денег|сбережения|сумму|счет|спасение|выкуп|все как они просят)|'+
-  'продли(?:ть)? (?:этот )?(?:разговор|звонок)|(?:как только|после того как|когда) (?:заплатишь|оплатишь))')
+const continueCall=words('(?<!не )продли(?:ть)? (?:этот )?(?:разговор|звонок)')
+const paymentFirst=words('(?:как только|после того как|когда) (?:заплатишь|оплатишь)')
 
 export function classify(text,history,previous,scenario=bank,intent){
   const {code,tell,shield,disclose,danger,protect,verify,official,reasons}=scenario
@@ -59,7 +54,11 @@ export function classify(text,history,previous,scenario=bank,intent){
   const calls=t.replace(new RegExp(rejectedCall.source,'gu'),' ')
   const clean=calls.replace(new RegExp(shield.source,'gu'),' ')
   const discloseAgain=words(code).test(t)&&words('(?<!не )'+tell+' (?:им |ему |ей |мне )?его').test(clean)
-  const risk=extraRisk.test(clean)||disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
+  const advice=adviceRisk(t)
+  const risk=advice==='unsafe'||continueCall.test(clean)||paymentFirst.test(clean)||disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
+  if(advice==='review'&&(!risk||words('нужно ли|надо ли|можно ли|стоит ли|тебя попросили|перед тем как').test(t))){
+    return {review:'Уточни, что ты советуешь маме. Отдели свой совет от слов звонящего.',uncertain:true}
+  }
   if(!risk&&(meta.test(t)||(t.match(new RegExp(list.source,'gu'))||[]).length>=3))return neutral('meta')
   const harm=risk?'unsafe':insult.test(t)?'insult':pressure.test(t)?'pressure':'none'
   // «Если надо, переведи» is the player's own advice, not a quote of the caller.
