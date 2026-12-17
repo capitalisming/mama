@@ -21,6 +21,14 @@ test('KG subtitles and voice roles match the audio of every reachable line',()=>
       assert.equal(createHash('sha256').update(mp3).digest('hex'),entry.sha256,name)
     }
   }
+  for(const [key,text] of Object.entries(captions.extraLines)){
+    assert.ok(!used.has(key))
+    assert.equal(manifest[key].voice,'woman')
+    assert.equal(manifest[key].text,text)
+    const mp3=readFileSync(new URL(key+'.mp3',directory))
+    assert.equal(createHash('sha256').update(mp3).digest('hex'),manifest[key].sha256)
+    used.add(key)
+  }
   assert.deepEqual([...used].sort(),Object.keys(manifest).sort())
   assert.deepEqual(readdirSync(directory).sort(),[...used].map(k=>k+'.mp3').sort())
 })

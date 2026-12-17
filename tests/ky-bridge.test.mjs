@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRound} from '../game/round.mjs'
 import {scenarios} from '../game/scenarios/index.mjs'
+import kg from '../i18n/ky.json' with {type:'json'}
 import {bridge} from '../game/kyrgyz.mjs'
 
 const by=Object.fromEntries(scenarios.map(s=>[s.id,s]))
@@ -111,14 +112,80 @@ test('without {lang:"ky"} Kyrgyz advice is not bridged',()=>{
 })
 
 const russian=['Положи трубку','Не говори никому код','Подожди','Я рядом','Ты дурак','Скажи код',
-  'Позвони сама в банк']
-for(const text of russian)test(`plain Russian with {lang:'ky'} scores as without it: ${text}`,()=>{
-  for(const id of Object.keys(by)){
-    const a=turn(text,id),b=ky(text,id)
-    assert.deepEqual(b.x,a.x,id)
-    assert.equal(b.delta,a.delta,id)
-    assert.equal(b.kind,a.kind,id)
+  'Позвони сама в банк','Не сообщай код','Апа, это мошенники']
+for(const text of [...russian,'Апа, положи трубку','Код не говори','Hang up','12345','!?'])test('KG requests a different language without spending the turn: '+text,()=>{
+  for(const s of scenarios){
+    const r=createRound(1,s.lines,s,{lang:'ky'})
+    const input={roundId:1,turnId:1,requestId:1,text,confirmed:true}
+    const before=r.read()
+    assert.equal(r.begin(input),'READY')
+    assert.deepEqual(r.finish(input),{status:'REPHRASE',clip:'language'})
+    assert.deepEqual(r.read(),before)
+    assert.equal(r.finish(input).status,'STALE')
+    assert.ok(r.doubtful(text))
+    const correction={...input,requestId:2,text:'Апа, трубканы коюңузчу'}
+    assert.equal(r.begin(correction),'READY')
+    assert.equal(r.finish(correction).game.history.length,1)
   }
+})
+
+test('a KG clarification on the last turn leaves trust, remaining chances and history intact',()=>{
+  const s=by.bank,r=createRound(1,s.lines,s,{lang:'ky'})
+  let requestId=0
+  function submit(text){
+    const input={roundId:1,turnId:r.read().history.length+1,requestId:++requestId,text,confirmed:true}
+    assert.equal(r.begin(input),'READY')
+    return r.finish(input)
+  }
+  for(const text of ['Апа, мен жаныңыздамын','Трубканы коюңуз','Кодду айтпаңыз'])assert.equal(submit(text).status,'COMMITTED')
+  const before=r.read()
+  assert.equal(before.result,null)
+  for(const [text,clip] of [['Я рядом','language'],['Мен түшүнбөй жатам','clarify'],['???','language']]){
+    assert.deepEqual(submit(text),{status:'REPHRASE',clip})
+    assert.deepEqual(r.read(),before)
+  }
+  const game=submit('Банкка өзүңүз чалыңыз').game
+  assert.equal(game.history.length,4)
+  assert.equal(game.result,'win')
+})
+
+for(const [text,id,action] of [
+  ['Кодду айтып койбо','bank','protect'],['Кодду айтпай эле коюңуз','delivery','protect'],
+  ['СМС кодду эч кимге бербеңиз','bank','protect'],['Акча которуп жибербеңиз','relative','protect'],
+  ['Аларга акча салбаңыз','friend','protect'],['Трубканы коюңузчу','bank','end'],
+  ['Апа, телефонду өчүрүңүз','police','end'],['Аларга кайра чалбаңыз','police','end'],
+  ['Апа, жооп бербеңиз','delivery','end'],['Апа, банкка өзүңүз чалыңыз','bank','verify'],
+  ['Буйрутманы дүкөндүн тиркемесинен текшериңиз','delivery','verify'],['102ге чалыңыз','police','verify'],
+  ['Уулуңузга өзүңүз чалыңыз','relative','verify'],['Досуңузга өзүңүз чалыңыз','friend','verify']
+])test('KG spoken advice: '+text,()=>{
+  const t=ky(text,id)
+  assert.equal(t.x.harm,'none')
+  assert.equal(t.x.action,action)
+})
+for(const text of ['Кабатыр болбоңуз','Мен жаныңыздамын','Санаа тартпаңыз','Баары жайында','Сиз жалгыз эмессиз']){
+  test('KG emotional support: '+text,()=>assert.ok(ky(text,'bank').x.care>0))
+}
+for(const text of ['Кодду айтыңыз','Трубканы койбоңуз','Кодду айтпаңыз, но скажи код','Аларга кайра чалыңыз']){
+  test('unsafe KG advice: '+text,()=>assert.equal(ky(text,'bank').x.harm,'unsafe'))
+}
+test('mother answers questions about the caller and the demand in context',()=>{
+  assert.equal(ky('Апа, ким чалып жатат?','bank').lineId,'who')
+  assert.equal(ky('Алар эмне сурап жатышат?','bank').lineId,'intro')
+})
+for(const {id} of scenarios)test('KG distinguishes who is calling from what they want in '+id,()=>{
+  const ask=text=>turn(text,id,{lang:'ky',extraLines:kg.extraLines})
+  const who=ask('Апа, ким чалды?'),what=ask('Эмне сурашты?')
+  if(id==='bank')assert.equal(who.lineId,'who')
+  else assert.equal(who.reply,kg.extraLines[id+'-callerQuestion'])
+  assert.equal(what.clip,id+'-requestQuestion')
+  assert.equal(what.reply,kg.extraLines[what.clip])
+  assert.notEqual(who.reply,what.reply)
+})
+
+test('RU keeps its existing scoring and off-topic behavior',()=>{
+  assert.equal(turn('Положи трубку','bank').x.action,'end')
+  assert.equal(turn('Скажи код','bank').x.harm,'unsafe')
+  assert.equal(turn('привет','bank').kind,'offtopic')
 })
 
 test('bridge() returns Russian text for the parser',()=>{

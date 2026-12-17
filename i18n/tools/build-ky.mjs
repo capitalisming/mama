@@ -98,7 +98,7 @@ const templates=[
 ]
 const ky={meta:{lang:'ky',brand_ru:'Мам, положи трубку',brand_ky:D.exact['Мам, положи трубку'],
   note:'Lookup: see i18n/README-ky.md. exact first; else split paragraphs (\\n) and sentences; then every template in order (global, $n = translated capture).'},
-  exact,templates}
+  extraLines:D.extraLines,exact,templates}
 for(const [ru,v] of Object.entries(exact)){
   if(/[ӊ]/.test(v))problems.push('BAD LETTER ӊ in '+v)
   if(/[a-z]/i.test(v.replace(/QR|PNG|HTTPS|localhost|Vosk|WhatsApp|Telegram/g,''))&&!/[a-z]/i.test(ru))problems.push('LATIN in '+v)

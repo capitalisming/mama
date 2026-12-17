@@ -10,9 +10,12 @@ from generate_voice import ROOT, PHONE, TRIM, load_lines, encode, probe
 
 
 def registry():
-    captions = json.loads((ROOT / 'i18n/ky.json').read_text(encoding='utf8'))['exact']
+    data = json.loads((ROOT / 'i18n/ky.json').read_text(encoding='utf8'))
+    captions = data['exact']
     return {name: {'voice': 'man' if caller else 'woman', 'text': captions[ru]}
-            for name, (ru, _, caller) in load_lines(None).items()}
+            for name, (ru, _, caller) in load_lines(None).items()} | {
+                key: {'voice': 'woman', 'text': text} for key, text in data['extraLines'].items()
+            }
 
 
 def render(directory):
@@ -24,7 +27,7 @@ def render(directory):
     torch.set_num_threads(4)
     model = TTS('cpu')
     for key, info in registry().items():
-        text = info['text'].replace('300 000', 'үч жүз миң').replace('СМСтеги', 'эс эм эстеги')
+        text = info['text'].replace('300 000', 'үч жүз миң').replace('СМСтеги', 'эс эм эстеги').replace('СМС', 'эс эм эс')
         if dropped_characters(text):
             raise ValueError(text)
         torch.manual_seed(int(hashlib.sha256(key.encode()).hexdigest()[:7], 16))

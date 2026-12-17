@@ -26,7 +26,7 @@ class Speaker {
       const clip = fetch(folder+id+'.mp3',{signal:this.abort.signal})
         .then(res=>{ if (!res.ok) throw Error(); return res.arrayBuffer() })
         .then(data=>ctx.decodeAudioData(data))
-        .then(buffer=>{ if (ctx === this.ctx&&!id.includes('/')) this.loaded = (this.loaded||0)+1; return buffer })
+        .then(buffer=>{ if (ctx === this.ctx&&this.scenario.lines.some(([key,,,clip])=>(clip||key)===id)) this.loaded = (this.loaded||0)+1; return buffer })
         .catch(()=>null)
       this.clips.set(id,clip)
     }

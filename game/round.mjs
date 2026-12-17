@@ -137,7 +137,8 @@ export function summarize(history,{tips}=bank){
 // One instance per round. No timers, microphone or storage inside the game.
 export function createRound(roundId,lines,scenario=bank,options=false){
   const live=options===true
-  const parse=options?.lang==='ky'?bridge:text=>text
+  const kyrgyz=options?.lang==='ky'
+  const parse=kyrgyz?text=>bridge(text,true):text=>text
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null
@@ -181,6 +182,11 @@ export function createRound(roundId,lines,scenario=bank,options=false){
     const said=parse(accepted.text)
     const labels=classify(said,history,state,scenario,intent)
     if(labels.review&&intent!==undefined&&labels.askModel)return {status:'REVIEW',message:labels.review}
+    // A language retry is a presentation event, never a scored turn or a replay.
+    if(kyrgyz&&(!said||labels.review||labels.kind==='meta')){
+      const hasKyrgyz=said||/[өңү]|(?:^| )(?:эмне|кандай|мен|сен|сиз|жок|ооба|ким|кайда|болот|салам|билбейм|айтчы)(?: |$)/u.test(normalize(accepted.text))
+      return {status:'REPHRASE',clip:hasKyrgyz?'clarify':'language'}
+    }
     if(labels.uncertain)return {status:'REVIEW',message:labels.review}
     // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
     const offtopic=labels.review
@@ -189,7 +195,12 @@ export function createRound(roundId,lines,scenario=bank,options=false){
       ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
     // Mama keeps returning to the call; «Я поняла…» would sound like she heard advice.
     turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn,scenario)
-    turn.reply=live?'':captions.get(turn.lineId)
+    // In KG a direct question gets a scenario-specific answer in place of the opening.
+    const question=scenario.id+'-'+turn.kind
+    if(kyrgyz&&turn.lineId==='intro'&&options.extraLines?.[question]){
+      turn.clip=question
+      turn.reply=options.extraLines[question]
+    }else turn.reply=live?'':captions.get(turn.lineId)
     if(!live&&!turn.reply)return {status:'RETRY'}
     Object.assign(turn,feedback(state,turn,scenario,said))
     if(offtopic)Object.assign(turn,{focus:'Не по теме',

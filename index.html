@@ -983,7 +983,7 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Жообуңду өз сөзүң менен жаз. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
+$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
@@ -1002,7 +1002,7 @@ langButton.onclick=async()=>{
  if(slider)await slider.finished.catch(()=>{})
  location.replace(languageURL)
 }
-let translateUI
+let translateUI,extraLines
 const localAI=!kyrgyz&&document.documentElement.hasAttribute('data-local-ai')
 let generation
 // Only the mother's recent words, in memory for this tab. Never persist raw user speech.
@@ -1100,7 +1100,7 @@ function intro(){
  audio.player.scenario=scenario
  audio.player.language=kyrgyz?'ky':'ru'
  audio.player.live=localAI
- round=rules.createRound(++sequence,scenario.lines,scenario,kyrgyz?{lang:"ky"}:localAI)
+ round=rules.createRound(++sequence,scenario.lines,scenario,kyrgyz?{lang:"ky",extraLines}:localAI)
  game=round.read()
  home()
 }
@@ -1254,9 +1254,9 @@ function turnPhase(phase){
  el.querySelector('.emotion').textContent=game.emotion
  if(el.dataset.speaker==='caller' && (phase==='waiting'||phase==='retry'))el.querySelector('.speech').hidden=true
 }
-function call(line,caller=false,old=game.trust){
- const id=++epoch,n=game.history.length,last=game.history.at(-1)
- const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
+function call(line,caller=false,old=game.trust,draft=''){
+ const id=++epoch,n=game.history.length,last=draft?null:game.history.at(-1)
+ const hint=draft?'Ход ещё не сделан.':last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
  const turn=Math.min(4,n+(game.result?0:1))
  const title=caller?'Незнакомец':'Мама'
  const state=caller?'Входящий звонок':game.result==='win'?'Звонок завершён':sound?'Говорит мама':'Мама отвечает'
@@ -1298,7 +1298,7 @@ function call(line,caller=false,old=game.trust){
  box.innerHTML=btn('next',caller?'Что говорит мама?':'Узнать результат')
  if(game.result){turnPhase('done');audio.reset()}
  $('#next').onclick=()=>!caller?result():localAI?awaitMother(id,()=>makeOpening(id),opening):call(scenario.lines[1][1])
- }else controls()})
+ }else controls(draft)})
 }
 function showPending(text){
  turnPhase('waiting')
@@ -1495,6 +1495,11 @@ function submit(raw){
    try{answer=round.finish(input,failed,meaning?.intent)}
    catch{answer={status:'RETRY'}}
    if(answer.status==='STALE')return
+   if(answer.status==='REPHRASE'){
+     const reply=extraLines[answer.clip]
+     audio.player.generated={text:reply,clip:answer.clip}
+     return call(reply,false,game.trust,text)
+   }
    if(answer.status!=='COMMITTED'){
      audio.mark('failed');audio.mark('recovered');audio.dropMic()
      audio.row=null
@@ -1507,7 +1512,7 @@ function submit(raw){
    audio.mark('ai_first_result')
    game=answer.game
    const turn=game.history.at(-1)
-   audio.player.generated=null
+   audio.player.generated=turn.clip?{text:turn.reply,clip:turn.clip}:null
    if(localAI){
      const seen=game.history.filter(h=>h.x.harm==='none').flatMap(h=>h.tags.found||[])
      const data={text,recent,avoid:spoken.slice(),seen:[...new Set(seen)],kind:turn.kind,line:turn.lineId,
@@ -1632,7 +1637,7 @@ bankScenario=bank
 import {installKyrgyz,tr} from './ui/language.js'
 if(kyrgyz){
  const data=await dictionary
- if(data)installKyrgyz(data)
+ if(data){extraLines=data.extraLines;installKyrgyz(data)}
  else{
    const url=new URL(location.href)
    url.searchParams.set('lang','ru')
