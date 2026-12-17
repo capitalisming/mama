@@ -978,7 +978,7 @@ const tone=d=>d>0?'good':d<0?'bad':'neutral'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
  const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
- const goal=game.result==='win'?'Мама доверилась тебе и завершила звонок.':
+ const goal=game.result==='win'?(game.trust<80?'Мама положила трубку, но ей всё ещё страшно.':'Мама доверилась тебе и завершила звонок.'):
    game.result==='loss'?'Для победы нужно было <strong>80%</strong> доверия.':
    'При <strong>80%</strong> мама положит трубку.'
  show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
@@ -1001,7 +1001,7 @@ function controls(value=''){
  const box=$('#controls')
  // Honest mode: no ready phrase until the game sets a hint (after a lost point or as a lifeline).
  const hint=game.history.at(-1)?.hint
- const cue=hint?'<div class="hintCue" id="hintCue"><strong>Попробуй сказать:</strong> «'+safe(hint)+'»</div>':''
+ const cue=hint?'<div class="hintCue" id="hintCue"><strong>Подсказка:</strong> '+safe(hint)+'</div>':''
 
  if(!voice){
  box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме прямо сейчас?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
@@ -1147,10 +1147,10 @@ function submit(raw){
 
 function result(){
  reset()
- const win=game.result==='win'
+ const win=game.result==='win',edge=win&&game.trust<80
  const comparison=previousResult===null?'':'<p class="meta">Прошлый результат '+previousResult+'% · Сейчас '+game.trust+'%</p>'
  previousResult=game.trust
- show(art+'<p class="meta">'+safe(scenario.title)+' · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?'Мама положила трубку':scenario.loss)+'</h2><p>'+(win?scenario.success:'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. '+scenario.warning+' Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Новая тренировка','link')+'</div>')
+ show(art+'<p class="meta">'+safe(scenario.title)+' · Доверие '+game.trust+'% · Ходов '+game.history.length+' из 4</p><h2>'+(win?(edge?'Мама положила трубку, но ей страшно':'Мама положила трубку'):scenario.loss)+'</h2><p>'+(win?(edge?'До 80% не хватило совсем немного, но главное сделано: мама положила трубку и сберегла код или деньги. Побудь с ней рядом. ':'')+scenario.success:'В такой ситуации легко растеряться. В этот раз до цели в 80% не хватило доверия. '+scenario.warning+' Давай посмотрим, что можно сказать иначе.')+'</p>'+comparison+'<div class="stack">'+btn('review','Посмотреть разбор')+'<public-invite></public-invite>'+btn('again',icon('retry')+'Новая тренировка','link')+'</div>')
  $('#review').onclick=review;$('#again').onclick=intro}
 function review(){
  const h=game.history,{best,issue,pivot,next}=rules.summarize(h,scenario)
@@ -1175,7 +1175,7 @@ function review(){
  show(`<div class="review"><h2>Разбор разговора</h2>
  <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
- <div class="row"><small>В начале 30%</small><small>${game.result==='win'?'Цель достигнута':'Цель 80%'}</small></div></div>
+ <div class="row"><small>В начале 30%</small><small>${game.result==='win'&&game.trust>=80?'Цель достигнута':'Цель 80%'}</small></div></div>
  <p>${safe(insights)}</p><div class="tip"><strong>В следующий раз</strong><p>${safe(next)}</p></div>
  <div class="row historyTitle"><strong>Твои ответы</strong><small>Ходов ${h.length} из 4</small></div>
  ${cards}<div class="stack">${btn('family','Составить памятку для семьи')+btn('again',icon('retry')+'Новая тренировка','link')}</div></div>`)
@@ -1200,7 +1200,7 @@ function family(){
  const word=$('#word'),check=$('#include'),memo=$('#memo'),state=$('#wordState')
  const advice={
   bank:'Если позвонят из «банка» и скажут, что на тебя оформляют кредит, не спеши и ничего не подтверждай. Банк никогда не просит код из СМС. Положи трубку и сама набери номер с обратной стороны карты или из приложения банка.',
-  relative:'Если скажут, что я в беде и срочно нужны деньги, ничего не переводи. Сначала сама перезвони мне или родственникам по знакомому номеру.',
+  relative:'Если скажут, что я, внук или кто-то из родных в беде и срочно нужны деньги, ничего не переводи. Сначала сама перезвони мне или родственникам по знакомому номеру.',
   police:'Если звонят от имени милиции, Нацбанка или ГКНБ и просят перевести деньги на «безопасный счёт» или что-то продать — ничего не делай. Положи трубку и сама набери 102 или позвони мне.',
   delivery:'Если курьер или «служба доставки» просит продиктовать код из СМС — никому его не говори. Заказ проверь сама в официальном приложении магазина.',
   friend:'Если друг или знакомый пишет в мессенджере и просит срочно скинуть денег, сначала позвони ему по сохранённому номеру. Его аккаунт могли взломать.'

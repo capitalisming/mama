@@ -1,6 +1,6 @@
 {
   "version": "kg-1.0",
-  "start": 30, "win": 80, "turns": 4, "min": 0, "max": 100,
+  "start": 30, "near": 70, "win": 80, "turns": 4, "min": 0, "max": 100,
   "care": [0,4,8], "pause": 8, "action": 16, "reason": 6,
   "repair": 6, "shout": 0, "repeat": 0, "supportCap": 10, "cap": 26,
   "harm": {"pressure": -6, "insult": -10, "unsafe": -16},

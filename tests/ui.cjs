@@ -66,7 +66,9 @@ const serve=require('./server.cjs')
   assert.equal(await p.innerText('.meter .num'),'34%')
   assert.match(await p.innerText('.meter'),/0 п.п./)
   await send('Я с тобой',3)
-  assert.match(await p.innerText('.meter'),/уже не успеть/)
+  // User decision «Положила, но страшно»: from 34% one last turn with end+protect (+42) still
+  // reaches the near bar of 70, so the round is not hopeless and the hint must not appear.
+  assert.doesNotMatch(await p.innerText('.meter'),/уже не успеть/)
   await send('алло',4)
   assert.match(await p.innerText('.caption'),/Учебный код — «Облако»/)
   await click('next')

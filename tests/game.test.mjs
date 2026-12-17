@@ -4,6 +4,7 @@ import {bankLines} from '../voice/lines.js'
 import {start,outcome,step,move,reach} from '../game/engine.mjs'
 import {classify} from '../game/russian.mjs'
 import {createRound,summarize} from '../game/round.mjs'
+import {bank} from '../game/scenarios/bank.mjs'
 
 const input=(turnId,text,requestId=turnId)=>({roundId:'round',turnId,requestId,text,confirmed:true})
 function play(...lines){
@@ -144,7 +145,9 @@ test('boundaries and reachability including exhausted action mask',()=>{
   const s=play('Скажи код','Сообщи код','Положи трубку')
   assert.deepEqual(s.history.map(t=>t.trust),[14,0,16])
   assert.equal(s.reach.possible,false)
-  assert.equal(reach({...start(),n:3,t:68,mask:14}).possible,false)
+  // User decision «Положила, но страшно»: 60 + support 10 reaches the near bar of 70.
+  assert.equal(reach({...start(),n:3,t:60,mask:14}).possible,true)
+  assert.equal(reach({...start(),n:3,t:59,mask:14}).possible,false)
   assert.equal(reach({...start(),n:3,t:54,mask:0}).possible,true)
   assert.equal(reach({...start(),n:4,t:80,out:'won'}).average,null)
 })
@@ -185,7 +188,9 @@ test('an off-topic first turn gives no ready phrase, only the reason',()=>{
   const r=createRound('round',bankLines)
   const a=input(1,'Перезвони');r.begin(a)
   const turn=r.finish(a).game.history[0]
-  assert.equal(turn.hint,null)
+  // User decision «Намёк, а не фраза»: a turn without a plus gets a nudge, never a ready phrase.
+  assert.ok(!Object.values(bank.tips).includes(turn.hint),turn.hint)
+  assert.ok(!/[«»]/.test(turn.hint),turn.hint)
   assert.ok(!turn.why.includes('Например'),turn.why)
 })
 

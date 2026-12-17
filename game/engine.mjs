@@ -9,6 +9,7 @@ export function check(c){
   const same=(a,b)=>Object.keys(a).sort().join()===Object.keys(b).sort().join()
   if(!same(c,base)||!same(c.harm,base.harm)||!same(c.emotion,base.emotion)||
     c.min!==0||c.max!==100||c.start!==30||c.win!==80||c.turns!==4||c.rounding!=='floor'||
+    !Number.isInteger(c.near)||c.near<=c.start||c.near>=c.win||
     !c.version||typeof c.version!=='string'||c.care.length!==3||c.care[0]!==0||
     ![...c.care,c.cap,c.action,c.reason,c.repair,c.pause,c.supportCap,...Object.values(c.emotion)].every(x=>Number.isInteger(x)&&x>=0&&x<=100)||
     c.care[1]>c.care[2]||c.repeat<0||c.repeat>1||!Number.isFinite(c.repeat)||
@@ -22,7 +23,9 @@ export function check(c){
   return c
 }
 export const start=(c=base)=>({t:c.start,n:0,mask:0,conflict:false,mood:'PANICKED',out:'open'})
-export const outcome=(t,n,c=base)=>t>=c.win?'won':n>=c.turns?'lost':'open'
+// After the last turn mama still hangs up "on the edge" when trust is at least `near` and the
+// player has already asked her to hang up (end) and to keep the code or money (protect).
+export const outcome=(t,n,c=base,mask=0)=>t>=c.win?'won':n>=c.turns?(t>=c.near&&(mask&6)===6?'won':'lost'):'open'
 // also: a second new action named in the same utterance («положи трубку и не говори код»).
 export const move=(action='none',care=0,reason=false,harm='none',repair=false,repeat=false,shout=false,also='none')=>
   ({action,care,reason,harm,repair,repeat,shout,also})
@@ -62,7 +65,7 @@ export function step(s,x,c=base){
   const raw=a+c.care[x.care]+(x.reason?c.reason:0)+repair
   const proposal=clean?Math.max(0,Math.min(cap,Math.floor(raw*(x.repeat?c.repeat:1))+acoustic)):harm
   const t=Math.max(c.min,Math.min(c.max,s.t+proposal)),delta=t-s.t,n=s.n+1
-  const out=outcome(t,n,c),mood=emotion(s,t,x,delta,out,c)
+  const out=outcome(t,n,c,mask),mood=emotion(s,t,x,delta,out,c)
   const conflict=out==='open'&&(clean?s.conflict&&!repair:x.harm!=='unsafe'||s.conflict)
   return {state:{t,n,mask,conflict,mood,out},score:{before:s.t,after:t,delta,proposal,opponent:100-t,
     care:c.care[x.care],action:first,also:second,reason:x.reason?c.reason:0,repair,acoustic,harm,cap,factor:x.repeat?c.repeat:1}}
@@ -75,6 +78,8 @@ export function reach(s,c=base){
   const fresh=[2,4,8].filter(b=>!(s.mask&b)).length
   const big=Math.min(left,fresh),pairs=Math.min(fresh-big,big)
   const pause=!(s.mask&1)&&big>pairs?c.pause:0
-  const minTrust=Math.max(0,c.win-big*c.cap-pairs*c.action-pause-(left-big)*c.supportCap)
-  return {left,minTrust,possible:s.t>=minTrust,average:left?Math.max(0,c.win-s.t)/left:null}
+  // The best plan uses every fresh action, so end and protect fit whenever a turn is left:
+  // the near rule (trust >= near after the last turn) is the lower bar, and it decides.
+  const minTrust=Math.max(0,c.near-big*c.cap-pairs*c.action-pause-(left-big)*c.supportCap)
+  return {left,minTrust,possible:left>0&&s.t>=minTrust,average:left?Math.max(0,c.win-s.t)/left:null}
 }

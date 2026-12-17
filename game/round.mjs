@@ -21,6 +21,14 @@ const harms={
   pressure:'Давление усилило тревогу. Оставь маме право решить самой.'
 }
 const has=(state,action)=>!!(state.mask&bitOf(action))
+// During the call the hint names what is missing, never a phrase to paste: ready phrases stay in the review.
+const nudges=money=>({
+  protect:money?'Мама ещё не знает, что делать с деньгами.':'Мама ещё не знает, что делать с кодом.',
+  end:'Мама всё ещё не закончила звонок.',
+  verify:'Мама не знает, как ей проверить, кто звонит.',
+  repair:'Мама обиделась на резкие слова.',
+  complete:'План у мамы есть, но она всё ещё волнуется.'
+})
 function nextSkill(state){
   if(state.conflict)return 'repair'
   return ['protect','end','verify'].find(k=>!has(state,k))||'complete'
@@ -31,7 +39,7 @@ function reaction(previous,history,turn){
   const {state:s,x,tags,score}=turn
   const last=history.at(-1)?.lineId
   const choose=(first,second)=>last===first?second:first
-  if(s.out==='won')return previous.conflict&&!score.repair?'wonHurt':x.care?'wonTogether':'win'
+  if(s.out==='won')return s.t<base.win||previous.conflict&&!score.repair?'wonHurt':x.care?'wonTogether':'win'
   if(s.out==='lost')return 'loss'
   if(x.harm==='unsafe')return choose('privacy','risk')
   if(x.harm==='insult')return choose('offended','respect')
@@ -93,10 +101,10 @@ function feedback(previous,turn,scenario){
   }
   if(b.delta!==b.proposal)why+=' Шкала ограничена от 0 до 100%.'
   const tip=tips[skill||(state.out==='won'?'complete':nextSkill(state))]
-  // Honest mode: a ready phrase during the call only after a lost point, or as a lifeline
+  // Honest mode: a hint during the call only after a turn without a plus, or as a lifeline
   // before the 3rd turn when the remaining turns need more than the starting average.
   const behind=state.n===2&&reach(state).average>(base.win-base.start)/base.turns
-  const hint=state.out==='open'&&(b.delta<0||behind)?tips[nextSkill(state)]:null
+  const hint=state.out==='open'&&(b.delta<=0||behind)?nudges(scenario.money)[nextSkill(state)]:null
   return {focus,why,tip,hint,strength:b.delta>0?describe(positive[0][0]):null}
 }
 

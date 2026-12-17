@@ -62,12 +62,14 @@ test('reach: last turn with two fresh primary actions can still win from 42',()=
 
 // User decision: the pause counts as a second action, so one primary action plus a fresh pause
 // can add cap+pause (34): «не говори код и подожди» wins from 53 (engine: 53 → 87).
+// User decision «Положила, но страшно»: after the last turn 70 with end+protect wins, so the
+// bar is near (70), not win (80): cap+pause from 36, cap alone from 44.
 test('reach: last turn with one fresh primary action and a fresh pause allows cap+pause',()=>{
-  assert.equal(reach({...start(),n:3,t:46,mask:bitOf('verify')|bitOf('end')}).possible,true)
-  assert.equal(reach({...start(),n:3,t:45,mask:bitOf('verify')|bitOf('end')}).possible,false)
+  assert.equal(reach({...start(),n:3,t:36,mask:bitOf('verify')|bitOf('end')}).possible,true)
+  assert.equal(reach({...start(),n:3,t:35,mask:bitOf('verify')|bitOf('end')}).possible,false)
   const paused=bitOf('verify')|bitOf('end')|bitOf('pause')
-  assert.equal(reach({...start(),n:3,t:54,mask:paused}).possible,true)
-  assert.equal(reach({...start(),n:3,t:53,mask:paused}).possible,false)
+  assert.equal(reach({...start(),n:3,t:44,mask:paused}).possible,true)
+  assert.equal(reach({...start(),n:3,t:43,mask:paused}).possible,false)
 })
 
 test('reach: only pause left on the last turn makes 42 hopeless',()=>{

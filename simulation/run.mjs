@@ -70,8 +70,9 @@ function exhaustive(){
     const {state:q,score:b}=step(s,x,c)
     edges++
     assert(q.t>=0&&q.t<=100&&b.delta===q.t-s.t&&q.t+b.opponent===100&&q.n===n)
-    assert.equal(q.out,q.t>=80?'won':n===4?'lost':'open')
-    if(reach(q,c).possible)can=true
+    assert.equal(q.out,q.t>=80?'won':n===4?(q.t>=c.near&&(q.mask&6)===6?'won':'lost'):'open')
+    // A finished round has nothing left to reach: a won child itself proves the parent can win.
+    if(q.out==='won'||reach(q,c).possible)can=true
     next.set(key(q),q)
    }
    assert.equal(reach(s,c).possible,can)
