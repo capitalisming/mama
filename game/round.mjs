@@ -1,6 +1,7 @@
 import {bank} from './scenarios/bank.mjs'
 import {base,check,start,step,reach,bitOf,move} from './engine.mjs'
 import {classify,normalize} from './russian.mjs'
+import {bridge} from './kyrgyz.mjs'
 
 export const config=check(base)
 const emotions={
@@ -65,9 +66,9 @@ function reaction(previous,history,turn){
   return choose('care','heard')
 }
 
-function feedback(previous,turn,scenario){
+function feedback(previous,turn,scenario,said=turn.text){
   const {tips}=scenario
-  const app=scenario.rejectApp.test(normalize(turn.text))
+  const app=scenario.rejectApp.test(normalize(said))
   const protection=app?'отказ от установки приложения':scenario.protection
   const describe=key=>key==='protect'?protection:descriptions[key]
   const {x,state,score:b,tags,kind}=turn
@@ -125,7 +126,9 @@ export function summarize(history,{tips}=bank){
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
-export function createRound(roundId,lines,scenario=bank){
+// {lang:'ky'}: the player's Kyrgyz reply is bridged to Russian for the rules; history keeps the original.
+export function createRound(roundId,lines,scenario=bank,{lang}={}){
+  const parse=lang==='ky'?bridge:text=>text
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null
@@ -152,17 +155,18 @@ export function createRound(roundId,lines,scenario=bank){
     const accepted=pending
     pending=null
     if(failed)return {status:'RETRY'}
-    const labels=classify(accepted.text,history,state,scenario)
+    const said=parse(accepted.text)
+    const labels=classify(said,history,state,scenario)
     // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
     const offtopic=labels.review
     const outcome=step(state,offtopic?move():labels.x)
-    const turn={...accepted,...(offtopic?{x:move(),tags:{},key:normalize(accepted.text),kind:'offtopic'}:labels),
+    const turn={...accepted,...(offtopic?{x:move(),tags:{},key:normalize(said),kind:'offtopic'}:labels),
       ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
     // Mama keeps returning to the call; «Я поняла…» would sound like she heard advice.
     turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn)
     turn.reply=captions.get(turn.lineId)
     if(!turn.reply)return {status:'RETRY'}
-    Object.assign(turn,feedback(state,turn,scenario))
+    Object.assign(turn,feedback(state,turn,scenario,said))
     if(offtopic)Object.assign(turn,{focus:'Не по теме',
       why:offtopic.replace(' Ход ещё не сделан.','')+' Ход потрачен, доверие не изменилось.'})
     // Nothing visible is changed until all fields (including caption) are ready.
@@ -174,7 +178,7 @@ export function createRound(roundId,lines,scenario=bank){
   // (or a dangerous one) can be shown for checking before it costs the turn.
   function doubtful(text){
     if(typeof text!=='string'||!text.trim()||state.out!=='open')return false
-    const labels=classify(text,history,state,scenario)
+    const labels=classify(parse(text),history,state,scenario)
     return !!labels.review||labels.x.harm==='unsafe'
   }
   return {begin,finish,read,doubtful}
