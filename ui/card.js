@@ -128,10 +128,18 @@ function block(ctx, lines, x, top, width, height, size, weight, color, family = 
 
 export async function renderCard() {
   await document.fonts?.ready
-  const canvas = document.createElement('canvas')
+  // Avoid waiting for an idle callback to encode the PNG in a background tab.
+  let canvas = typeof OffscreenCanvas === 'function' && OffscreenCanvas.prototype.convertToBlob
+    ? new OffscreenCanvas(1080,1350) : document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1350
-  const ctx = canvas.getContext('2d', {alpha:false})
+  let ctx = canvas.getContext('2d', {alpha:false})
+  if (!ctx && canvas.convertToBlob) {
+    canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1350
+    ctx = canvas.getContext('2d', {alpha:false})
+  }
   if (!ctx) throw Error('Canvas unavailable')
   const paper = '#f8f7f1', ink = '#1c2420', green = '#176346'
   ctx.fillStyle = paper
@@ -151,6 +159,7 @@ export async function renderCard() {
   ctx.fillRect(64,1164,90,8)
   block(ctx,[invite.publicUrl.slice(8)],62,1200,565,66,36,500,'#a4edc7','Consolas, monospace')
   drawQR(ctx,9,1080 - sideFor(9) - 56,1350 - sideFor(9) - 46)
+  if (canvas.convertToBlob) return canvas.convertToBlob({type:'image/png'})
   return new Promise((resolve,reject) => {
     canvas.toBlob(blob => blob?.size ? resolve(blob) : reject(Error('Empty PNG')), 'image/png')
   })

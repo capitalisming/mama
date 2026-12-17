@@ -3,7 +3,7 @@ export type Provider = 'vosk' | 'browser'
 export type Phase = 'idle'|'initializing'|'testing'|'ready'|'starting'|'recording'|'finalizing'|'transcribing'|'evaluating'|'playing'
 export type VoiceProfile = 'Panic'|'Anxiety'|'Defensive'|'Confused'|'Doubtful'|'Listening'|'Calming'|'Trusting'|'Relieved'|'Phone'
 export type AudioError =
-  'MICROPHONE_PERMISSION_DENIED'|'MICROPHONE_NOT_FOUND'|'MICROPHONE_BUSY'|'MICROPHONE_DISCONNECTED'|
+  'MICROPHONE_PERMISSION_DENIED'|'MICROPHONE_NOT_FOUND'|'MICROPHONE_BUSY'|'MICROPHONE_UNSUPPORTED'|'MICROPHONE_DISCONNECTED'|
   'AUDIO_CONTEXT_SUSPENDED'|'AUDIO_CONTEXT_FAILED'|'UNSUPPORTED_AUDIO_FORMAT'|
   'RECORDING_TOO_SHORT'|'NO_SPEECH_DETECTED'|'AUDIO_CAPTURE_FAILED'|
   'STT_TIMEOUT'|'STT_UNAVAILABLE'|'STT_INVALID_RESPONSE'|'TTS_TIMEOUT'|'TTS_UNAVAILABLE'|
@@ -13,9 +13,9 @@ export interface VoiceTurn extends VoiceSession {turnId:number;requestId:number}
 export type AudioChunk = {id:number|'test';seq:number} & ({samples:Float32Array;end?:false}|{end:true})
 export interface AudioLevel {rms:number;peak:number;speech:boolean;clipped:boolean}
 export interface Transcript extends VoiceTurn {
-  isFinal:true; text:string;language:'ru-RU';provider:Provider;confidence?:number
+  isFinal:true; text:string;original?:string;language:'ru-RU';provider:Provider;confidence?:number
   durationMs:number;speechDurationMs:number;processingTimeMs:number;emotion:'unknown'
-  warnings:Array<'clipping'|'lowConfidence'|'checkMeaning'>
+  warnings:Array<'clipping'|'lowConfidence'|'checkMeaning'|'checkDraft'>
 }
 export interface Events {
   state:{value:Phase}
