@@ -16,7 +16,7 @@ for(const file of ['game/engine.mjs','game/balance.json','mama-icon.svg','mama-1
   'mama-192.png','mama-512.png','site.webmanifest','voice/vendor/ru-0.22.tar.gz','voice/vendor/vosk.js'])asset(file)
 for(const file of ['game/kyrgyz.mjs','game/ky-advice.mjs','i18n/ky.json'])asset(file)
 for(const name of readdirSync('../game/scenarios'))if(name.endsWith('.mjs'))asset('game/scenarios/'+name)
-for(const folder of ['ui','voice','voice/media']){
+for(const folder of ['ui','voice','voice/media','voice/media/ky']){
   for(const name of readdirSync('../'+folder))if(/^[\w-]+\.(js|mp3)$/.test(name))asset(folder+'/'+name)
 }
 const targets=new Set(['index.html','game/round.mjs','game/russian.mjs'])

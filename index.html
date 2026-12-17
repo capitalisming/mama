@@ -983,7 +983,7 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Жообуңду өз сөзүң менен жаз. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Кыргызча режимде үн жок.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
+$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Жообуңду өз сөзүң менен жаз. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
@@ -1027,9 +1027,9 @@ async function modelRequest(kind,data,id){
  }catch{}finally{clearTimeout(timer);if(generation===active)generation=null}
 }
 let bankScenario,pickScenario,scenario,lastScenarioId,rules,round,sequence=0,request=0,previousResult=null
-let game,sound=!kyrgyz,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
+let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
-function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.disabled=kyrgyz;el.title=kyrgyz?'Озвучка недоступна. Читай субтитры.':sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
+function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
 soundIcon()
 $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
 const audio=new VoiceEngine()
@@ -1098,6 +1098,7 @@ function intro(){
  reset()
  scenario=localAI?bankScenario:pickScenario(lastScenarioId)
  audio.player.scenario=scenario
+ audio.player.language=kyrgyz?'ky':'ru'
  audio.player.live=localAI
  round=rules.createRound(++sequence,scenario.lines,scenario,kyrgyz?{lang:"ky"}:localAI)
  game=round.read()
@@ -1227,7 +1228,7 @@ function begin(v){
  lastScenarioId=scenario.id
  try{sessionStorage.setItem('mama-last-scenario',lastScenarioId)}catch{}
  if(!v)audio.dropMic()
- if(!kyrgyz)try{audio.player.warm()}catch{}
+ if(sound)try{audio.player.warm()}catch{}
  call(scenario.lines[0][1],true)
 }
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'

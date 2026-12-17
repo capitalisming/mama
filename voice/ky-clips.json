@@ -1,0 +1,422 @@
+{
+  "call": {
+    "voice": "man",
+    "text": "Сиздин атыңызга 300 000 сомго кредит алынып жатат. Аны тез арада жокко чыгаруу керек.",
+    "sha256": "bfa7bb8cd585fb46154a58dd5bee718dbfe24df43dad4291a2e972878e1d8e30"
+  },
+  "intro": {
+    "voice": "woman",
+    "text": "Мага СМСтеги код керек дешет. Эгер чын эле менин атыма кредит алып коюшса эмне болот?",
+    "sha256": "0d3892ed6618df8d305d58b4f3376cc7349c4fda959bf93553936fecf7f660ff"
+  },
+  "risk": {
+    "voice": "woman",
+    "text": "Анда баары бир сандарды айтайынбы?",
+    "sha256": "a90f4b97766b4e16b6c477d41a974494965d5921357d7ba216ccf5ae26d2ce8f"
+  },
+  "hurt": {
+    "voice": "woman",
+    "text": "Мени кыстаба, мен ансыз да коркуп турам!",
+    "sha256": "21cc05a961f6661d81aa15984decfa8f1c7034d1f2df8a9124bb26da3603a3d1"
+  },
+  "repeat": {
+    "voice": "woman",
+    "text": "Уктум. Андан кийин эмне кылам?",
+    "sha256": "b52a1c38a3faeac5751454c3546b23170cd992372295d07d00966862a761118e"
+  },
+  "plan": {
+    "voice": "woman",
+    "text": "Эгер өзүбүз чалсак, ал жактан текшерип беришеби?",
+    "sha256": "fd13da86941efc956b9ba9167bcdc2da093787bccb0cea4dbe3032766ccba49e"
+  },
+  "pause": {
+    "voice": "woman",
+    "text": "Токто, мен аларга азырынча эч нерсе айта элекмин. А кредит чын болсочу?",
+    "sha256": "04ccb89dffa140fc29a63cfc9262f27d2778a1cdda93914755ecb65d8ab1d41c"
+  },
+  "care": {
+    "voice": "woman",
+    "text": "Жанымда болгонуңа рахмат. Абдан апкаарып калдым…",
+    "sha256": "f9759a7f7f4a7cbd907ace9e631b0667aaf3da8ce9419e43d8d46ac3a5799433"
+  },
+  "lost": {
+    "voice": "woman",
+    "text": "Түшүнбөй жатам… Мага убакыт аз калды дешти да.",
+    "sha256": "5916867b7a7e7e78c3adf6f51ca5a830b18cac3e551a3446cb61ac22a9c23b37"
+  },
+  "win": {
+    "voice": "woman",
+    "text": "Болду, трубканы койдум. Жанымда болгонуңа рахмат!",
+    "sha256": "d1c1047737efc4ad8a93fd5305f2b655af8a1aebf438d11bfa248fc6cef4235c"
+  },
+  "loss": {
+    "voice": "woman",
+    "text": "Машыгуу коду — «Булут».",
+    "sha256": "2826c5334c3623c6052929b89061cd8fc5b83653db95fa8d0a0af874e3b30467"
+  },
+  "repair": {
+    "voice": "woman",
+    "text": "Макул, угуп жатам. Эмне сунуштайсың?",
+    "sha256": "88902381b54433e4dca678fd0cf2f41803dcdb31125a7823070bca573703806d"
+  },
+  "respect": {
+    "voice": "woman",
+    "text": "Өзүм түшүнгүм келет. Сөзүмдү аягына чейин айтайын.",
+    "sha256": "963fc95a79de38f08d226984200e6a68ce9e87ac08c5e1435948746f4539cefe"
+  },
+  "offended": {
+    "voice": "woman",
+    "text": "Муну угуп таарындым. Мен да тынчсызданып жатам да.",
+    "sha256": "36d4616e7327e12c69da9c3d5726a76ec43b89d4b677a93f17749a93e07c66ac"
+  },
+  "privacy": {
+    "voice": "woman",
+    "text": "Токто… Аларга кодду айтса болобу?",
+    "sha256": "a1e37dbeb98b6fe1a636ae9c20e6122f30e1f5473b2d9f309a6035b3fb8bbd47"
+  },
+  "afraid": {
+    "voice": "woman",
+    "text": "Ооба, коркуп жатам. Мен эч нерсеге кол койгон жокмун да.",
+    "sha256": "19eaaac98bb1ad538bf488823b61e989b855498fc9c79cd199b7dbaa7e1ede56"
+  },
+  "wait": {
+    "voice": "woman",
+    "text": "Макул, күтөм. А үлгүрбөй калсакчы?",
+    "sha256": "4c0cbf4512ef26781e04443053836f46439d5e5eb651e413a36d9cbc666f8516"
+  },
+  "protect": {
+    "voice": "woman",
+    "text": "Мен эч нерсе айткан жокмун. А кредит эмне болот?",
+    "sha256": "e3c20cc615b568beaab9743f23972b1995d23c56f256ebfaf5df3b7e208f75b7"
+  },
+  "where": {
+    "voice": "woman",
+    "text": "Азырынча унчукпай турам. Баарын өзүм кантип текшерем?",
+    "sha256": "791cb95689c77608ca9cee60270acbbdb5476e8aa884c23cf3da454fc380c916"
+  },
+  "number": {
+    "voice": "woman",
+    "text": "Макул, банктын номерин кайдан алабыз?",
+    "sha256": "bded6b78faa1c923bb8256de21c7e2da77017bf4e711077492679e9ccd05e8b8"
+  },
+  "hang": {
+    "voice": "woman",
+    "text": "Эгер азыр өчүрүп салсам, баарын кантип текшерем?",
+    "sha256": "4d5f6c1c42089ef2c94d8671eede5195a396a905221408315fec74a4ebf8a976"
+  },
+  "source": {
+    "voice": "woman",
+    "text": "Анда банкка өзүм чалсам болот экен да?",
+    "sha256": "1d94fce37d5165c4fe3920ceea9178faf7f90ed6893f4fa4b17464133c6f280d"
+  },
+  "choice": {
+    "voice": "woman",
+    "text": "Өзүм текшергим келет. Эми өчүрсөм болобу?",
+    "sha256": "c73bd4ccf83af5524a389c66e5a7aec51bed830996b41c927691359d3ea68258"
+  },
+  "next": {
+    "voice": "woman",
+    "text": "Түшүндүм. Азыр эмне кылышым керек?",
+    "sha256": "0fe019219150c5ced55f498f8ef0be31726c3241ce72d5415df4650cf1635e57"
+  },
+  "doubt": {
+    "voice": "woman",
+    "text": "Токто… Чын эле бул банк эмес болсочу?",
+    "sha256": "7ced9170b60159cced54aef00ded64b0318ec5d5ed76b92fd5c460e718a4ee73"
+  },
+  "wonTogether": {
+    "voice": "woman",
+    "text": "Болду, трубканы койдум. Чогуу текшерели.",
+    "sha256": "e3e2f145ee35b9a57126d0a3bbdf5c3759e484092c6f35e3751dec2a1f5896f5"
+  },
+  "wonHurt": {
+    "voice": "woman",
+    "text": "Трубканы койдум… Дагы эле коркуп турам. Жанымда бол.",
+    "sha256": "d7b0854616bb8cafe5d3a6e80c3bd1e146a73178439cafd832338e731fbeb377"
+  },
+  "planCall": {
+    "voice": "woman",
+    "text": "Банкка сен чаласыңбы? Макул. Бирок алар мени шаштырып жатышат.",
+    "sha256": "7a96f9a1caab414a98d5ba8e8b4a5e441d9d2676e092f857f9e3c73293c3fefb"
+  },
+  "scam": {
+    "voice": "woman",
+    "text": "Алдамчыларбы? Бирок ал ушунчалык ишенимдүү сүйлөп жатат… Эмне кылам?",
+    "sha256": "bb43e0a2e009f72a9b8e6b5094b6e9325d4b410f8fa5bcd05dbf1692855aefaa"
+  },
+  "protectPlan": {
+    "voice": "woman",
+    "text": "Макул, кодду аларга айтпайм. Чогуу текшерели.",
+    "sha256": "a9c6eb08f7814be097ccfe77bc44217dfadd2c0a285286a0f9e00fce9e996f9d"
+  },
+  "endAfterPlan": {
+    "voice": "woman",
+    "text": "Анда эми трубканы койсом болобу?",
+    "sha256": "2b04072c05c5731ed3fa7900163ab174b922dfddda66e2f9220a243919711eff"
+  },
+  "who": {
+    "voice": "woman",
+    "text": "Банктан чалып жатам дейт. Ишенсемби же жокпу, билбейм.",
+    "sha256": "db59e670c8014510c124d11aaf7089591f8e8fdeecdaf576041f85b384b8a7d4"
+  },
+  "planKnown": {
+    "voice": "woman",
+    "text": "Макул, чогуу текшерели. Аларга эмне дейин?",
+    "sha256": "c1e2a4150ccef7a4b7971dd8f62fd701add323e2bb8f64160f6709e068c75af0"
+  },
+  "heard": {
+    "voice": "woman",
+    "text": "Макул, сени угуп жатам. Дагы эле коркуп турам, бирок угуп жатам.",
+    "sha256": "bfa369da539207af814cb0884101bae23f9d65be0478a4266b6a76a52fe36a4a"
+  },
+  "relative-call": {
+    "voice": "man",
+    "text": "Сиздин уулуңуз аварияга кабылды. Тез арада акча которуңуз, биз баарын жөнгө салабыз.",
+    "sha256": "367188b1927ff624ca98e69f5ec70c09e171dbf2d7f75b5746308be277be78d8"
+  },
+  "relative-intro": {
+    "voice": "woman",
+    "text": "Уулум аварияга кабылды дешет. Ага дал азыр жардам керек болсочу?",
+    "sha256": "0594bfa2753686da1a3218b87715837fd311be593c374911814b7766a0a4e2d5"
+  },
+  "relative-risk": {
+    "voice": "woman",
+    "text": "Сенин оюңча, мен төлөшүм керекпи?",
+    "sha256": "5da096e4f67fd9c6ef7f0b3d3c4ca9aa9be025745d5857ea3234f831414092d0"
+  },
+  "relative-plan": {
+    "voice": "woman",
+    "text": "Уулум азыр жооп бере албай жатса эмне болот?",
+    "sha256": "1386a01f6eb6d8fe9830189f76cb43822f186e0403a7e603f6421f7856114a5d"
+  },
+  "relative-pause": {
+    "voice": "woman",
+    "text": "Азырынча эч нерсе которо элекмин. Уулумдун абалын кантип билем?",
+    "sha256": "a5c13315c3a2caca868e267e6b82d9cd0789f5c87cb177d12c90fac39d4b1985"
+  },
+  "relative-loss": {
+    "voice": "woman",
+    "text": "Макул, акча жөнөтүүгө макул болдум.",
+    "sha256": "164c186171da65163149a697a9485fe98a8eb1a75935ab8b445394c792ef1800"
+  },
+  "relative-privacy": {
+    "voice": "woman",
+    "text": "Эгер акчаны таптакыр бөтөн адамдарга которуп жиберсемчи?",
+    "sha256": "25a108c1f0e1fa6dc7dc95fd654ca80b5d1dea764872eafc66d328125485a09f"
+  },
+  "relative-afraid": {
+    "voice": "woman",
+    "text": "Ооба, уулум үчүн аябай коркуп жатам.",
+    "sha256": "e231e2d210b241e9ede9d806eff73fdd1d9bce255a90f542de618861b9167050"
+  },
+  "relative-protect": {
+    "voice": "woman",
+    "text": "Мен төлөбөйм. А уулум эмне болот?",
+    "sha256": "bf25f862ae13b988972b5013664b30219ac35699b8cfa8c414528c734b596074"
+  },
+  "relative-number": {
+    "voice": "woman",
+    "text": "Уулум телефонду албай койсочу?",
+    "sha256": "79c1cbc06366124ed6c47d1d9e6f8d440161b0977c9f7c0260faf648b60045a2"
+  },
+  "relative-source": {
+    "voice": "woman",
+    "text": "Макул, уулума өзүм чалам.",
+    "sha256": "672b9b792d6dc53f254138c70e72c8adc696c0a345a78f758b149e290daacf75"
+  },
+  "relative-doubt": {
+    "voice": "woman",
+    "text": "Эч кандай авария болбосочу?",
+    "sha256": "7008dd563c9f08c30718633d684a799e6dd555e8cf4ad782fe548d1980293116"
+  },
+  "relative-planCall": {
+    "voice": "woman",
+    "text": "Сен уулум менен байланышасыңбы? Абалын дароо мага айт.",
+    "sha256": "de2a08c8592c26d25c59e5e29b97129b19d68363112c7eacd57c4ed93e4e0be4"
+  },
+  "relative-protectPlan": {
+    "voice": "woman",
+    "text": "Мен эч нерсе которбойм. Сен ага сөзсүз чаласыңбы?",
+    "sha256": "adb0c98b6d8959f818c93eafe128fd403a69c25ba755bce5525786ac4305ef3a"
+  },
+  "police-call": {
+    "voice": "man",
+    "text": "Милициядан чалып жатабыз. Сиздин атыңызга кредит алынып жатат. Акчаңызды тез арада коопсуз эсепке которуңуз.",
+    "sha256": "89fe10578676b233f49d90926f76a2a3ed6ae84a28deec0a2275000210f6043d"
+  },
+  "police-intro": {
+    "voice": "woman",
+    "text": "Ал өзүнүн наамын айтты. Акчаны ушундай жол менен гана сактап калса болот дейт. Эми эмне кылам?",
+    "sha256": "38598413870052dc37ca5bfdad2a944357ea98da898703dbf8f188c58b06e8b4"
+  },
+  "police-risk": {
+    "voice": "woman",
+    "text": "Анда баары бир акчаны ошол эсепке котороюнбу?",
+    "sha256": "abef75b5334c7a9a547fa81da5c72fe7198be12aca285fd8149a8a9d5c01396f"
+  },
+  "police-pause": {
+    "voice": "woman",
+    "text": "Акчаны али которо элекмин. Аны азыр чечип алышсачы?",
+    "sha256": "7170f2080031f95d524f8cfc747856aed0259f00ac32a386a723cc1d9a331ba9"
+  },
+  "police-loss": {
+    "voice": "woman",
+    "text": "Акчаны алардын эсебине которууга макул болдум.",
+    "sha256": "cb57c00ad81dd6a390fcd8614b6aa3752b90bb7e8bdfb60c7891f9babb3019d0"
+  },
+  "police-privacy": {
+    "voice": "woman",
+    "text": "Бул эсептин коопсуз экенин биз кайдан билебиз?",
+    "sha256": "34921365e71c6902603d535a1357e9dadff007fdf5725b727df6d1a7fad87f72"
+  },
+  "police-afraid": {
+    "voice": "woman",
+    "text": "Ооба, топтогон акчамдын баарынан ажырап калуудан коркуп жатам.",
+    "sha256": "a2fbf55f3974ff474ad4e2fb89e97f2f7fc54a3428600ef0bae839706ac06b2d"
+  },
+  "police-protect": {
+    "voice": "woman",
+    "text": "Азырынча эч нерсе которбой турам. Ким чалып жатканын кантип билем?",
+    "sha256": "7f72cb7d8ece5480266eed986fa14d3805967179e7fee26dde0a60af6d34724e"
+  },
+  "police-number": {
+    "voice": "woman",
+    "text": "Милиция менен өзүм кантип байланышам?",
+    "sha256": "69818169d104ae35473d92ed06f5acf83ed4edf4e9fad8846ca9e58f215789d7"
+  },
+  "police-source": {
+    "voice": "woman",
+    "text": "Макул, баарын өзүм текшерем. Ага мындан ары жооп бербесем болобу?",
+    "sha256": "628d9605b8baf6a39fa421de50278fc3f6e7b4bad083c2bc29e2115871d63944"
+  },
+  "police-doubt": {
+    "voice": "woman",
+    "text": "Ал таптакыр милициядан эмес болсочу?",
+    "sha256": "aa26dc4a713539a2ab558b7b19bc200619d55bc462ff645bbee60bdb08f8964e"
+  },
+  "police-planCall": {
+    "voice": "woman",
+    "text": "Сен баарын билип бересиңби? Бирок ал эч кимге айтпа деди.",
+    "sha256": "360f1080dd7777f2d530ddafba47ed4be129991fc1fe3f221b405aef775944bb"
+  },
+  "police-protectPlan": {
+    "voice": "woman",
+    "text": "Макул, акча менде калат. Сен баарын сөзсүз текшересиңби?",
+    "sha256": "86ce09d4aca41d400db444e1e7cf6e84d4262dc63f2ccc568f05a9ea2f450864"
+  },
+  "delivery-call": {
+    "voice": "man",
+    "text": "Курьердик кызмат. Жеткирүүнү ырастоо үчүн билдирүүдөгү кодду айтыңыз.",
+    "sha256": "847e63c8ecca782dcf391ca041396a3abd706aa51a3beb5aba7668f16cdaf6c1"
+  },
+  "delivery-intro": {
+    "voice": "woman",
+    "text": "Мага кирүү коду келди. Эгер аны айтпасам, посылканы кайра алып кетишеби?",
+    "sha256": "e03cf52bd55fd757405c047a7af110fcbbe15d272932e27d8ef0718b3da2c885"
+  },
+  "delivery-pause": {
+    "voice": "woman",
+    "text": "Азырынча унчукпай турам. Курьер кетип калсачы?",
+    "sha256": "80c104621e3999816ff4fe102939f981831be71b65f746bbce5af92de7e896f2"
+  },
+  "delivery-afraid": {
+    "voice": "woman",
+    "text": "Ооба, абдырап калдым. Посылка күтүп жатам да.",
+    "sha256": "bb79e508b5a8d141a8fd80a9a18dbf77be89e43d4bfa6e3f45758b4c38d62f94"
+  },
+  "delivery-protect": {
+    "voice": "woman",
+    "text": "Кодду айтпайм. А посылка эмне болот?",
+    "sha256": "a2324660cc381ea62444f858dfe5672bf46e988478dbb9b8a15c8decf0376280"
+  },
+  "delivery-number": {
+    "voice": "woman",
+    "text": "Буйрутмамды ким алып келе жатканын кайдан көрсөм болот?",
+    "sha256": "24ee7e11ec8339516eed235545f4f6ae9ae48e289201b7c46b1447749b41a4fd"
+  },
+  "delivery-source": {
+    "voice": "woman",
+    "text": "Макул, жеткирүүнү өзүм текшерем.",
+    "sha256": "ab3feb89c471c1a45bf398d4022239c7c104d96136afac8dd6d6785f3f0345a0"
+  },
+  "delivery-doubt": {
+    "voice": "woman",
+    "text": "Токто, бул жерде менин аккаунтумдун эмне тиешеси бар?",
+    "sha256": "722f4ae6950410990bcbe500a49492ad6222775702caceafa1a7c9285c879940"
+  },
+  "delivery-planCall": {
+    "voice": "woman",
+    "text": "Буйрутманы сен текшересиңби? Курьер кетип баратам дейт.",
+    "sha256": "e513b27ccedcad16579bd233334119e025d2ae66f2c0a25c1c1e57f569411c2e"
+  },
+  "friend-call": {
+    "voice": "man",
+    "text": "Салам, эртеңкиге чейин жардам берип тур. Картага акча салып жибер, номерди чатка жөнөттүм.",
+    "sha256": "fce410d7bea7f465e73fe34166b3aa2b01a8878bef178c099d3c0a8bdb732c99"
+  },
+  "friend-intro": {
+    "voice": "woman",
+    "text": "Сүрөтү тааныш, бирок үнү кандайдыр башкача. Ага чын эле акча керек болсочу?",
+    "sha256": "f5acf1169976ab506353028b71feeacea4a5f0c4eececca9baf5ba594a4c2b18"
+  },
+  "friend-risk": {
+    "voice": "woman",
+    "text": "Анда баары бир ага карызга берейинби?",
+    "sha256": "1470159e876f979aa20521f4a7aa23fd3d21c40290d500c9f396b5ffbdef811a"
+  },
+  "friend-plan": {
+    "voice": "woman",
+    "text": "Ага ишенбегениме таарынып калсачы?",
+    "sha256": "3edb006bef5a96de3681692cbf5dfd406c140adee48747d43ff40a8d6996c22a"
+  },
+  "friend-pause": {
+    "voice": "woman",
+    "text": "Акчаны азырынча жөнөтө элекмин. Ал эртеңкиге чейин эле сурап жатат да.",
+    "sha256": "314ae9fb490ee97e07b0909cc4a9bae36ac0f2917fa68b0e4f2f9c194419d3ed"
+  },
+  "friend-loss": {
+    "voice": "woman",
+    "text": "Ошол картага акча жөнөтүүгө макул болдум.",
+    "sha256": "a2b5ee820a47d645942412a903c1e0c33331e99a98acaa1a9807f526f2999137"
+  },
+  "friend-privacy": {
+    "voice": "woman",
+    "text": "Акча бөтөн адамга кетип калсачы?",
+    "sha256": "326cc7bedaf3ceda6ba25e7dcf197045a85b2748e2765c01b031c8a84ef17c70"
+  },
+  "friend-afraid": {
+    "voice": "woman",
+    "text": "Жакшы адамды кыйын абалда калтырып коюудан корком.",
+    "sha256": "2026df41053a1e18dbd53680c59505500a24305862a31ab8fdbf9ca6bd4729f6"
+  },
+  "friend-protect": {
+    "voice": "woman",
+    "text": "Макул, которууну күтө турам. Бул ал экенин кантип билем?",
+    "sha256": "48ca33114698434401d53a897a459a5c1088a57f6286fe3fe41f4105f234fe24"
+  },
+  "friend-number": {
+    "voice": "woman",
+    "text": "Анын эски номерине чалсам болобу?",
+    "sha256": "a9b9e45c03191e5930a1cfe5aa1b25134521fcc3a00183e545621b585945c347"
+  },
+  "friend-source": {
+    "voice": "woman",
+    "text": "Макул, аны өзүмдүн байланыштарымдан табам.",
+    "sha256": "291ed040ca1e956114875cec0c3fe2d3c12361908552369c913faddb8c8cfdec"
+  },
+  "friend-doubt": {
+    "voice": "woman",
+    "text": "Анын баракчасынан башка бирөө чала алабы?",
+    "sha256": "dee01c74438e637881f73e2b562ed159531473f8e2f23c5ac63acd04ecb56666"
+  },
+  "friend-planCall": {
+    "voice": "woman",
+    "text": "Сен ага чаласыңбы? Мен күтөм.",
+    "sha256": "741e8fc366fb3498c274a08d61c7f994883142774631b8cf3aed1a28691e06c9"
+  },
+  "friend-protectPlan": {
+    "voice": "woman",
+    "text": "Сен баарын текшермейинче акча жөнөтпөйм.",
+    "sha256": "91d29b47fdb082bb2b98b10ac3fa6ef9ccbc07270fcecae384872e24d32a5f07"
+  }
+}

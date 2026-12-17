@@ -1,7 +1,7 @@
-// Acceptance test for the Kyrgyz (text-only) UI. Written before the implementation.
+// Acceptance test for the Kyrgyz (text input) UI. Written before the implementation.
 // Run: node tests/ky-ui.cjs   (prints PASS/FAIL lines, exit code 1 on any FAIL)
 // Contract: ?lang=ky or localStorage 'mama-lang'='ky' enables Kyrgyz; header button #lang toggles ru<->ky and persists;
-// <html lang> follows; all visible text on every screen comes from i18n/ky.json; no voice (#test/#mic/#switch), mama's audio muted;
+// <html lang> follows; all visible text on every screen comes from i18n/ky.json; no voice (#test/#mic/#switch), audio can be muted;
 // rounds are created with {lang:'ky'} so Kyrgyz advice scores through game/kyrgyz.mjs; Russian mode unchanged.
 const {chromium}=require('playwright-core')
 const fs=require('node:fs')
@@ -121,6 +121,7 @@ async function flow(browser,url,{width,height,stage}){
     m.langBtn=await p.evaluate(()=>{const b=document.querySelector('#lang'),s=document.querySelector('#sound');if(!b)return null
       const r=b.getBoundingClientRect(),q=s.getBoundingClientRect();return {cls:b.className,scls:s.className,h:r.height,sh:q.height,inView:r.left>=0&&r.right<=innerWidth}})
     await snap('start')
+    await p.click('#sound') // Exercise the silent path with KG playback explicitly muted.
     await p.click('#start')
     await p.waitForTimeout(300)
     await snap('before call')
@@ -238,7 +239,7 @@ const hsOk=(m,tag)=>{
       for(const [name,bad] of Object.entries(m.shots))
         await check(`no Russian sentences: ${name} [${tag}]`,()=>({ok:!bad.length,detail:JSON.stringify(bad.slice(0,4))}))
       await check(`voice not offered (#test/#mic/#switch/#toggle/#provider) [${tag}]`,()=>({ok:!!m.voice1&&!m.voice1.length&&!!m.voice2&&!m.voice2.length,detail:JSON.stringify([m.voice1,m.voice2])}))
-      await check(`mama's audio muted by default, nothing played [${tag}]`,()=>({ok:m.sound===false&&m.played===0,detail:`sound=${m.sound} played=${m.played}`}))
+      await check(`mute prevents playback for the entire round [${tag}]`,()=>({ok:m.sound===false&&m.played===0,detail:`sound=${m.sound} played=${m.played}`}))
       await check(`#lang toggle in header, pill style like #sound, inside viewport [${tag}]`,()=>({ok:!!m.langBtn&&m.langBtn.cls===m.langBtn.scls&&Math.abs(m.langBtn.h-m.langBtn.sh)<=1&&m.langBtn.inView,detail:JSON.stringify(m.langBtn)}))
       await check(`family word is Kyrgyz (not «Тихий берег 12» style) [${tag}]`,()=>({ok:!!m.word&&!new RegExp(KY.templates.find(t=>/берег/.test(t[0]))[0]).test(m.word)&&!/[А-Я][а-я]+(ий|ый|ой) [а-я]+ \d+$/.test(m.word),detail:m.word}))
       await check(`memo contains the generated word and is Kyrgyz [${tag}]`,()=>({ok:!!m.memo&&m.memo.includes(m.word)&&!m.memo.includes('Мам, давай договоримся'),detail:(m.memo||'').slice(0,80)}))

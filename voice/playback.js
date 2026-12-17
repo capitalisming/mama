@@ -22,7 +22,8 @@ class Speaker {
   load(id) {
     if (!this.clips.has(id)) {
       const ctx = this.ctx
-      const clip = fetch('./voice/media/'+id+'.mp3',{signal:this.abort.signal})
+      const folder = this.language==='ky' ? './voice/media/ky/' : './voice/media/'
+      const clip = fetch(folder+id+'.mp3',{signal:this.abort.signal})
         .then(res=>{ if (!res.ok) throw Error(); return res.arrayBuffer() })
         .then(data=>ctx.decodeAudioData(data))
         .then(buffer=>{ if (ctx === this.ctx&&!id.includes('/')) this.loaded = (this.loaded||0)+1; return buffer })
@@ -115,6 +116,8 @@ class Speaker {
       if (!alive()) return
       clearTimeout(timer)
       try {
+        // Never read a Russian source caption over Kyrgyz subtitles.
+        if (this.language==='ky') return finish('TTS_UNAVAILABLE')
         const synth = window.speechSynthesis
         const voices = synth.getVoices().filter(v=>v.localService && /^ru\b/i.test(v.lang))
         const key = caller?'caller':'mother'
