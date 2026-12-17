@@ -14,7 +14,7 @@ class Speaker {
       this.gain.connect(this.ctx.destination)
       this.abort = new AbortController()
       window.speechSynthesis?.getVoices()
-      for (const [id,,,clip] of this.scenario.lines) this.load(clip||id)
+      for (const [id,,,clip] of this.scenario.lines) if (!this.live || id==='call') this.load(clip||id)
     }
     if (this.ctx.state !== 'running') this.ctx.resume().catch(()=>{})
     return this.ctx
@@ -25,11 +25,35 @@ class Speaker {
       const clip = fetch('./voice/media/'+id+'.mp3',{signal:this.abort.signal})
         .then(res=>{ if (!res.ok) throw Error(); return res.arrayBuffer() })
         .then(data=>ctx.decodeAudioData(data))
-        .then(buffer=>{ if (ctx === this.ctx) this.loaded = (this.loaded||0)+1; return buffer })
+        .then(buffer=>{ if (ctx === this.ctx&&!id.includes('/')) this.loaded = (this.loaded||0)+1; return buffer })
         .catch(()=>null)
       this.clips.set(id,clip)
     }
     return this.clips.get(id)
+  }
+  // Read only the active playback graph. No recording or second output.
+  level() {
+    if (!this.analyser || !this.sampled) return null
+    this.analyser.getByteTimeDomainData(this.samples)
+    let sum = 0
+    for (const b of this.samples) sum += (b/128 - 1) ** 2
+    return Math.min(1, 6 * Math.sqrt(sum / this.samples.length))
+  }
+  latch() {
+    const ctx=this.ctx
+    if (!ctx || ctx.state!=='running' || !this.volume) return
+    for (const [offset,hz,volume] of [[0,315,.095],[.061,184,.055]]) {
+      const o=ctx.createOscillator(), g=ctx.createGain(), at=ctx.currentTime+offset
+      o.type='triangle'
+      o.frequency.setValueAtTime(hz,at)
+      o.frequency.exponentialRampToValueAtTime(hz*.42,at+.045)
+      g.gain.setValueAtTime(volume,at)
+      g.gain.exponentialRampToValueAtTime(.0001,at+.08)
+      o.connect(g).connect(this.gain)
+      o.onended=()=>{o.disconnect();g.disconnect()}
+      o.start(at)
+      o.stop(at+.09)
+    }
   }
   setVolume(value) {
     this.volume = Math.min(1,Math.max(0,value))
@@ -43,6 +67,7 @@ class Speaker {
     this.clips.clear()
     this.loaded = 0
     this.ctx?.close().catch(()=>{})
+    this.analyser = null
     this.ctx = null
     this.voices = {}
   }
@@ -50,13 +75,14 @@ class Speaker {
     this.cancel()
     clearTimeout(this.drain)
     const {lines,profiles}=this.scenario
-    const line = lines.find(row=>row[1]===text && (row[0]==='call')===caller)
+    const line = !caller&&this.live ? null : lines.find(row=>row[1]===text && (row[0]==='call')===caller)
     const profile = caller ? 'Phone' : line?.[2] || emotion
     let timer, frame, source, utterance, started = false, ending = false
     const alive = () => this.finish === finish && !ending
     const finish = code => {
       if (!alive()) return
       ending = true
+      this.sampled = false
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       if (source) {
@@ -96,7 +122,7 @@ class Speaker {
         const voice = this.voices[key] ||= voices.find(v=>prefer.test(v.name)) || voices[0]
         if (!voice) return finish('TTS_UNAVAILABLE')
         this.emit('voice:fallback',{provider:'speechSynthesis'})
-        const u = utterance = new SpeechSynthesisUtterance(text)
+        const u = utterance = new SpeechSynthesisUtterance(text.replace(/(?<![а-яё])сомов(?![а-яё])/giu,'со\u0301мов'))
         u.lang = 'ru-RU'
         u.voice = voice
         u.volume = this.volume
@@ -113,10 +139,12 @@ class Speaker {
     }
     this.emit('speech:buffering',{caller})
     mark('tts_request_started')
-    if (!line) return fallback()
+    const voice=!caller&&this.generated?.text===text?this.generated:null
+    if (!line&&!voice) return fallback()
     try {
       const ctx = this.warm()
-      const buffer = await Promise.race([this.load(line[3]||line[0]),new Promise(r=>timer=setTimeout(r,2500))])
+      const clip=voice?.clip?this.load(voice.clip):voice?ctx.decodeAudioData(Uint8Array.from(atob(voice.wav),v=>v.charCodeAt(0)).buffer):this.load(line[3]||line[0])
+      const buffer = await Promise.race([clip,new Promise(r=>timer=setTimeout(r,2500))])
       if (!alive()) return
       if (!buffer || ctx.state !== 'running') return fallback()
       clearTimeout(timer)
@@ -127,6 +155,13 @@ class Speaker {
       source.playbackRate.value = caller || profile==='Relieved' ? 1 :
         Math.min(1.035, Math.max(.97, profiles[emotion]?.[0] || 1))
       source.connect(this.gain)
+      if (ctx.createAnalyser) {
+        this.analyser ||= ctx.createAnalyser()
+        this.analyser.fftSize = 256
+        this.samples ||= new Uint8Array(256)
+        source.connect(this.analyser)
+        this.sampled = true
+      }
       source.onended = () => finish(started ? undefined : 'PLAYBACK_FAILED')
       const at = ctx.currentTime + .012
       source.start(at)

@@ -1,5 +1,16 @@
 import {renderCard, projectQR} from './card.js'
 
+// The public artwork uses only constants, so it can be prepared once per tab.
+// Object URLs and File instances still belong to the individual dialog.
+let artwork
+function publicCard() {
+  if (!artwork) artwork = renderCard().catch(error => {
+    artwork = undefined
+    throw error
+  })
+  return artwork
+}
+
 const filename = 'mam-polozhi-trubku.png'
 function fileForShare(blob) {
   try {
@@ -14,6 +25,10 @@ function fileForShare(blob) {
 class PublicInvite extends HTMLElement {
   connectedCallback() {
     this.replaceChildren(document.querySelector('#publicInvite').content.cloneNode(true))
+    // Start after the result screen has had a chance to paint.
+    requestAnimationFrame(() => {
+      if (this.isConnected) publicCard().catch(() => {})
+    })
     const modal = this.querySelector('dialog')
     const image = modal.querySelector('img')
     const code = modal.querySelector('canvas')
@@ -52,7 +67,7 @@ class PublicInvite extends HTMLElement {
       const id = ++generation
       state('preparing','Готовим карточку…')
       try {
-        const blob = await renderCard()
+        const blob = await publicCard()
         if (generation !== id || !modal.open) return
         url = URL.createObjectURL(blob)
         file = fileForShare(blob)

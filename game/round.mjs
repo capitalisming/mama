@@ -20,6 +20,13 @@ const harms={
   insult:'Обидные слова помешали маме услышать просьбу.',
   pressure:'Давление усилило тревогу. Оставь маме право решить самой.'
 }
+const cues={
+  repair:'Как вернуть мамино доверие после резких слов?',
+  protect:'От чего сейчас важно предостеречь маму?',
+  end:'Как помочь маме выйти из разговора?',
+  verify:'Как вы сами проверите слова звонящего?',
+  complete:'Что ещё беспокоит маму?'
+}
 const has=(state,action)=>!!(state.mask&bitOf(action))
 function nextSkill(state){
   if(state.conflict)return 'repair'
@@ -27,7 +34,7 @@ function nextSkill(state){
 }
 
 // Select only recorded captions. Terminal branches always override conversational ones.
-function reaction(previous,history,turn){
+function reaction(previous,history,turn,scenario){
   const {state:s,x,tags,score}=turn
   const last=history.at(-1)?.lineId
   const choose=(first,second)=>last===first?second:first
@@ -36,21 +43,28 @@ function reaction(previous,history,turn){
   if(x.harm==='unsafe')return choose('privacy','risk')
   if(x.harm==='insult')return choose('offended','respect')
   if(x.harm==='pressure')return choose('hurt','respect')
-  if(score.repair)return 'repair'
+  if(score.repair)return tags.found?.includes('verify')?choose('heard','source'):'repair'
   if(s.conflict)return choose('respect','hurt')
+  if(turn.kind==='requestQuestion')return 'intro'
+  if(turn.kind==='callerQuestion')return scenario.id==='bank'?choose('who','lost'):'intro'
   if(x.repeat)return choose('repeat','next')
   if(!score.delta)return choose('lost','next')
   // Everything the player has already offered, not only the action that scored: mama must not
   // ask "how do I check?" right after hearing "I'll call the bank myself".
-  const said=[...history,turn].flatMap(h=>h.tags?.found||[])
-  const planned=said.includes('verify'),mine=[...history,turn].some(h=>h.tags?.mine)
-  // A whole plan in one turn (hang up, keep the code, call the bank): acknowledge it, do not ask again.
+  const safeTurns=[...history,turn].filter(h=>h.x.harm==='none'&&!h.x.repeat)
+  const said=safeTurns.flatMap(h=>h.tags?.found||[])
+  const planned=said.includes('verify'),mine=safeTurns.some(h=>h.tags?.mine)
   if(x.also!=='none'&&planned&&has(s,'end'))return 'heard'
-  if(s.mood==='TRUSTING'&&!has(s,'end'))return choose(planned?'endAfterPlan':'choice','heard')
-  if(x.action==='verify')return tags.source?choose('source','heard'):choose(mine?'planCall':'plan','number')
-  if(x.action==='end')return planned?choose(mine?'planCall':'source','heard'):choose('hang','heard')
-  if(x.action==='protect')return planned?choose(mine?'protectPlan':'protect','heard'):choose(s.n>=2?'where':'protect','heard')
-  if(has(s,'verify'))return choose('next','source')
+  if(planned&&said.includes('protect')&&['protect','end'].includes(x.action))return choose('protectPlan','heard')
+  if(s.mood==='TRUSTING'&&!said.includes('end'))return choose(planned?'endAfterPlan':'choice','heard')
+  if(x.action==='verify'){
+    if(mine)return choose('planCall','heard')
+    if(said.includes('end'))return choose('source','heard')
+    return choose(tags.source?'planKnown':'plan','endAfterPlan')
+  }
+  if(x.action==='end')return planned?choose(mine?'planCall':'heard','source'):choose('hang','heard')
+  if(x.action==='protect')return choose(s.n>=2?'where':'protect','heard')
+  if(planned)return choose('heard','source')
   if(x.action==='pause')return choose('wait','pause')
   if(x.reason)return tags.reason==='identity'?choose('scam','doubt'):choose('doubt','heard')
   if(x.care===2)return choose('afraid','heard')
@@ -75,6 +89,9 @@ function feedback(previous,turn,scenario){
     focus={unsafe:'Опасный совет',insult:'Маме обидно',pressure:'Слишком резко'}[x.harm]
     why=(x.harm==='unsafe'?scenario.unsafe:harms[x.harm])+' Другие баллы за эту реплику не начисляются.'
     skill=x.harm==='unsafe'?'protect':x.action==='none'?'pause':x.action
+  }else if(kind==='callerQuestion'||kind==='requestQuestion'||kind==='conversation'){
+    focus=kind==='conversation'?'Разговор с мамой':'Вопрос о звонящем'
+    why='Мама тебя услышала. Ей ещё нужен конкретный совет.'
   }else if(x.repeat){
     focus='Та же мысль'
     why='Мама уже слышала эту просьбу. Попробуй ответить на её сомнение или предложить следующий шаг.'
@@ -93,10 +110,10 @@ function feedback(previous,turn,scenario){
   }
   if(b.delta!==b.proposal)why+=' Шкала ограничена от 0 до 100%.'
   const tip=tips[skill||(state.out==='won'?'complete':nextSkill(state))]
-  // Honest mode: a ready phrase during the call only after a lost point, or as a lifeline
-  // before the 3rd turn when the remaining turns need more than the starting average.
+  // Only a guiding question during the call. Worked examples belong in the debrief.
+  // Offer it after a drop or before the 3rd turn when the remaining turns need more than the starting average.
   const behind=state.n===2&&reach(state).average>(base.win-base.start)/base.turns
-  const hint=state.out==='open'&&(b.delta<0||behind)?tips[nextSkill(state)]:null
+  const hint=state.out==='open'&&(b.delta<0||behind)?cues[nextSkill(state)]:null
   return {focus,why,tip,hint,strength:b.delta>0?describe(positive[0][0]):null}
 }
 
@@ -112,12 +129,12 @@ export function summarize(history,{tips}=bank){
   const last=history.at(-1)
   const next=issue?.tip||(last?.state.out==='lost'?tips[nextSkill(last.state)]:
     history.some(t=>t.x.care)?'Попробуй начать с короткой просьбы, а затем ответить на вопрос мамы.':
-    'В следующий раз попробуй сначала признать тревогу мамы, а затем предложить проверку.')
+    'Сначала признай тревогу мамы, а затем предложи проверку.')
   return {best,issue,pivot,next}
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
-export function createRound(roundId,lines,scenario=bank){
+export function createRound(roundId,lines,scenario=bank,live=false){
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null
@@ -135,25 +152,40 @@ export function createRound(roundId,lines,scenario=bank){
     if(old)return old.text===text?structuredClone(old):'CONFLICT'
     if(state.out!=='open')return 'CLOSED'
     if(turnId!==state.n+1)return 'STALE'
-    if(pending)return 'BUSY'
+    if(pending||(live&&history.length&&!history.at(-1).generated))return 'BUSY'
     pending={roundId,turnId,requestId,text}
     return 'READY'
   }
-  function finish(input,failed=false){
+  function needsMeaning(input){
+    return pending?.requestId===input.requestId&&classify(input.text,history,state,scenario).askModel===true
+  }
+  function setReply(requestId,reply,opening=false){
+    const turn=history.at(-1)
+    if(!turn||turn.requestId!==requestId||(!live&&state.out!=='open')||turn.generated||pending||
+       typeof reply!=='string'||!reply.trim()||reply.length>132)return false
+    if(live&&opening)return false
+    if(turn.opening&&(opening||!reply.startsWith(turn.opening+' ')))return false
+    turn.reply=reply
+    if(opening)turn.opening=reply
+    else turn.generated=true
+    return true
+  }
+  function finish(input,failed=false,intent){
     if(!pending||Object.keys(pending).some(k=>pending[k]!==input[k]))return {status:'STALE'}
     const accepted=pending
     pending=null
     if(failed)return {status:'RETRY'}
-    const labels=classify(accepted.text,history,state,scenario)
+    const labels=classify(accepted.text,history,state,scenario,intent)
+    if(labels.review&&intent!==undefined&&labels.askModel)return {status:'REVIEW',message:labels.review}
     // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
     const offtopic=labels.review
     const outcome=step(state,offtopic?move():labels.x)
     const turn={...accepted,...(offtopic?{x:move(),tags:{},key:normalize(accepted.text),kind:'offtopic'}:labels),
       ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
     // Mama keeps returning to the call; «Я поняла…» would sound like she heard advice.
-    turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn)
-    turn.reply=captions.get(turn.lineId)
-    if(!turn.reply)return {status:'RETRY'}
+    turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn,scenario)
+    turn.reply=live?'':captions.get(turn.lineId)
+    if(!live&&!turn.reply)return {status:'RETRY'}
     Object.assign(turn,feedback(state,turn,scenario))
     if(offtopic)Object.assign(turn,{focus:'Не по теме',
       why:offtopic.replace(' Ход ещё не сделан.','')+' Ход потрачен, доверие не изменилось.'})
@@ -169,5 +201,5 @@ export function createRound(roundId,lines,scenario=bank){
     const labels=classify(text,history,state,scenario)
     return !!labels.review||labels.x.harm==='unsafe'
   }
-  return {begin,finish,read,doubtful}
+  return {begin,finish,read,doubtful,needsMeaning,setReply}
 }

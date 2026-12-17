@@ -48,7 +48,10 @@ async function play(page,{id,lines},result,draw){
   await page.click('#start')
   await page.click('#type')
   if(result==='win'){
-    await page.waitForSelector('.wave.talking')
+    await page.waitForSelector('.session.speaking .art canvas')
+    await page.waitForFunction(()=>audio.player.level()>0)
+    const first=await page.locator('.session .art canvas').evaluate(canvas=>canvas.toDataURL())
+    await page.waitForFunction(frame=>document.querySelector('.session .art canvas').toDataURL()!==frame,first,{timeout:2000})
     await page.click('#sound')
   }
   await page.waitForSelector('#next')
@@ -78,7 +81,7 @@ async function play(page,{id,lines},result,draw){
 ;(async()=>{
   const server=await serve(),browser=await chromium.launch()
   try{
-    const p=await browser.newPage({...devices['Pixel 7'],reducedMotion:'reduce'})
+    const p=await browser.newPage({...devices['Pixel 7'],reducedMotion:'no-preference'})
     p.setDefaultTimeout(15000)
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
