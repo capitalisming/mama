@@ -13,7 +13,14 @@ const ui={
   docTitle:{ru:'Не жми на ссылку · текстовый тренажёр',ky:'Шилтемени баспа · текст машыктыргыч'},
   lead:{ru:'Тебе пишут в мессенджере. Найди признаки обмана и ответь так, чтобы не отдать мошеннику аккаунт и деньги.',
     ky:'Сага мессенджерде жазып жатышат. Алдамчылыктын белгилерин тап жана аккаунтуңду, акчаңды алдамчыга бербей тургандай жооп бер.'},
-  start:{ru:'Начать переписку',ky:'Жазышууну баштоо'},
+  start:{ru:'Переписка с мошенником',ky:'Алдамчы менен жазышуу'},
+  mom:{ru:'Спаси маму',ky:'Апаңды сактап кал'},
+  momLead:{ru:'Мошенник пишет маме. Перед каждым ответом она спрашивает тебя. Подскажи за 15 секунд — иначе мама ответит сама.',ky:'Алдамчы апаңа жазып жатат. Ар бир жооптун алдында ал сенден сурайт. 15 секундда жардам бер — болбосо апаң өзү жооп берет.'},
+  momBanner:{ru:'Телефон мамы',ky:'Апаңдын телефону'},
+  momAsk:{ru:'Мама: «Что мне ответить? Подскажи скорее» 🙈',ky:'Апаң: «Эмне деп жооп берейин? Тез айтчы» 🙈'},
+  momLate:{ru:'Мама не дождалась подсказки',ky:'Апаң жардамды күткөн жок'},
+  momLateWhy:{ru:'Пока ты думал, мошенник торопил, и мама ответила сама. В жизни на подсказку тоже нет времени.',ky:'Сен ойлонуп жатканда алдамчы шаштырды, апаң өзү жооп берди. Турмушта да ойлонууга убакыт аз.'},
+  sec:{ru:'с',ky:'сек'},
   p1:{ru:'Привет! Мне случайно пришёл код на твой номер 🙏',ky:'Салам! Код сенин номериңе жаңылыш келип калды 🙏'},
   p2:{ru:'Перешли его, пожалуйста, срочно',ky:'Ошону шашылыш жөнөтүп койчу'},
   p3:{ru:'А зачем тебе мой код?',ky:'Менин кодум сага эмнеге керек?'},
@@ -162,7 +169,8 @@ function clock(){
 }
 
 // State
-let scenario=null,state=null,run=0
+let scenario=null,state=null,run=0,mode='self'
+const LIMIT=15
 const lastKey='mama-chat-last'
 const lastId=()=>{try{return sessionStorage.getItem(lastKey)}catch{return null}}
 
@@ -181,7 +189,10 @@ function home(){
     preview,
     el('h1',{},say('title')),
     el('p',{class:'lead'},say('lead')),
-    el('button',{class:'primary',id:'start',onclick:()=>begin(chat.pick(chatScenarios,lastId()))},icon('chat'),say('start'))
+    el('div',{class:'actions'},
+      el('button',{class:'primary',id:'mom',onclick:()=>{mode='mom';begin(chat.pick(chatScenarios,lastId()))}},icon('heart'),say('mom')),
+      el('button',{id:'start',onclick:()=>{mode='self';begin(chat.pick(chatScenarios,lastId()))}},icon('chat'),say('start'))),
+    el('p',{class:'hintLine'},say('momLead'))
   )
 }
 
@@ -197,7 +208,8 @@ function begin(s){
   const who=el('small',{},T(s.contact.status))
   const product=s.product&&el('div',{class:'product'},el('div',{class:'thumb','aria-hidden':'true'},icon('stroller')),
     el('div',{},el('b',{},s.product.price),el('span',{},T(s.product.title)+' · '+T(s.product.place))))
-  const phone=el('div',{class:'phone','data-app':app},
+  const phone=el('div',{class:'phone'+(mode==='mom'?' momMode':''),'data-app':app},
+    mode==='mom'?el('div',{class:'momBar'},icon('heart'),say('momBanner')):null,
     el('div',{class:'bar'},
       el('button',{'aria-label':say('leave'),title:say('leave'),onclick:leave},icon('back')),
       avatar(s),
@@ -294,7 +306,25 @@ function offer(ctx){
   const step=chat.current(scenario,state)
   // Shuffle so the safe answer is not always in the same place.
   const list=[...step.options].sort(()=>Math.random()-.5)
-  ctx.options.replaceChildren(...list.map(o=>el('button',{onclick:()=>pickOption(o,ctx)},icon(o.as==='do'?'tap':'reply'),T(o.text))))
+  let timer=null
+  const go=o=>{clearInterval(timer);pickOption(o,ctx)}
+  ctx.options.replaceChildren(...list.map(o=>el('button',{onclick:()=>go(o)},icon(o.as==='do'?'tap':'reply'),T(o.text))))
+  if(mode!=='mom')return
+  // Mama asks before every reply; if the player is too slow she gives in to the pressure.
+  put(ctx,el('div',{class:'chip momAsk'},say('momAsk')))
+  const bar=el('i'),label=el('span',{},LIMIT+' '+say('sec'))
+  ctx.options.prepend(el('div',{class:'timer',role:'timer'},el('b',{},bar),label))
+  const until=Date.now()+LIMIT*1000,token=run
+  timer=setInterval(()=>{
+    if(token!==run||!ctx.options.isConnected)return clearInterval(timer)
+    const left=Math.max(0,until-Date.now())
+    bar.style.width=(left/LIMIT/10)+'%';label.textContent=Math.ceil(left/1000)+' '+say('sec')
+    if(left>0)return
+    clearInterval(timer)
+    const worst=step.options.find(o=>o.kind==='fatal')||step.options.find(o=>o.kind==='risky')||step.options[0]
+    put(ctx,coach('fatal',say('momLate'),say('momLateWhy')))
+    pickOption(worst,ctx)
+  },100)
 }
 
 const verdictIcon={safe:'shield',risky:'alert',fatal:'alert'}
