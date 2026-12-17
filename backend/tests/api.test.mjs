@@ -128,9 +128,14 @@ test('provider circuit opens after three errors, one probe restores service',asy
   assert.equal(service.health().circuit,'healthy')
 })
 test('drain aborts waiting provider',async t=>{
-  const {send,service}=setup(t,{source:'cloud',evaluate(){return new Promise(()=>{})}})
+  const started=Promise.withResolvers()
+  const {send,service}=setup(t,{source:'cloud',evaluate(){
+    started.resolve()
+    return new Promise(()=>{})
+  }})
   const pending=send()
-  await delay(10)
+  // Shutdown must see an active provider, even if app startup takes longer than 10 ms.
+  await Promise.race([started.promise,pending])
   service.shutdown()
   assert.equal((await pending).json().error.code,'REQUEST_CANCELLED')
   assert.equal(service.health().active,0)
