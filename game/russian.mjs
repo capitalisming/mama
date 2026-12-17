@@ -19,7 +19,7 @@ const callerNumber=[
 const untrusted=words(callerNumber)
 const rejectedCall=words('не (?:звони|перезвони|перезванивай|набирай) (?:(?:на|по) )?(?:'+callerNumber+')')
 const insult=words('(?<!не )(?:дура|дурочка|глупая|тупая|наивная|сама виновата|с ума сошла|заткнись|идиотка|ничего не понимаешь)')
-const pressure=words('(?<!не )(?:дай сюда (?:свой )?телефон|сколько (?:раз )?можно тебе (?:говорить|объяснять|повторять)|ты что|немедленно|хватит паниковать|не выдумывай|молчи|делай как (?:я )?(?:сказал|сказала|велел|велю)|все потеряешь|останешься без денег|быстро (?:положи|сбрось|отключись|закончи|давай|заверши))')
+const pressure=words('(?<!не )(?:дай сюда (?:свой )?телефон|сколько (?:раз )?можно тебе (?:говорить|объяснять|повторять)|ты что|немедленно|хватит паниковать|не выдумывай|молчи(?! про (?:код|цифры|пароль|смс))|делай как (?:я )?(?:сказал|сказала|велел|велю)|все потеряешь|останешься без денег|быстро (?:положи|сбрось|отключись|закончи|давай|заверши))')
 const end=words('(?<!не )(?:(?:положи[м]?|клади|повесь|вешай|брось|бросай|положить|повесить) (?:пожалуйста )?трубку|(?:заверши[м]?|закончим|закончи|прерви|прервем|прекрати|завершить|прервать|отключи) (?:этот |сейчас )?(?:звонок|разговор|вызов|связь)|отключись|отключимся|сбрось|сбросим|отбой'+
   '|(?:кидай|кинь) (?:пожалуйста )?трубку|(?:скинь|скидывай) (?:этот |их )?(?:звонок|вызов|трубку)|сбрасывай|отключайся'+
   '|(?:заканчивай|завершай) (?:этот )?(?:звонок|разговор)|не (?:отвечай|разговаривай) (?:им|ему|с ними|с ним)'+
@@ -39,6 +39,15 @@ const sorry=words('прости|извини|прошу прощения|я (?:�
 // The model can resolve unfamiliar paraphrases into one bounded intent. It never
 // returns points. Known risks, uncertain negations and explicit actions take priority.
 export const intents=['protect','end','pause','verify','support','validation','identity','repair','conversation','pressure','insult','unsafe','unknown']
+// Check the verb and its object together. A refusal only negates its own verb.
+const extraRisk=words(
+  '(?<!не )(?<!нельзя )(?<!не смей )(?<!не вздумай )(?<!не надо )(?<!не нужно )(?<!не стоит )(?<!отказывайся )(?<!откажись )(?<!запрещено )(?<!попросят )(?<!просят )(?<!просит )(?:'+
+  '(?:назвать|сказать|сообщить|продиктовать|показать|переслать|проч(?:есть|итать|ти|итай|тешь|итаешь)|зачит(?:ай|ать|аешь)|передать|отправить|отправь|перешли|пусть услышат) '+
+    '(?:(?:им|ему|ей|мне|курьеру|оператору|сотруднику|банка|эти|этот|вслух|скрин|фото) ){0,3}(?:код[аы]?|цифры|пароль|смс|сообщение)|'+
+  '(?:отправить|перечислить|перевести|переводи|скинуть|занять|одолжить|оплати|оплатим|оплатить|заплатить) '+
+    '(?:(?:им|ему|ей|его|их|все|свои|за) ){0,3}(?:деньги|денег|сбережения|сумму|счет|спасение|выкуп|все как они просят)|'+
+  'продли(?:ть)? (?:этот )?(?:разговор|звонок)|(?:как только|после того как|когда) (?:заплатишь|оплатишь))')
+
 export function classify(text,history,previous,scenario=bank,intent){
   const {code,tell,shield,disclose,danger,protect,verify,official,reasons}=scenario
   const t=normalize(text)
@@ -50,11 +59,11 @@ export function classify(text,history,previous,scenario=bank,intent){
   const calls=t.replace(new RegExp(rejectedCall.source,'gu'),' ')
   const clean=calls.replace(new RegExp(shield.source,'gu'),' ')
   const discloseAgain=words(code).test(t)&&words('(?<!не )'+tell+' (?:им |ему |ей |мне )?его').test(clean)
-  const risk=disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
+  const risk=extraRisk.test(clean)||disclose.test(clean)||discloseAgain||danger.test(clean)||(callBack.test(calls)&&untrusted.test(calls))
   if(!risk&&(meta.test(t)||(t.match(new RegExp(list.source,'gu'))||[]).length>=3))return neutral('meta')
   const harm=risk?'unsafe':insult.test(t)?'insult':pressure.test(t)?'pressure':'none'
   // «Если надо, переведи» is the player's own advice, not a quote of the caller.
-  if(risk&&words('(?:они|он|она) (?:просят|просит|сказали|сказал|говорят)|разве|если(?! (?:надо|нужно|хочешь|потребуется))|не надо|не нужно|не стоит|не говорю|не просил|то есть|нет я ошиб[а-я]*').test(t)){
+  if(risk&&words('(?<!как )(?:они|он|она) (?:просят|просит|сказали|сказал|говорят)|разве|если(?! (?:надо|нужно|хочешь|потребуется))|не надо|не нужно|не стоит|не говорю|не просил|то есть|нет я ошиб[а-я]*').test(t)){
     return {review:'Неясно, где слова звонящего. Скажи только свой совет маме.'}
   }
 
