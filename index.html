@@ -514,10 +514,11 @@ public-invite .poster::backdrop{background:var(--bg)}
 #preflight #probe{font-size:16px}
 .call .meter .row:first-child{flex-wrap:wrap;gap:5px 12px}
 .call .meter .row:first-child .num{min-width:0}
-.call .meter .row:first-child .delta{font-size:15px;letter-spacing:0;white-space:normal}
+.call .meter .row:first-child .delta{font-size:20px;letter-spacing:0;white-space:normal}
 .call .meter .bar{background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
 .call .meter .goalText{font-size:15px;color:var(--sub);text-align:left}
-.call .meter>small[role=status]{text-align:left;color:var(--sub)}
+.trustNote{margin-top:4px;font-size:var(--secondary,14px);line-height:1.35;color:var(--muted);text-align:left;text-wrap:balance}
+.call .meter>small[role=status]{font-size:16px;text-align:left;color:var(--sub)}
 .hintCue{max-width:32em;margin:0 auto 12px;text-wrap:balance;color:var(--sub);font-size:16px;line-height:1.4}
 #controls:has(#mic.live) .hintCue{visibility:hidden}
 @media(min-width:960px) and (min-height:600px){
@@ -527,14 +528,13 @@ public-invite .poster::backdrop{background:var(--bg)}
 @media(max-width:650px),(max-height:550px){
  .hintCue{font-size:14px;line-height:1.32;margin-bottom:8px}
  .call .meter .goalText{font-size:13px}
- .call .meter .row:first-child .delta{font-size:13px}
  .call .meter .row:first-child{font-size:14px;gap:4px 8px}
  .call .meter .row:first-child .num{font-size:26px}
  .call:has(#hintCue) .art{height:clamp(50px,11dvh,104px)}
 
 }
 @media(max-width:380px){
- .call .meter .row:first-child .delta{font-size:14px}
+ .call .meter .row:first-child:has(.delta) strong{flex:1;text-align:left}
  .call .meter .row:first-child{font-size:13px}
 }
 @media(max-height:660px) and (max-width:650px){
@@ -975,13 +975,14 @@ function begin(v){
 const diff=d=>d>0?'Доверие выросло':d<0?'Доверие снизилось':'Без изменений'
 const movement=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+' п.п.'
 const tone=d=>d>0?'good':d<0?'bad':'neutral'
+const trustNote='<div class="trustNote">Игровой показатель, не измерение психологии</div>'
 function call(line,caller=false,old=game.trust){
  const id=++epoch,n=game.history.length,last=game.history.at(-1)
  const hint=last&&!game.result&&!game.reach.possible?'До 80% уже не успеть. Попробуй помочь маме закончить звонок.':last?.focus
  const goal=game.result==='win'?(game.trust<80?'Мама положила трубку, но ей всё ещё страшно.':'Мама доверилась тебе и завершила звонок.'):
    game.result==='loss'?'Для победы нужно было <strong>80%</strong> доверия.':
    'При <strong>80%</strong> мама положит трубку.'
- show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite"><small class="'+(caller?'bad':'')+'">'+(caller?'Мошенник':'Мама')+'</small><div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div><div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
+ show('<div class="call" data-round="'+game.roundId+'" data-turn="'+n+'" data-profile="'+game.profile+'" data-speaker="'+(caller?'caller':'mother')+'" data-result="'+(game.result||'')+'"><div class="row meta"><span>Учебный звонок</span><span>Ход '+Math.min(4,n+(game.result?0:1))+' из 4</span>'+btn('quit',icon('hang')+'Завершить','link')+'</div><div class="portrait">'+art+'<h2>Мама</h2><div class="emotion">'+game.emotion+'</div>'+wave+'</div><div class="speech" aria-live="polite">'+(caller?'<small class="bad">Мошенник</small>':'')+'<div class="caption">«'+line+'»</div></div><div class="surface meter"><div class="row"><strong>Доверие мамы к тебе</strong><span class="num" aria-hidden="true">'+game.trust+'%</span>'+(last?'<small title="'+diff(last.delta)+'" class="delta '+tone(last.delta)+'" data-points="'+last.delta+'">'+movement(last.delta)+'</small>':'')+'</div>'+trustNote+'<div class="bar" role="meter" aria-label="Доверие к тебе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+game.trust+'"><i style="width:'+old+'%"></i></div><div class="goalText">'+goal+'</div>'+(hint?'<small role="status">'+safe(hint)+'</small>':'')+'</div>'+notice+'<div id="controls"></div></div>')
  $('.wave').style.color=caller?'var(--bad)':'var(--good)'
  requestAnimationFrame(()=>{if(id===epoch){$('.bar i').getBoundingClientRect();$('.bar i').style.width=game.trust+'%'}})
  $('#quit').onclick=()=>modal('Завершить звонок?','При выходе история этой тренировки исчезнет.',true)
@@ -1004,7 +1005,7 @@ function controls(value=''){
  const cue=hint?'<div class="hintCue" id="hintCue"><strong>Подсказка:</strong> '+safe(hint)+'</div>':''
 
  if(!voice){
- box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что ты скажешь маме прямо сейчас?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
+ box.innerHTML=cue+'<form><textarea rows="2" maxlength="480" required aria-label="Твоя реплика" placeholder="Что скажешь маме?"></textarea><div class="row center">'+btn('send','<span>Ответить маме</span>'+icon('send'))+'</div></form>'+btn('switch',icon('mic')+'Говорить голосом','link')
  const field=$('textarea');field.value=value
  if(cue)field.setAttribute('aria-describedby','hintCue')
  field.oninput=()=>{field.setCustomValidity('');if(window.matchMedia?.('(max-width:650px),(max-height:500px)').matches){field.style.height='auto';field.style.height=Math.min(110,field.scrollHeight)+'px'}}
@@ -1173,7 +1174,7 @@ function review(){
   <div class="tip"><strong>${/^Мам|^Давай/.test(v.tip)?'Попробуй сказать':'Что можно сделать'}</strong><p>${safe(v.tip)}</p></div></div></details>`
  }).join('')
  show(`<div class="review"><h2>Разбор разговора</h2>
- <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>
+ <div class="overview"><div class="row"><strong>Доверие мамы к тебе</strong><b>${game.trust}%</b></div>${trustNote}
  <div class="track" role="meter" aria-label="Итоговое доверие" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${game.trust}"><i style="width:${game.trust}%"></i></div>
  <div class="row"><small>В начале 30%</small><small>${game.result==='win'&&game.trust>=80?'Цель достигнута':'Цель 80%'}</small></div></div>
  <p>${safe(insights)}</p><div class="tip"><strong>В следующий раз</strong><p>${safe(next)}</p></div>
