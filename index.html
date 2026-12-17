@@ -1108,7 +1108,8 @@ function home(){
  reset()
  voice=false
  show(art+'<h1>Мам, положи трубку</h1><p class="lead">Маме звонит мошенник. У тебя четыре хода, чтобы <strong>убедить её положить трубку</strong>.</p>'+
-   btn('start',icon('phone')+'Начать тренировку'))
+   btn('start',icon('phone')+'Начать тренировку')+
+   '<p class="hint"><a class="link" id="chatTrainer" href="./chat.html?lang='+(kyrgyz?'ky':'ru')+'">'+icon('text')+'Текстовый тренажёр: переписка с мошенником</a></p>')
  $('#start').onclick=prepare
 }
 async function devices(){
