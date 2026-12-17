@@ -1,5 +1,6 @@
 import {bank} from './scenarios/bank.mjs'
 import {base,check,start,step,reach,bitOf,move} from './engine.mjs'
+import {bridge} from './kyrgyz.mjs'
 import {classify,normalize} from './russian.mjs'
 
 export const config=check(base)
@@ -71,9 +72,9 @@ function reaction(previous,history,turn,scenario){
   return choose('care','heard')
 }
 
-function feedback(previous,turn,scenario){
+function feedback(previous,turn,scenario,said=turn.text){
   const {tips}=scenario
-  const app=scenario.rejectApp.test(normalize(turn.text))
+  const app=scenario.rejectApp.test(normalize(said))
   const protection=app?'отказ от установки приложения':scenario.protection
   const describe=key=>key==='protect'?protection:descriptions[key]
   const {x,state,score:b,tags,kind}=turn
@@ -118,7 +119,7 @@ function feedback(previous,turn,scenario){
 }
 
 export function summarize(history,{tips}=bank){
-  const best=history.reduce((a,b)=>b.delta>(a?.delta??0)?b:a,null)
+  const best=history.reduce((a,b)=>b.x.harm==='none'&&b.delta>(a?.delta??0)?b:a,null)
   const issue=['unsafe','insult','pressure'].map(k=>history.find(t=>t.x.harm===k)).find(Boolean)
     ||history.find(t=>t.x.repeat)||history.find(t=>!t.delta)
   // A lost round had no turning point; announcing one would contradict the outcome.
@@ -134,7 +135,9 @@ export function summarize(history,{tips}=bank){
 }
 
 // One instance per round. No timers, microphone or storage inside the game.
-export function createRound(roundId,lines,scenario=bank,live=false){
+export function createRound(roundId,lines,scenario=bank,options=false){
+  const live=options===true
+  const parse=options?.lang==='ky'?bridge:text=>text
   const captions=new Map(lines.map(([id,caption])=>[id,caption]))
   const history=[]
   let state=start(),pending=null
@@ -157,7 +160,7 @@ export function createRound(roundId,lines,scenario=bank,live=false){
     return 'READY'
   }
   function needsMeaning(input){
-    return pending?.requestId===input.requestId&&classify(input.text,history,state,scenario).askModel===true
+    return pending?.requestId===input.requestId&&classify(parse(input.text),history,state,scenario).askModel===true
   }
   function setReply(requestId,reply,opening=false){
     const turn=history.at(-1)
@@ -175,7 +178,8 @@ export function createRound(roundId,lines,scenario=bank,live=false){
     const accepted=pending
     pending=null
     if(failed)return {status:'RETRY'}
-    const labels=classify(accepted.text,history,state,scenario,intent)
+    const said=parse(accepted.text)
+    const labels=classify(said,history,state,scenario,intent)
     if(labels.review&&intent!==undefined&&labels.askModel)return {status:'REVIEW',message:labels.review}
     // An utterance the rules cannot use still costs the turn: mama tries to get back to the call.
     const offtopic=labels.review
@@ -186,7 +190,7 @@ export function createRound(roundId,lines,scenario=bank,live=false){
     turn.lineId=offtopic&&outcome.state.out==='open'?'lost':reaction(state,history,turn,scenario)
     turn.reply=live?'':captions.get(turn.lineId)
     if(!live&&!turn.reply)return {status:'RETRY'}
-    Object.assign(turn,feedback(state,turn,scenario))
+    Object.assign(turn,feedback(state,turn,scenario,said))
     if(offtopic)Object.assign(turn,{focus:'Не по теме',
       why:offtopic.replace(' Ход ещё не сделан.','')+' Ход потрачен, доверие не изменилось.'})
     // Nothing visible is changed until all fields (including caption) are ready.
@@ -198,7 +202,7 @@ export function createRound(roundId,lines,scenario=bank,live=false){
   // (or a dangerous one) can be shown for checking before it costs the turn.
   function doubtful(text){
     if(typeof text!=='string'||!text.trim()||state.out!=='open')return false
-    const labels=classify(text,history,state,scenario)
+    const labels=classify(parse(text),history,state,scenario)
     return !!labels.review||labels.x.harm==='unsafe'
   }
   return {begin,finish,read,doubtful,needsMeaning,setReply}

@@ -1,145 +1,96 @@
 --- index.html
 +++ index.html
-@@ -718,5 +718,5 @@
- $('#help').title='Как играть'
- $('#help').onclick=()=>modal('Как играть','Представь, что ты рядом с мамой. Ответь голосом или напиши, что скажешь ей. В начале мама доверяет тебе на 30%. Набери 80% за четыре хода. После звонка можно разобрать каждую фразу. Попробуй поддержать маму и предложить конкретный безопасный шаг. Локальные правила учитывают контекст и повторы, но могут ошибаться. Ответы мамы записаны заранее, интонация не оценивается.')
--let rules,round,sequence=0,request=0,previousResult=null
-+let makeEvaluator,evaluator,analysisMode,rules,round,sequence=0,request=0,previousResult=null
- let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
- function fail(name){if(fault===name){fault=null;return true}return false}
-@@ -734,4 +734,5 @@
+@@ -1028,2 +1028,3 @@
  }
- function reset(){
-+ evaluator?.cancel()
-  epoch++
-  preflightEvents?.abort()
-@@ -767,5 +768,5 @@
-    track:{sampleRate,channelCount,echoCancellation,noiseSuppression,autoGainControl},
++let evaluator,analysisMode,makeEvaluator
+ let bankScenario,pickScenario,scenario,lastScenarioId,rules,round,sequence=0,request=0,previousResult=null
+@@ -1079,3 +1080,3 @@
     context:ctx?.state,rate:ctx?.sampleRate,format:'mono float32 · 40 ms',signal:inputLevel.toFixed(2),
--   engine:'local rules '+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
-+   engine:(game.history.at(-1)?.source||analysisMode||'offline')+' / '+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
+-   engine:(localAI?'local dialogue ':'local rules ')+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
++   engine:(localAI?'local dialogue ':(game.history.at(-1)?.source||analysisMode)+' / ')+rules.config.version,turn:Math.min(4,game.history.length+1),latest:audio.rows.at(-1),stats:statistics(audio.rows)}
  }
- if(diagnostics){
-@@ -811,4 +812,7 @@
- function prepare(){
+@@ -1098,3 +1099,7 @@
   reset()
-+ analysisMode='__TURN_MODE__'
+- scenario=localAI?bankScenario:pickScenario(lastScenarioId)
++ evaluator?.cancel()
++ analysisMode=kyrgyz||localAI?'offline':'__TURN_MODE__'
 + if(analysisMode==='cloud'&&!confirm('Разрешить на этот раунд передачу текста реплик и состояния игры в OpenAI для оценки? Не называй реальные данные. Отмена оставит локальную оценку.'))analysisMode='offline'
 + evaluator=makeEvaluator(analysisMode)
-  show('<div class="stack" id="preflight"><h2>Проверим звук?</h2><p id="privacy"></p>'+wave+
-  '<div role="status" id="check">Микрофон выключен</div>'+btn('test',icon('mic')+'Проверить микрофон')+
-@@ -824,5 +828,5 @@
-  let heard=0, ready=false
-  mode='vosk';micDevice=''
-- const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Речь распознаётся на устройстве. Первая загрузка около 52 МБ.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
-+ const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Речь распознаётся на устройстве. Первая загрузка около 52 МБ.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты. '+({cloud:'Текст реплик анализирует OpenAI.',mock:'Используется тестовый анализ без облака.',offline:'Оценка на устройстве.'})[analysisMode]
++ scenario=localAI||analysisMode!=='offline'?bankScenario:pickScenario(lastScenarioId)
+  audio.player.scenario=scenario
+@@ -1154,3 +1159,3 @@
+  const probe=$('#probe')
+- const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
++ const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'+(analysisMode==='cloud'?' Текст получает OpenAI.':'')
   privacy()
-  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
-@@ -932,5 +936,5 @@
-  }
+@@ -1375,3 +1380,3 @@
   return}
-- box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
-+ box.innerHTML=btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?(analysisMode==='cloud'?'Звук остаётся на устройстве. Текст получает OpenAI.':'Речь остаётся на устройстве.'):'Распознавание может использовать сервис браузера.')+'</small>'
+- box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
++ box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?(analysisMode==='cloud'?'Звук остаётся на устройстве. Текст получает OpenAI.':'Речь остаётся на устройстве.'):'Распознавание может использовать сервис браузера.')+'</small>'
   const b=$('#mic'),status=$('#status')
-  $('.wave').style.color='var(--audio)'
-@@ -967,5 +971,5 @@
-      $('#switch').textContent='Записать заново'
-      note('Проверь, правильно ли записана фраза. Ход ещё не сделан.')
+@@ -1426,3 +1431,3 @@
+      }
 -   }else submit(text)
 +   }else submit(text,true)
   })
-  function start(){
-@@ -1012,5 +1016,5 @@
- window.addEventListener('pagehide',reset)
+@@ -1471,3 +1476,3 @@
  window.addEventListener('pageshow',e=>{if(e.persisted){intro();modal('Тренировка прервана','Начни заново. Предыдущие реплики не сохранены.')}})
 -function submit(raw){
 +function submit(raw,fromMic=false){
   const text=raw.trim()
-  if(!text)return note('Добавь реплику, чтобы сделать ход.')
-@@ -1023,10 +1027,18 @@
-  $('#controls').innerHTML='<div role="status">Мама обдумывает ответ…</div>'
-  const slow=fail('slow')
-- setTimeout(()=>{
-+ setTimeout(async()=>{
-    if(id!==epoch)return
-    audio.mark('ai_request_started')
+@@ -1493,4 +1498,11 @@
     let answer
--   try{answer=round.finish(input,slow||fail('network')||fail('reply'))}
+-   try{answer=round.finish(input,failed,meaning?.intent)}
 -   catch{answer={status:'RETRY'}}
 +   try{
-+     const failed=slow||fail('network')||fail('reply')
-+     const choice=failed?undefined:await evaluator.evaluate(input,game,fromMic)
++     const choice=failed||analysisMode==='offline'?undefined:await evaluator.evaluate(input,game,fromMic)
 +     if(id!==epoch)return
-+     answer=round.finish(input,failed,choice)
++     answer=round.finish(input,failed,meaning?.intent??choice)
 +   }catch{
 +     if(id!==epoch)return
 +     round.finish(input,true)
 +     answer={status:'RETRY'}
 +   }
     if(answer.status==='STALE')return
-    if(answer.status!=='COMMITTED'){
-@@ -1146,4 +1158,6 @@
- <script type="module">
- import * as gameRules from './game/round.mjs'
+@@ -1641,2 +1653,4 @@
+ translateUI=tr
 +import {createEvaluator} from './client.mjs'
 +makeEvaluator=createEvaluator
  rules=gameRules
- intro()
 --- game/round.mjs
 +++ game/round.mjs
-@@ -1,2 +1,2 @@
- import {base,check,start,step,reach,bitOf} from './engine.mjs'
--import {classify} from './russian.mjs'
-+import {classify,projectEvaluation} from './russian.mjs'
-@@ -131,10 +131,13 @@
-     return 'READY'
-   }
--  function finish(input,failed=false){
-+  function finish(input,failed=false,choice){
-     if(!pending||Object.keys(pending).some(k=>pending[k]!==input[k]))return {status:'STALE'}
-     const accepted=pending
-     pending=null
-     if(failed)return {status:'RETRY'}
--    const labels=classify(accepted.text,history,state)
-+    const local=classify(accepted.text,history,state)
-+    // Preserve local safety and meta-command decisions even if the model misses them.
-+    const use=choice?.evaluation && local.kind!=='meta' && (!local.x||local.x.harm==='none')
+@@ -3,2 +3,2 @@
+ import {bridge} from './kyrgyz.mjs'
+-import {classify,normalize} from './russian.mjs'
++import {classify,normalize,projectEvaluation} from './russian.mjs'
+@@ -181,3 +181,8 @@
+     const said=parse(accepted.text)
+-    const labels=classify(said,history,state,scenario,intent)
++    const choice=typeof intent==='object'?intent:undefined
++    if(choice)intent=undefined
++    const local=classify(said,history,state,scenario,intent)
++    const use=choice?.evaluation&&scenario.id==='bank'&&local.kind!=='meta'&&
++      (local.x?.harm==='none'||local.askModel===true)
 +    const labels=use?projectEvaluation(accepted.text,history,state,choice.evaluation):local
-     if(labels.review){
-       clarifications++
-@@ -144,4 +147,6 @@
-     const outcome=step(state,labels.x)
-     const turn={...accepted,...labels,...outcome,trust:outcome.state.t,delta:outcome.score.delta}
+     if(labels.review&&intent!==undefined&&labels.askModel)return {status:'REVIEW',message:labels.review}
+@@ -188,2 +193,4 @@
+       ...outcome,trust:outcome.state.t,delta:outcome.score.delta}
 +    turn.source=use?choice.source:'offline'
 +    if(use)turn.analysisId=choice.turnId
-     turn.lineId=reaction(state,history,turn)
-     turn.reply=captions.get(turn.lineId)
+     // Mama keeps returning to the call; «Я поняла…» would sound like she heard advice.
 --- game/russian.mjs
 +++ game/russian.mjs
-@@ -80,5 +80,5 @@
-   if(contact.test(t)&&(official.test(t)||(self.test(t)&&bank.test(t))))found.push('verify')
-   if(pause.test(t))found.push('pause')
--  const action=found.find(k=>!(previous.mask&bitOf(k)))||found[0]||'none'
-+  const action=selectAction(found,previous)
-   const care=empathy.test(t)?2:support.test(t)?1:0
-   const reason=reasons.find(([,pattern])=>pattern.test(t))?.[0]
-@@ -98,2 +98,19 @@
-+  return project(t,history,found,action,care,reason,repair,source,harm)
+@@ -117,1 +117,13 @@
++  return project(t,history,previous,found,action,care,reason,repair,source,harm,mine)
 +}
 +
 +export function projectEvaluation(text,history,previous,e){
 +  const found=['end','protect','verify','pause'].filter(k=>e[k])
-+  const action=selectAction(found,previous)
-+  const repair=previous.conflict&&e.apology&&e.harm==='none'
-+  return project(normalize(text),history,found,action,e.care,e.reason==='none'?undefined:e.reason,
-+    repair,e.official&&action==='verify',e.harm)
++  const action=found.find(k=>!(previous.mask&bitOf(k)))||found[0]||'none'
++  return project(normalize(text),history,previous,found,action,e.care,e.reason==='none'?undefined:e.reason,
++    previous.conflict&&e.apology&&e.harm==='none',e.official&&action==='verify',e.harm,false)
 +}
 +
-+function selectAction(found,previous){
-+  return found.find(k=>!(previous.mask&bitOf(k)))||found[0]||'none'
-+}
-+
-+function project(t,history,found,action,care,reason,repair,source,harm){
++function project(t,history,previous,found,action,care,reason,repair,source,harm,mine){
 +  const tags={}
    // A paraphrase or reordered list of the SAME suggestions is not a new move.
-   // Keep the whole action set in the key, even though only one action earns points.
