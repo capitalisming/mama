@@ -18,11 +18,10 @@
 + evaluator=makeEvaluator(analysisMode)
 + scenario=localAI||analysisMode!=='offline'?bankScenario:pickScenario(lastScenarioId)
   audio.player.scenario=scenario
-@@ -1154,3 +1159,3 @@
-  const probe=$('#probe')
-- const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
-+ const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'+(analysisMode==='cloud'?' Текст получает OpenAI.':'')
-  privacy()
+@@ -1144,2 +1149,3 @@
+  '<div id="probe" hidden>'+wave+'<div role="status" id="check"></div></div>'+
+  btn('type',icon('text')+'Написать своими словами','')+
++ (analysisMode==='cloud'?'<small>Текст реплик получает OpenAI. Не называй реальные коды и данные карты.</small>':'')+
 @@ -1375,3 +1380,3 @@
   return}
 - box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
