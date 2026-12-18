@@ -1,4 +1,4 @@
-// Acceptance test: one-tap "Ответить голосом", no help button, no preflight copy.
+// Acceptance test: one-tap "Ответить голосом", header help button, no preflight copy.
 // Run: NODE_PATH=../node_modules node tests/voice-start.cjs  (PASS/FAIL lines, exit 1 on any FAIL)
 const {chromium}=require('playwright-core')
 const serve=require('./server.cjs')
@@ -39,12 +39,24 @@ const shown=async(p,s)=>await p.locator(s).count()>0&&await p.locator(s).first()
     return p
   }
   try {
-    for(const w of [390,1280])await check('1 no help button / "Как играть" on start screen '+w,async()=>{
+    // User decision (reversed): «Ладно верни как играть, а то по началу инутивно не понятно будет.
+    // Все хочу сделать минимализм» -> exactly one #help button in the header, opening a "Как играть" dialog.
+    for(const w of [390,1280])await check('1 header has one #help "Как играть" button that opens and closes a help dialog '+w,async()=>{
       const p=await open('',w)
-      const help=await p.locator('#help').count()
-      const text=await p.evaluate(visible)
+      const n=await p.locator('#help').count()
+      const inHeader=await p.locator('header #help').count()
+      const label=n?await p.locator('#help').first().getAttribute('aria-label'):''
+      const vis=await shown(p,'#help')
+      await p.click('#help')
+      const dlg=p.locator('dialog[open]')
+      await dlg.waitFor({state:'visible'})
+      const title=await dlg.locator('h2').first().innerText()
+      const body=await dlg.innerText()
+      await p.click('dialog[open] #close')
+      const closed=await p.locator('dialog[open]').count()===0
       await p.close()
-      return {ok:help===0&&!/Как играть/i.test(text),detail:'#help count='+help+' text has phrase='+/Как играть/i.test(text)}
+      return {ok:n===1&&inHeader===1&&vis&&label==='Как играть'&&/Как играть/i.test(title)&&body.length>title.length+20&&closed,
+        detail:'#help='+n+' inHeader='+inHeader+' visible='+vis+' label="'+label+'" title="'+title+'" closed='+closed}
     })
 
     await check('2 choice screen: #test "Ответить голосом", #type visible, no preflight copy',async()=>{
@@ -54,7 +66,7 @@ const shown=async(p,s)=>await p.locator(s).count()>0&&await p.locator(s).first()
       const t=await shown(p,'#test')?await p.innerText('#test'):''
       const text=await p.evaluate(visible)
       const found=BANNED.filter(s=>text.includes(s))
-      const ok=/Ответить голосом/.test(t)&&await shown(p,'#type')&&!found.length&&!/Как играть/i.test(text)
+      const ok=/Ответить голосом/.test(t)&&await shown(p,'#type')&&!found.length
       await p.close()
       return {ok,detail:'test="'+t+'" banned found='+JSON.stringify(found)}
     })

@@ -39,6 +39,7 @@ p{max-width:540px;margin:0 auto 20px;color:var(--sub);text-wrap:pretty}.lead{fon
 @media(max-width:360px){header{padding-inline:10px}.brand{max-width:144px;line-height:1.2}.wave{gap:2px}.call .meta,.call .link{font-size:12px}.meter .num{font-size:20px}.call small{font-size:12px}.meter .row{gap:4px}.call .art{height:62px}.lead{font-size:16px}.call .caption{font-size:17px}.call .row{gap:4px}.hint{font-size:12px}}
 @media(max-height:800px){body:has(.call) footer{display:none}.call .art{height:12vh}.call .meter{margin-block:6px}.call .caption{min-height:0}}
 footer{justify-content:flex-end}
+#help svg{width:24px;height:24px}
 main:has(#review) .art{height:clamp(238px,37dvh,425px);margin-bottom:18px}
 main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 .review{max-width:640px;margin:auto;text-align:left}
@@ -282,6 +283,7 @@ header .tools .icon:focus-visible{outline-offset:0}
 header .tools .icon + .icon:before{content:"";position:absolute;left:-1.5px;width:1px;height:16px;top:14px;background:var(--line)}
 header .tools .icon svg.ph{display:block;width:24px;height:24px;stroke:none}
 header .tools #theme svg.ph{width:26px;height:26px}
+header .tools #help svg.ph{width:25px;height:25px}
 header .tools .icon svg.ph{color:#000;opacity:.83;transition:opacity .16s ease}
 [data-theme=dark] header .tools .icon svg.ph{color:#fff}
 header .tools .icon:is(:hover,:focus-visible) svg.ph{opacity:1}
@@ -746,7 +748,7 @@ header .tools #lang{grid-template-columns:1fr 1fr;gap:0;width:88px;padding:0 6px
 </style>
 <script type="module" src="./ui/call.js"></script>
 <script type="module" src="./ui/invite.js"></script>
-<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="lang"><span>RU</span><span>KG</span></button></div></header>
+<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="lang"><span>RU</span><span>KG</span></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
 <div id="trustUpdate" class="visuallyHidden" role="status" aria-atomic="true"></div>
 <template id="publicInvite">
@@ -979,6 +981,9 @@ window.addEventListener('resize',draw)
 function show(markup){main.innerHTML='<section>'+markup+'</section>';draw();main.focus({preventScroll:true});scrollTo(0,0)}
 function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
+$('#help').innerHTML=icon('help')
+$('#help').title='Как играть'
+$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
