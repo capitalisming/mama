@@ -1,5 +1,5 @@
 // Acceptance test: voice race conditions. (1) settings/visibility change while vosk.js is still loading must not
-// start a second model load, (2) the in-call fallback keeps typing available, (3) a failed fallback lands in text mode.
+// start a second model load, (2) the in-call fallback keeps typing available, (3) a failed fallback never drops the player to text by itself.
 // Run: NODE_PATH=../node_modules node tests/voice-race.cjs  (PASS/FAIL lines, exit 1 on any FAIL)
 const {chromium}=require('playwright-core')
 const serve=require('./server.cjs')
@@ -47,9 +47,9 @@ const MODEL=/ru-0\.22\.tar\.gz/
     return p
   }
   const local=p=>p.evaluate(()=>({loading:!!audio.local.loading,model:!!audio.local.model,ready:!!audio.local.model?.ready}))
-  const holdMic=async(p,ms)=>{
-    const b=await p.locator('#mic').boundingBox()
-    await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down()
+  // User decision (18.12): tap-to-talk only. A tap starts recording; the caller taps again to stop.
+  const tapMic=async(p,ms)=>{
+    await p.click('#mic')
     await p.waitForTimeout(ms)
   }
   // From the choice screen into the first voice turn.
@@ -65,7 +65,7 @@ const MODEL=/ru-0\.22\.tar\.gz/
   const failFirstPress=async p=>{
     await p.click('#start');await p.waitForSelector('#test')
     await intoCall(p)
-    await holdMic(p,600);await p.mouse.up()
+    await tapMic(p,600)   // the broken API errors right after the tap, so no second tap is needed
   }
   const race=(name,act)=>check('1 '+name+' while vosk.js loads: one model request, loading cleared, model survives, voice call works',async()=>{
     const p=await open(withoutBrowserApi,{voskDelay:1500})
@@ -79,9 +79,9 @@ const MODEL=/ru-0\.22\.tar\.gz/
     let live=false,started=false
     try{
       await intoCall(p);started=true
-      await holdMic(p,700)
+      await tapMic(p,700)
       live=await p.locator('#mic.live').count()>0
-      await p.mouse.up()
+      await p.click('#mic')
     }catch{}
     await p.close()
     return {ok:n65===1&&s15.ready&&!s15.loading&&s65.ready&&!s65.loading&&started&&live,detail:JSON.stringify({requests15:n15,requests65:n65,at15:s15,at65:s65,callStarted:started,micLive:live})}
@@ -101,19 +101,18 @@ const MODEL=/ru-0\.22\.tar\.gz/
         await p.close()
         return {ok:sw===true&&/пис|текст/i.test(note),detail:JSON.stringify({switchEnabled:sw,note})}
       }),
-      check('3 fallback model load fails: player lands in text mode, not on a dead mic',async()=>{
+      // User decision (18.12): «если я не ответил голосом, не значит что надо в текстовый вариант перекидывать» —
+      // a failed fallback model load keeps the player on #mic with a note; no automatic switch to text.
+      check('3 fallback model load fails: player stays on #mic with a note, not switched to text',async()=>{
         const p=await open(brokenApi,{abortModel:true})
         await failFirstPress(p)
-        let text=false
-        const t0=Date.now()
-        while(!text&&Date.now()-t0<15000){
-          await p.waitForTimeout(300)
-          text=await p.locator('textarea').first().isVisible().catch(()=>false)
-        }
-        const voice=await p.evaluate(()=>voice)
+        await p.waitForTimeout(8000)
         const mic=await p.locator('#mic').count()
+        const text=await p.locator('textarea').first().isVisible().catch(()=>false)
+        const voice=await p.evaluate(()=>voice)
+        const note=((await p.locator('#notice').textContent().catch(()=>''))||'').trim()
         await p.close()
-        return {ok:text&&voice===false,detail:JSON.stringify({textareaVisible:text,voice,micButtons:mic})}
+        return {ok:mic===1&&!text&&voice===true&&note.length>0,detail:JSON.stringify({micButtons:mic,textareaVisible:text,voice,note})}
       })
     ])
   } finally { await browser.close(); server.close() }

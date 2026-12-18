@@ -38,7 +38,7 @@ const serve=require('./server.cjs')
   await click('test');await click('next')
   await p.waitForSelector('#mic')
   assert.equal(await p.evaluate(()=>confirmAll),false)
-  await click('toggle')
+  // User decision (18.12): no hold mode, so there is no #toggle to click; #mic is tap-to-talk already.
  }
  async function speak(text){
   await click('mic')

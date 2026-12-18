@@ -184,7 +184,7 @@ button svg{width:20px;height:20px}
  #send{min-height:46px;height:46px;width:46px;padding:0;gap:0;border-radius:15px}
  #send span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  #send svg{width:23px;height:23px}
- #switch,#toggle{font-size:15px;gap:7px;line-height:1.2;text-decoration:none}
+ #switch{font-size:15px;gap:7px;line-height:1.2;text-decoration:none}
  #controls #mic{width:78px;height:78px}
  #controls small{display:block;font-size:12px;line-height:1.3}
  #status{font-size:16px;font-weight:500}
@@ -212,7 +212,7 @@ button svg{width:20px;height:20px}
  .call .meta{font-size:12px}
  .call .meter{padding:10px 11px}
  .call small{font-size:12px}
- #toggle,#switch{font-size:14px}
+ #switch{font-size:14px}
  .meter .row:first-child small{width:100%;text-align:left}
 }
 @media(max-width:650px) and (max-height:720px){
@@ -243,7 +243,7 @@ button svg{width:20px;height:20px}
  #controls:has(#mic) .row{gap:2px}
  .call:has(#mic) .wave{height:14px}
  #controls small{font-size:11px}
- #switch,#toggle{padding-inline:5px;font-size:13px}
+ #switch{padding-inline:5px;font-size:13px}
  .familyBox .routes{gap:6px}
  .familyBox .routes button{font-size:13px}
 }
@@ -629,7 +629,7 @@ body:has(.session) footer{display:none}
 .session[data-result=""] .meter .goalText{width:fit-content;position:relative;left:80%;transform:translateX(-50%)}
 .session .meter small[role=status]{margin-top:-15px;max-width:64%;font-weight:500;text-wrap:pretty}
 .session:not([data-result=""]) .meter small[role=status]{margin-top:3px;max-width:none}
-.session #controls>.primary{width:100%;min-height:52px}
+.session #controls>.primary:not(#mic){width:100%;min-height:52px}
 .session #controls>div[role=status]:not(#status){padding:15px 4px;color:var(--sub)}
 .session .sent{max-width:92%;width:fit-content;margin:0 0 0 auto;padding:12px 16px;border-radius:16px 16px 4px 16px;color:var(--ink);background:color-mix(in srgb,var(--audio) 11%,var(--bg));overflow-wrap:anywhere;text-align:left;max-height:5.8em;overflow:auto}
 .session .sent:before{content:"Ты";display:block;font-weight:600;font-size:.83em;color:var(--audio)}
@@ -983,7 +983,7 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание · сервис браузера, без него — Vosk на устройстве.</small>')
+$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Нажми на микрофон, говори и нажми ещё раз. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание · сервис браузера, без него — Vosk на устройстве.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
@@ -1027,7 +1027,7 @@ async function modelRequest(kind,data,id){
  }catch{}finally{clearTimeout(timer);if(generation===active)generation=null}
 }
 let bankScenario,pickScenario,scenario,lastScenarioId,rules,round,sequence=0,request=0,previousResult=null
-let game,sound=true,voice=false,toggle=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
+let game,sound=true,voice=false,epoch=0,fault=new URLSearchParams(location.search).get('fault')
 function fail(name){if(fault===name){fault=null;return true}return false}
 function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el.title=sound?'Выключить звук':'Включить звук';el.setAttribute('aria-label',el.title)}
 soundIcon()
@@ -1349,7 +1349,7 @@ function controls(value=''){
    if(!field.isConnected)return
    if(!field.value.trim()){field.setCustomValidity('Напиши, что хочешь сказать маме.');field.reportValidity();return}
    if(audio.phase==='initializing')audio.dropMic()
-   if(audio.node)voice=true
+   if(audio.node||field.dataset.voice)voice=true
    submit(field.value)
  }
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
@@ -1370,18 +1370,16 @@ function controls(value=''){
    note('');voice=true;controls(field.value)
  }
  return}
- box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('toggle',toggle?'Удерживать':'Без удержания','link')+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
+ box.innerHTML=cue+btn('mic',icon('mic'))+'<div id="status" role="status"></div><div class="row center">'+btn('switch',icon('text')+'Написать','link')+'</div><small>'+(mode==='vosk'?'Речь остаётся на устройстве.':'Распознавание может использовать сервис браузера.')+'</small>'
  const b=$('#mic'),status=$('#status')
  if(cue)b.setAttribute('aria-describedby','hintCue')
- let pointer,key
  function label(t){status.textContent=t;b.setAttribute('aria-label',t)}
  function idle(){
    turnPhase('turn')
-   pointer=key=undefined
    clearLevel()
    b.classList.remove('live');b.innerHTML=icon('mic')
-   $('#toggle').disabled=$('#switch').disabled=false
-   label(toggle?'Нажми и говори':'Зажми и говори')
+   $('#switch').disabled=false
+   label('Нажми и говори')
  }
  idle()
  const controller=new AbortController()
@@ -1392,21 +1390,21 @@ function controls(value=''){
  on('recording:started',()=>{
    turnPhase('recording')
    b.classList.add('live');b.innerHTML=icon('stop')
-   label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь')
+   label('Нажми, чтобы закончить')
  })
  on('recording:stopped',()=>{turnPhase('decoding');clearLevel();b.classList.remove('live');label('Распознаём речь…')})
  on('voice:error',({code})=>{
    // Brave/Opera expose the browser API but cannot use it: switch to the local model inside the call and remember it.
    if(audio.provider==='browser'&&(code==='NETWORK_OFFLINE'||code==='STT_UNAVAILABLE')){
-     // The mic waits for the local model; writing stays available, and a failed load leaves the player in text.
+     // The mic waits for the local model; writing stays available, and a failed load keeps the mic with a note.
      mode='vosk';sttChoice(mode)
      idle();b.disabled=true
      const loadingNote='Распознавание браузера недоступно. Включаем распознавание на устройстве… Можно ответить текстом.'
      note(loadingNote)
-     audio.prepare('vosk',micDevice).then(()=>{if(!b.isConnected)return;b.disabled=false;idle();note('Готово. Зажми микрофон и говори.')},
+     audio.prepare('vosk',micDevice).then(()=>{if(!b.isConnected)return;b.disabled=false;idle();note('Готово. Нажми на микрофон и говори.')},
        e=>{
          if(!b.isConnected||e.message==='OPERATION_CANCELLED'){if($('#notice')?.textContent===loadingNote)note('');return}
-         voice=false;controls();note(voiceMessage(e.message))
+         b.disabled=false;idle();note(voiceMessage(e.message))
        })
      return
    }
@@ -1424,6 +1422,7 @@ function controls(value=''){
      $('#switch').textContent='Записать заново'
      note(original?'Проверь исправление перед отправкой.':'Проверь текст перед отправкой. Ход не потрачен.')
      const field=$('textarea')
+     field.dataset.voice='1' // a reviewed transcript returns to voice even if the mic was dropped meanwhile
      field.setAttribute('aria-describedby','notice')
      if(original){
        const undo=document.createElement('button')
@@ -1442,32 +1441,26 @@ function controls(value=''){
  function start(){
    if(audio.active||!b.isConnected||dialog.open)return
    note('')
-   $('#toggle').disabled=$('#switch').disabled=true
+   $('#switch').disabled=true
    label('Подключаем микрофон…')
+   // The mic was dropped (tab hidden, device lost, failed load): prepare it again and keep the voice screen.
+   if(!audio.node){
+     b.disabled=true
+     audio.prepare(mode,micDevice).then(()=>{if(!b.isConnected)return;b.disabled=false;idle();start()},
+       e=>{if(!b.isConnected)return;b.disabled=false;idle();note(voiceMessage(e.message))})
+     return
+   }
    if(!audio.start(game.history.length+1))idle()
  }
- b.onpointerdown=e=>{
-   if(e.button||!e.isPrimary||toggle||audio.active)return
-   pointer=e.pointerId
-   try{b.setPointerCapture(pointer)}catch{pointer=undefined;return}
-   start()
- }
- b.onpointerup=e=>{if(!toggle&&e.pointerId===pointer)audio.stop()}
- b.onlostpointercapture=b.onpointercancel=e=>{if(!toggle&&pointer===e.pointerId&&!audio.active?.released)audio.cancel()}
+ // One tap starts recording, the next tap ends it (Space and Enter click the button natively).
  b.oncontextmenu=e=>e.preventDefault()
- b.onkeydown=e=>{
-   if(![' ','Enter'].includes(e.key))return
-   if(e.repeat){e.preventDefault();return}
-   if(!toggle&&!audio.active){e.preventDefault();key=e.key;start()}
- }
- b.onkeyup=e=>{if(!toggle&&e.key===key){e.preventDefault();audio.stop()}}
- b.onclick=()=>{if(toggle)audio.active?audio.stop():start()}
- b.onblur=()=>{if(!audio.active?.released)audio.cancel()}
- $('#toggle').onclick=()=>{if(!audio.active){toggle=!toggle;controller.abort();controls(value)}}
+ b.onclick=()=>audio.active?audio.stop():start()
+ // A held Enter or Space would click again on every repeat and flip recording on and off.
+ b.onkeydown=e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault()}
  $('#switch').onclick=()=>{controller.abort();audio.dropMic();voice=false;controls(value)}
 }
 audio.addEventListener('microphone:disconnected',()=>{
- if(voice&&$('#mic')){voice=false;controls();note(voiceMessage('MICROPHONE_DISCONNECTED'))}
+ if(voice&&$('#mic')){controls();note(voiceMessage('MICROPHONE_DISCONNECTED'))}
  else voice=false
 })
 window.addEventListener('blur',()=>audio.cancel())
@@ -1476,7 +1469,7 @@ document.addEventListener('visibilitychange',()=>{
  audio.cancel();stopSpeech()
  if($('#test'))prepare()
  else if(audio.node||audio.phase==='initializing'){
-   audio.dropMic();voice=false
+   audio.dropMic()
    if($('#mic'))controls()
  }
 })

@@ -49,9 +49,10 @@ const rounds=Number(process.argv[4]||1)
     if(i||rounds>1)await p.click('#skip')
     for(let n=0;n<4;n++){
       await p.focus('#mic')
-      await p.keyboard.down('Space')
+      // User decision (18.12): tap-to-talk only; one Space press starts, the next stops (no holding).
+      await p.keyboard.press('Space')
       await p.evaluate(n=>new Promise(resolve=>{say(n);setTimeout(resolve,1000*samples[n].duration+60)}),n)
-      await p.keyboard.up('Space')
+      await p.keyboard.press('Space')
       await p.waitForFunction(n=>game.history.length>n||document.querySelector('textarea')||document.querySelector('#notice')?.textContent,n)
       // Sensitive words trigger the product's manual check. Submit only the actual transcript.
       if(await p.locator('textarea').count()){
