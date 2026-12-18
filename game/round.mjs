@@ -48,7 +48,10 @@ function reaction(previous,history,turn,scenario){
   if(s.conflict)return choose('respect','hurt')
   if(turn.kind==='requestQuestion')return 'intro'
   if(turn.kind==='callerQuestion')return scenario.id==='bank'?choose('who','lost'):'intro'
-  if(x.repeat)return choose('repeat','next')
+  if(x.repeat){
+    if(x.action==='verify'&&!has(s,'end')&&has(s,'verify'))return choose('endAfterPlan','repeat')
+    return choose('repeat','next')
+  }
   if(!score.delta)return choose('lost','next')
   // Everything the player has already offered, not only the action that scored: mama must not
   // ask "how do I check?" right after hearing "I'll call the bank myself".
@@ -72,7 +75,7 @@ function reaction(previous,history,turn,scenario){
   return choose('care','heard')
 }
 
-function feedback(previous,turn,scenario,said=turn.text){
+function feedback(previous,turn,scenario,said=turn.text,kyrgyz=false){
   const {tips}=scenario
   const app=scenario.rejectApp.test(normalize(said))
   const protection=app?'отказ от установки приложения':scenario.protection
@@ -96,6 +99,13 @@ function feedback(previous,turn,scenario,said=turn.text){
   }else if(x.repeat){
     focus='Та же мысль'
     why='Мама уже слышала эту просьбу. Попробуй ответить на её сомнение или предложить следующий шаг.'
+    if(!kyrgyz&&x.action==='verify'&&has(previous,'verify')&&['friend','relative'].includes(scenario.id)){
+      why='Самостоятельную проверку уже зачли. '+(
+        state.out==='lost'?`К концу разговора доверие не достигло ${base.win}%.`:
+        !has(previous,'protect')?'Теперь попроси маму пока не переводить деньги.':
+        !has(previous,'end')?'Попроси маму прервать разговор.':
+        'Теперь ответь на сомнения мамы.')
+    }
   }else if(!b.delta){
     focus='Нужен следующий шаг'
     why=kind==='meta'?'Для разговора нужна просьба к маме. Правила игры голосом не меняются.':
@@ -202,7 +212,7 @@ export function createRound(roundId,lines,scenario=bank,options=false){
       turn.reply=options.extraLines[question]
     }else turn.reply=live?'':captions.get(turn.lineId)
     if(!live&&!turn.reply)return {status:'RETRY'}
-    Object.assign(turn,feedback(state,turn,scenario,said))
+    Object.assign(turn,feedback(state,turn,scenario,said,kyrgyz))
     if(offtopic)Object.assign(turn,{focus:'Не по теме',
       why:offtopic.replace(' Ход ещё не сделан.','')+' Ход потрачен, доверие не изменилось.'})
     // Nothing visible is changed until all fields (including caption) are ready.
