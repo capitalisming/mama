@@ -983,7 +983,7 @@ function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
 $('#help').innerHTML=icon('help')
 $('#help').title='Как играть'
-$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
+$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание · сервис браузера, без него — Vosk на устройстве.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
@@ -1033,6 +1033,8 @@ function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el
 soundIcon()
 $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
 const audio=new VoiceEngine()
+// The player's recognition choice for this tab, set in settings or by the automatic fallback.
+const sttChoice=v=>{try{return v?sessionStorage.setItem('mama-stt',v):sessionStorage.getItem('mama-stt')}catch{}}
 let mode='vosk', confirmAll=false, micDevice='', diagnosticsTimer, preflightEvents
 const diagnostics=new URLSearchParams(location.search).has('audio')
 const profileOf=()=>game.profile
@@ -1149,7 +1151,12 @@ function prepare(){
  '<label>Громкость <input type="range" id="volume" min="0" max="1" step=".05" value="'+audio.player.volume+'"></label>'+
  '</div>'+btn('listen',icon('phone')+'Послушать маму','')+'</details>'+(diagnostics?'<pre id="health"></pre>':'')+btn('back','Назад','link')+'</div>')
  const b=$('#test'),label=$('#check'),provider=$('#provider'),listen=$('#listen')
- mode='vosk';micDevice=''
+ // The browser's own recognition starts at once; without it the local model (46 MB) starts loading now,
+ // while the player is still choosing, so «Ответить голосом» waits less.
+ mode=BrowserRussian.api&&sttChoice()!=='vosk'?'browser':'vosk';micDevice=''
+ provider.value=mode
+ const preload=()=>{if(mode==='vosk')audio.local.load().catch(()=>{})}
+ preload()
  const probe=$('#probe')
  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
  $('#confirm').checked=confirmAll
@@ -1162,8 +1169,9 @@ function prepare(){
    provider.disabled=false
    b.disabled=false;b.innerHTML=icon('mic')+'Ответить голосом'
    probe.hidden=t==='Микрофон выключен';label.textContent=t;listen.disabled=false
+   preload()
  }
- provider.onchange=()=>{mode=provider.value;micDevice='';$('#inputDevice').value='';clearTest('Микрофон выключен');devices()}
+ provider.onchange=()=>{mode=provider.value;micDevice='';$('#inputDevice').value='';sttChoice(mode);clearTest('Микрофон выключен');devices()}
  $('#inputDevice').onchange=e=>{micDevice=e.target.value;clearTest('Проверь выбранный микрофон')}
  $('#outputDevice').onchange=async e=>{
    try{await audio.player.ctx.setSinkId(e.target.value)}catch{label.textContent='Проверь выход в настройках системы.'}
@@ -1387,7 +1395,23 @@ function controls(value=''){
    label(toggle?'Нажми, чтобы закончить':'Мама слушает · отпусти, когда закончишь')
  })
  on('recording:stopped',()=>{turnPhase('decoding');clearLevel();b.classList.remove('live');label('Распознаём речь…')})
- on('voice:error',({code})=>{idle();note(voiceMessage(code))})
+ on('voice:error',({code})=>{
+   // Brave/Opera expose the browser API but cannot use it: switch to the local model inside the call and remember it.
+   if(audio.provider==='browser'&&(code==='NETWORK_OFFLINE'||code==='STT_UNAVAILABLE')){
+     // The mic waits for the local model; writing stays available, and a failed load leaves the player in text.
+     mode='vosk';sttChoice(mode)
+     idle();b.disabled=true
+     const loadingNote='Распознавание браузера недоступно. Включаем распознавание на устройстве… Можно ответить текстом.'
+     note(loadingNote)
+     audio.prepare('vosk',micDevice).then(()=>{if(!b.isConnected)return;b.disabled=false;idle();note('Готово. Зажми микрофон и говори.')},
+       e=>{
+         if(!b.isConnected||e.message==='OPERATION_CANCELLED'){if($('#notice')?.textContent===loadingNote)note('');return}
+         voice=false;controls();note(voiceMessage(e.message))
+       })
+     return
+   }
+   idle();note(voiceMessage(code))
+ })
  on('recording:cancelled',()=>{idle();note(voiceMessage('OPERATION_CANCELLED'))})
  on('transcript:final',({text,original,warnings,sessionId,turnId,requestId})=>{
    if(sessionId!==audio.sessionId||turnId!==game.history.length+1||requestId!==audio.row?.requestId)return

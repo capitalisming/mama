@@ -79,9 +79,9 @@ class VoiceEngine extends EventTarget {
     this.sessionId = ++this.serial
     this.state('idle')
   }
-  dropMic() {
+  dropMic(keepModel=false) {
     this.cancel()
-    this.local.cancelLoad?.()
+    if (!keepModel) this.local.cancelLoad?.()
     this.micVersion++
     this.node?.disconnect()
     if (this.node) {
@@ -94,7 +94,7 @@ class VoiceEngine extends EventTarget {
     this.state('idle')
   }
   async prepare(provider='vosk',deviceId='') {
-    this.dropMic()
+    this.dropMic(true) // keep a model download that the choice screen already started
     const version = this.micVersion, at = nowMs()
     this.provider = provider
     this.state('initializing')

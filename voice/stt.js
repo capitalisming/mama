@@ -12,41 +12,44 @@ class LocalRussian {
   async load() {
     if (this.model?.ready) return
     if (this.loading) return this.loading
-    this.loading = new Promise((resolve,reject) => {
+    const loading = this.loading = new Promise((resolve,reject) => {
       const timer = setTimeout(() => finish(false), 60000)
       let model
+      // Each load owns its cancel function: a load cancelled and replaced while vosk.js was still loading
+      // must not create a second model, clear the successor's state or drop its model.
+      const mine = () => this.cancelLoad === cancel
       const finish = ok => {
         clearTimeout(timer)
-        this.cancelLoad = null
+        if (mine()) this.cancelLoad = null
         if (ok) resolve()
         else {
           // In 0.0.8 the worker's normal terminate handler assumes a loaded model.
           if (model?.worker?.terminate) model.worker.terminate()
           else model?.terminate()
-          this.model = null
+          if (this.model === model) this.model = null
           reject(new Error('STT_UNAVAILABLE'))
         }
       }
-      this.cancelLoad = () => finish(false)
+      // A cancelled load lets the very next load() start a fresh one instead of reusing the rejected promise.
+      const cancel = this.cancelLoad = () => { if (this.loading===loading) this.loading = null; finish(false) }
       const init = () => {
-        if (!this.cancelLoad) return
+        if (!mine()) return
         try {
           model = this.model = new Vosk.Model(new URL('voice/vendor/ru-0.22.tar.gz', document.baseURI).href,-2)
           model.worker?.addEventListener('error',()=>{
-            if (this.model===model && this.cancelLoad) finish(false)
+            if (this.model===model && mine()) finish(false)
           })
-          model.on('load', m => { if (this.model === model && this.cancelLoad) finish(m.result) })
-          model.on('error', () => { if (this.model === model && this.cancelLoad) finish(false) })
+          model.on('load', m => { if (this.model === model && mine()) finish(m.result) })
+          model.on('error', () => { if (this.model === model && mine()) finish(false) })
         } catch { finish(false) }
       }
       if (window.Vosk) return init()
       const tag = document.createElement('script')
       tag.src = './voice/vendor/vosk.js'
       tag.onload = init
-      const cancel = this.cancelLoad
-      tag.onerror = () => { if (this.cancelLoad===cancel) cancel() }
+      tag.onerror = () => { if (mine()) cancel() }
       document.head.append(tag)
-    }).finally(() => this.loading = null)
+    }).finally(() => { if (this.loading===loading) this.loading = null })
     return this.loading
   }
   dispose() {

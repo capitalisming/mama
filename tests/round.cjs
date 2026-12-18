@@ -38,6 +38,8 @@ const rounds=Number(process.argv[4]||1)
   console.log(b.version())
   for(let i=0;i<rounds;i++){
     await p.click('#start')
+    // This run measures the local model; the page now defaults to the browser's recognition where it exists.
+    await p.click('summary');await p.selectOption('#provider','vosk')
     // User decision (18.12): «Ответить голосом» starts the call right after mic permission; no spoken test step.
     await p.click('#test')
     await p.waitForFunction(()=>!document.querySelector('#test'))
