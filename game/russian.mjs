@@ -36,6 +36,12 @@ const personalContact=words('(?<!не )(?:проверить|перепрове�
 const personalOffer=/^(?:мам |мама )?(?:давай )?я сама? (?:позвоню|перезвоню|наберу)$/u
 const self=words('сами|сама|сам|самостоятельно|напрямую|лично|в отделение')
 const support=words('(?<!не )(?:я (?:тебя обнимаю|обнимаю тебя|подержу тебя за руку|за тебя горой|всегда на твоей стороне|тебя в обиду не дам|никуда не уйду|на твоей стороне|тебя не брошу|никуда не денусь|побуду с тобой|тебе помогу|тут(?! (?:пытаюсь|хочу|думаю|разбираюсь|узнаю|не понимаю)))|разберемся вдвоем|мы разберемся|мы с тобой|я (?:здесь |всегда |сейчас )?рядом|я с тобой|мы (?:рядом|вместе)|я тебя люблю|я помогу|мы справимся|вместе|решать тебе|ты не одна|можешь на меня положиться|я тебя слышу|я тебя понимаю|я тебя поддержу)|ты не виновата')
+// Everyday reassurance counts only on its own or next to a recognised action: «не бойся перевести деньги»
+// hides advice the rules cannot read, so it earns nothing.
+const calm=words('(?:все|всего) (?:будет )?(?:хорошо|нормально|норм|ок|окей|в порядке)(?: будет)?|(?:хорошо|нормально|норм) (?:все|всего) будет|не (?:переживай|волнуйся|бойся|парься|паникуй|нервничай)|держись|спокойно|без паники|все под контролем|я разберусь')
+const filler=words('мам|мама|мамуль|мамочка|апа|милая|родная|дорогая|ну|слушай|ладно|хорошо|пожалуйста|же|все|правда|вот|так|сильно|ничего|я рядом|я с тобой|мы рядом|я тут|я здесь|я дома')
+// A shared plan to call with no target and nothing else: «давай сами позвоним и узнаем».
+const callPlan=/^(?:мам |мама )?(?:давай )?(?:(?:мы )?сами |вместе )?(?:позвоним|перезвоним|наберем)(?: (?:сами|вместе))?(?: и (?:узнаем|проверим|спросим|выясним|разберемся))?$/u
 const empathy=words('у тебя (?:даже )?(?:голос дрожит|руки дрожат|дрожит голос|дрожат руки)|(?<!не )(?:вижу|понимаю|знаю|слышу|замечаю)(?: [а-я]+){0,5} (?:не по себе|жутко|страшно|страх|волнуешься|испугалась|переживаешь|тревожно|боишься|пугает|страшный|напугал[аи]?)|тебе (?:сейчас |очень )?(?:страшно|тревожно)|тебя (?:пугает|напугал[аи]?)|ты (?:сейчас )?(?:испугалась|боишься|волнуешься|переживаешь)')
 const sorry=words('прости|извини|прошу прощения|я (?:был неправ|была неправа|погорячил[а-я]*|зря (?:накричал[а]?|надавил[а]?))')
 // The model can resolve unfamiliar paraphrases into one bounded intent. It never
@@ -52,7 +58,9 @@ export function classify(text,history,previous,scenario=bank,intent){
   if(!t)return {review:'Добавь реплику словами.'}
   // Remove complete protective clauses before looking for a separate, conflicting instruction.
   // A refusal and a new, independent call can occur in the same utterance.
-  const calls=t.replace(new RegExp(rejectedCall.source,'gu'),' ')
+  // A whole-utterance «мы» refusal («мам, не переводим деньги») has no clause left to check for harm.
+  const weRefusal=scenario.refuseWe?.test(t)===true
+  const calls=weRefusal?' ':t.replace(new RegExp(rejectedCall.source,'gu'),' ')
   const clean=calls.replace(new RegExp(shield.source,'gu'),' ')
   const discloseAgain=words(code).test(t)&&words('(?<!не )'+tell+' (?:им |ему |ей |мне )?его').test(clean)
   const advice=adviceRisk(t)
@@ -78,13 +86,14 @@ export function classify(text,history,previous,scenario=bank,intent){
   if(harm==='none'&&/(?:^| )(?:зачем|для чего|почему) (?:им|ему|он|они) (?:нуж(?:ен|ны|на) |понадобил[а-я]+ |запрашивает |требует |просит )?(?:этот |эти |мои |твои |твой )?(?:смс|код|цифры|пароль)(?: из смс| из сообщения)?$/.test(t))return neutral('conversation')
   const found=[]
   if(end.test(t)||hangUp.test(t))found.push('end')
-  if(protect.test(t)||scenario.rejectApp.test(t))found.push('protect')
+  if(protect.test(t)||weRefusal||scenario.rejectApp.test(t))found.push('protect')
   const personal=scenario.id==='friend'||scenario.id==='relative'
   const checking=contact.test(t)||(personal&&personalContact.test(t))
   if((scenario.id==='bank'&&visit.test(t))||personalOffer.test(t)||(checking&&verify(t,self.test(t))))found.push('verify')
   if(pause.test(t))found.push('pause')
   const action=found.find(k=>!(previous.mask&bitOf(k)))||found[0]||'none'
-  const care=empathy.test(t)?2:support.test(t)?1:0
+  const calmOnly=calm.test(t)&&!t.replace(new RegExp(calm.source,'gu'),' ').replace(new RegExp(filler.source,'gu'),' ').trim()
+  const care=empathy.test(t)?2:support.test(t)||calm.test(t)&&(calmOnly||found.length>0)?1:0
   const reason=reasons.find(([,pattern])=>pattern.test(t))?.[0]
   const repair=previous.conflict&&sorry.test(t)&&harm==='none'
   const source=official.test(t)&&action==='verify'
@@ -98,6 +107,10 @@ export function classify(text,history,previous,scenario=bank,intent){
   // A call with no clear target: ask where to call, without mentioning a code the player never named.
   if(harm==='none'&&contact.test(t)&&!found.includes('verify')&&words('перезвони|позвони|набери').test(t))
     return {review:scenario.clarifyCall+' Ход ещё не сделан.'}
+  // «Давай сами позвоним и узнаем» is a plan without a target and nothing else to score:
+  // ask where to call and keep the draft instead of spending the turn.
+  if(harm==='none'&&!found.length&&callPlan.test(t))
+    return {review:scenario.clarifyCall+' Ход ещё не сделан.',uncertain:true}
 
   if(!found.length&&!care&&!reason&&!repair&&harm==='none'){
     if(/^(?:алло|привет|мама?|апа|да|нет|проверим|ладно|я не знаю.*|я тебя не понимаю|что)$/.test(t)||words('книгу|погода|футбол').test(t))return {review:'Это не про звонок. Ход ещё не сделан.'}

@@ -1356,6 +1356,8 @@ function controls(value=''){
  if(kyrgyz)return
  $('#switch').onclick=async()=>{
    const id=++epoch
+   // The player pressed the button, so a draft typed before the press is theirs to discard.
+   const atPress=field.value
    if(!audio.node){
      const button=$('#switch')
      button.disabled=true;note(mode==='vosk'?'Подключаем микрофон… Можно писать.':'Браузер может отправить речь своему сервису.')
@@ -1363,8 +1365,8 @@ function controls(value=''){
      catch(e){if(id===epoch){button.disabled=false;note(voiceMessage(e.message))}return}
    }
    if(id!==epoch||!field.isConnected)return
-   // Stage preflight may finish while someone is typing. Preserve the active draft.
-   if(field.value!==value||field===document.activeElement){
+   // Only text typed while the microphone was connecting is protected from the late switch.
+   if(field.value!==atPress){
      audio.dropMic();$('#switch').disabled=false;note('');return
    }
    note('');voice=true;controls(field.value)

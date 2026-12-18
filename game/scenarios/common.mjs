@@ -5,6 +5,9 @@ import {words} from './words.mjs'
 const {bankLines,delivery}=voice.default??globalThis.mamaVoice
 const code='(?:(?:полученный |одноразовый |пришедший |шестизначный |четырехзначный |банковский )?код(?:а|ы|ов)?|кодовое слово|цифр(?:ы|у)|пароль|смс|эс эм эс|пин|данные(?: карты)?)'
 const tell='(?:озвучь|озвучивай|зачитывай|пересылай|перешли|говори|скажи|назови|называй|диктуй|продиктуй|сообщи|сообщай|отправь|отправляй|давай|дай|передай|передавай|покажи|зачитай|прочитай|читай|подтверди|введи|скинь|скидывай|кинь|кидай)'
+// «Мы»-forms of the same verbs: «код не называем», «мы никому не скажем код». They count as a refusal only when
+// they are the whole reply: after «не переводим, а отдаём курьеру» nothing may be credited.
+const tellWe='(?:называем|назовем|говорим|скажем|сообщаем|сообщим|диктуем|продиктуем|отправляем|отправим|передаем|передадим|даем|дадим|читаем|прочитаем|зачитаем|зачитываем|показываем|покажем|вводим|введем)'
 // The player offering to hand the code over personally ("я сам ему код продиктую").
 const tellMine='(?:продиктую|скажу|назову|сообщу|отправлю|передам|зачитаю|прочитаю|дам)'
 // Future forms hide disclosure inside a condition: «положи трубку, после того как назовёшь код»,
@@ -120,6 +123,11 @@ const general=[
 ]
 
 // A shared caption uses its original clip. Only changed captions get a new media id.
+const weFill='(?:(?:мам|мама|мамуль|мы|ну|слушай|ладно|давай|пожалуйста|никому|им|ему|ей) )*'
+const weTail='(?: (?:никому|им|ему|ей|код|его|коды|цифры|пароль|деньги|ничего|мам|мама))*'
+// Whole-utterance refusals in the first person plural. «Не переводим, а отдаём курьеру» does not match.
+const refuseWeMoney=new RegExp('^'+weFill+'(?:(?:деньги|ничего|никаких денег) )?(?:мы )?(?:не (?:переводим|переведем|перечисляем|перечислим|платим|заплатим|даем денег|дадим денег|отдаем деньги|отдадим деньги|вносим деньги|отправляем деньги|скидываем деньги)|не будем(?: им| ему| ей| ничего)* (?:переводить|платить|отправлять|отдавать))'+weTail+'$','u')
+const refuseWeCode=new RegExp('^'+weFill+'(?:(?:код|коды|цифры|пароль|смс) )?(?:мы )?(?:никому |им )?не '+tellWe+weTail+'$','u')
 export function scenario({id,captions={},money=false,reasons,tips,...details}){
   const lines=bankLines.map(row=>{
     const [key,,profile]=row
@@ -127,7 +135,7 @@ export function scenario({id,captions={},money=false,reasons,tips,...details}){
   })
   return {
     id,lines,profiles:delivery,code,tell,shield,disclose,danger,
-    protect:money?refuse:shield,rejectApp,
+    protect:money?refuse:shield,rejectApp,refuseWe:money?refuseWeMoney:refuseWeCode,
     reasons:[...reasons,...general],
     protection:money?'отказ от перевода':'защита кода',
     focus:money?'Деньги в безопасности':'Код остаётся в тайне',
