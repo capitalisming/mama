@@ -38,16 +38,10 @@ const rounds=Number(process.argv[4]||1)
   console.log(b.version())
   for(let i=0;i<rounds;i++){
     await p.click('#start')
+    // User decision (18.12): «Ответить голосом» starts the call right after mic permission; no spoken test step.
     await p.click('#test')
-    await p.waitForFunction(()=>audio.phase==='testing')
-    await p.evaluate(async()=>{
-      await feed.resume()
-      const osc=feed.createOscillator()
-      osc.connect(dest);osc.start();osc.stop(feed.currentTime+.3)
-    })
-    await p.waitForFunction(()=>document.querySelector('#test').textContent==='Начать звонок')
+    await p.waitForFunction(()=>!document.querySelector('#test'))
     console.log('ready',await p.evaluate(()=>[voiceHealth().clips,voiceHealth().initMs]))
-    await p.click('#test')
     if(i||rounds>1)await p.click('#skip')
     await p.click('#next')
     if(i||rounds>1)await p.click('#skip')

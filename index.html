@@ -39,7 +39,6 @@ p{max-width:540px;margin:0 auto 20px;color:var(--sub);text-wrap:pretty}.lead{fon
 @media(max-width:360px){header{padding-inline:10px}.brand{max-width:144px;line-height:1.2}.wave{gap:2px}.call .meta,.call .link{font-size:12px}.meter .num{font-size:20px}.call small{font-size:12px}.meter .row{gap:4px}.call .art{height:62px}.lead{font-size:16px}.call .caption{font-size:17px}.call .row{gap:4px}.hint{font-size:12px}}
 @media(max-height:800px){body:has(.call) footer{display:none}.call .art{height:12vh}.call .meter{margin-block:6px}.call .caption{min-height:0}}
 footer{justify-content:flex-end}
-#help svg{width:24px;height:24px}
 main:has(#review) .art{height:clamp(238px,37dvh,425px);margin-bottom:18px}
 main:has(#review) .art:after{left:43%;width:14%;height:3%;bottom:1%}
 .review{max-width:640px;margin:auto;text-align:left}
@@ -283,7 +282,6 @@ header .tools .icon:focus-visible{outline-offset:0}
 header .tools .icon + .icon:before{content:"";position:absolute;left:-1.5px;width:1px;height:16px;top:14px;background:var(--line)}
 header .tools .icon svg.ph{display:block;width:24px;height:24px;stroke:none}
 header .tools #theme svg.ph{width:26px;height:26px}
-header .tools #help svg.ph{width:25px;height:25px}
 header .tools .icon svg.ph{color:#000;opacity:.83;transition:opacity .16s ease}
 [data-theme=dark] header .tools .icon svg.ph{color:#fff}
 header .tools .icon:is(:hover,:focus-visible) svg.ph{opacity:1}
@@ -512,7 +510,7 @@ public-invite .poster::backdrop{background:var(--bg)}
 #preflight{max-width:470px}
 #preflight h2{margin-bottom:12px}
 #preflight #type{min-height:54px;font-size:17px}
-#preflight #privacy{font-size:14px;color:var(--muted);line-height:1.45;margin:4px auto}#preflight #privacy:empty{display:none}
+
 #preflight #probe{font-size:16px}
 .call .meter .row:first-child{flex-wrap:wrap;gap:5px 12px}
 .call .meter .row:first-child .num{min-width:0}
@@ -748,7 +746,7 @@ header .tools #lang{grid-template-columns:1fr 1fr;gap:0;width:88px;padding:0 6px
 </style>
 <script type="module" src="./ui/call.js"></script>
 <script type="module" src="./ui/invite.js"></script>
-<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="lang"><span>RU</span><span>KG</span></button><button class="icon" id="help" aria-label="Как играть"></button></div></header>
+<header><div class="row brand"></div><div class="row tools" role="group" aria-label="Настройки и помощь"><button class="icon" id="theme" aria-label="Сменить тему"></button><button class="icon" id="sound"></button><button class="icon" id="lang"><span>RU</span><span>KG</span></button></div></header>
 <main tabindex="-1"></main><footer><span>Бишкек, Кыргызстан</span></footer><dialog></dialog>
 <div id="trustUpdate" class="visuallyHidden" role="status" aria-atomic="true"></div>
 <template id="publicInvite">
@@ -981,9 +979,6 @@ window.addEventListener('resize',draw)
 function show(markup){main.innerHTML='<section>'+markup+'</section>';draw();main.focus({preventScroll:true});scrollTo(0,0)}
 function note(t){if($('#notice'))$('#notice').textContent=t}
 function modal(title,body,action){dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="row center">'+btn('close',action?'Продолжить':'Понятно',action?'':'primary')+(action?btn('end','Завершить'):'')+'</div>';$('#close').onclick=()=>dialog.close();if(action)$('#end').onclick=()=>{dialog.close();intro()};dialog.showModal()}
-$('#help').innerHTML=icon('help')
-$('#help').title='Как играть'
-$('#help').onclick=()=>kyrgyz?modal('Кантип ойноо керек','Апаңдын сага ишеними башында 30%. Бул оюндагы көрсөткүч. Төрт кадамда аны 80%га жеткир. Апаңа кыргызча жооп жаз. Апаң түшүнбөй калса, ошол эле кадамда кайра жооп бере аласың. Бир эле кеңеш бир жолу эсептелет. Чыныгы коддорду жазба. Чалган адам менен апаңдын үнүн уга аласың. Үндү жогору жактагы баскыч менен өчүрсөң болот.'):modal('Как играть','Мама верит незнакомцу больше, чем тебе. Доверие в игре начинается с 30%. Это игровой показатель, он не измеряет чувства человека. За четыре хода доведи его до 80%.<br><br>Зажми микрофон, говори и отпусти. Можно отвечать текстом. Если появится расшифровка, проверь её перед отправкой.<br><br>Говори своими словами. Одинаковые по смыслу просьбы учитываются один раз. Интонация не оценивается.<br><br>'+(localAI?'Это учебный разговор. Часть реплик записана заранее, остальные формируются на устройстве с учётом твоих слов. В ответах возможны ошибки.':'Ответы мамы записаны заранее.')+'<br><br><small>Озвучка · Silero TTS. Распознавание на устройстве · Vosk.</small>')
 const langButton=$('#lang')
 // KG is the visible label. The Kyrgyz locale remains ky in the URL, storage and game.
 langButton.dataset.selected=document.documentElement.lang
@@ -1033,7 +1028,7 @@ function soundIcon(){const el=$('#sound');el.innerHTML=icon(sound?'on':'off');el
 soundIcon()
 $('#sound').onclick=()=>{sound=!sound;soundIcon();if(!sound)stopSpeech()}
 const audio=new VoiceEngine()
-let mode='vosk', confirmAll=false, micDevice='', testTimer, diagnosticsTimer, preflightEvents
+let mode='vosk', confirmAll=false, micDevice='', diagnosticsTimer, preflightEvents
 const diagnostics=new URLSearchParams(location.search).has('audio')
 const profileOf=()=>game.profile
 function stopSpeech(){audio.player.cancel()}
@@ -1047,7 +1042,6 @@ function reset(){
  audio.player.generated=null
  preflightEvents?.abort()
  clearInterval(diagnosticsTimer)
- clearTimeout(testTimer)
  audio.reset()
  clearLevel()
 }
@@ -1141,7 +1135,7 @@ function prepare(){
 
  show('<div class="stack" id="preflight"><h2>Как ответишь маме?</h2>'+btn('test',icon('mic')+'Ответить голосом')+
  '<div id="probe" hidden>'+wave+'<div role="status" id="check"></div></div>'+
- btn('type',icon('text')+'Написать своими словами','')+'<p id="privacy"></p>'+
+ btn('type',icon('text')+'Написать своими словами','')+
  '<details><summary>'+icon('on')+'Настройки звука<svg class="caret" aria-hidden="true" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="settings"><label>Распознавание <select id="provider"><option value="vosk">Локально · Vosk</option>'+
  (BrowserRussian.api?'<option value="browser">Сервис браузера · возможна отправка речи</option>':'')+
  '</select></label><label>Микрофон <select id="inputDevice"><option value="">Системный</option></select></label>'+
@@ -1150,11 +1144,8 @@ function prepare(){
  '<label>Громкость <input type="range" id="volume" min="0" max="1" step=".05" value="'+audio.player.volume+'"></label>'+
  '</div>'+btn('listen',icon('phone')+'Послушать маму','')+'</details>'+(diagnostics?'<pre id="health"></pre>':'')+btn('back','Назад','link')+'</div>')
  const b=$('#test'),label=$('#check'),provider=$('#provider'),listen=$('#listen')
- let heard=0, ready=false
  mode='vosk';micDevice=''
  const probe=$('#probe')
- const privacy=()=>$('#privacy').textContent=(mode==='vosk'?'Сначала проверим микрофон. Для распознавания загрузится около 52 МБ. Речь останется на устройстве.':'Браузер может отправить запись своему сервису. Используется системный микрофон.')+' Не называй реальные коды и данные карты.'
- privacy()
  if(diagnostics)diagnosticsTimer=setInterval(()=>{if($('#health'))$('#health').textContent=JSON.stringify(health(),null,2)},300)
  $('#confirm').checked=confirmAll
  $('#confirm').onchange=e=>confirmAll=e.target.checked
@@ -1162,12 +1153,12 @@ function prepare(){
  fill($('#volume'))
  $('#volume').oninput=e=>{audio.player.setVolume(+e.target.value);fill(e.target)}
  function clearTest(t){
-   ++epoch;clearTimeout(testTimer);stopSpeech();audio.dropMic();clearLevel()
+   ++epoch;stopSpeech();audio.dropMic();clearLevel()
    provider.disabled=false
-   b.disabled=false;b.textContent='Проверить микрофон'
-   probe.hidden=t==='Микрофон выключен';label.textContent=t;ready=false;heard=0;listen.disabled=false
+   b.disabled=false;b.innerHTML=icon('mic')+'Ответить голосом'
+   probe.hidden=t==='Микрофон выключен';label.textContent=t;listen.disabled=false
  }
- provider.onchange=()=>{mode=provider.value;micDevice='';$('#inputDevice').value='';clearTest('Микрофон выключен');privacy();devices()}
+ provider.onchange=()=>{mode=provider.value;micDevice='';$('#inputDevice').value='';clearTest('Микрофон выключен');devices()}
  $('#inputDevice').onchange=e=>{micDevice=e.target.value;clearTest('Проверь выбранный микрофон')}
  $('#outputDevice').onchange=async e=>{
    try{await audio.player.ctx.setSinkId(e.target.value)}catch{label.textContent='Проверь выход в настройках системы.'}
@@ -1197,18 +1188,11 @@ function prepare(){
    })
  }
  const events=preflightEvents=new AbortController()
- const cleanup=()=>{events.abort();clearTimeout(testTimer)}
+ const cleanup=()=>events.abort()
  $('#type').onclick=()=>{cleanup();begin(false)}
  $('#back').onclick=()=>{cleanup();home()}
  audio.addEventListener('microphone:disconnected',()=>clearTest(voiceMessage('MICROPHONE_DISCONNECTED')),{signal:events.signal})
- audio.addEventListener('recording:level',e=>{
-   if(!b.isConnected||audio.phase!=='testing'||!e.detail.speech||++heard<4)return
-   clearTimeout(testTimer);audio.endProbe();clearLevel()
-   label.textContent='Микрофон работает. Можно начинать!'
-   b.disabled=listen.disabled=false;b.textContent='Начать звонок';ready=true
- },{signal:events.signal})
  b.onclick=async()=>{
-   if(ready){cleanup();begin(true);return}
    const id=++epoch
    b.disabled=listen.disabled=true
    probe.hidden=false;label.textContent='Разреши доступ к микрофону. Готовим голосовой ввод…'
@@ -1216,14 +1200,13 @@ function prepare(){
      if(fail('mic'))throw Error('MICROPHONE_PERMISSION_DENIED')
      await audio.prepare(mode,micDevice)
      if(epoch!==id)return
-     devices();audio.probe()
-     label.textContent='Скажи для проверки «Меня слышно?»'
-     testTimer=setTimeout(()=>{if(id===epoch)clearTest(voiceMessage('NO_SPEECH_DETECTED'))},12000)
+     // Permission granted and recognition loaded: the call starts at once, no spoken test.
+     cleanup();begin(true)
    }catch(e){if(id===epoch)clearTest(voiceMessage(e.message))}
  }
 }
 function begin(v){
- ++epoch;generation?.abort();clearInterval(diagnosticsTimer);clearTimeout(testTimer);stopSpeech()
+ ++epoch;generation?.abort();clearInterval(diagnosticsTimer);stopSpeech()
  voice=v
  lastScenarioId=scenario.id
  try{sessionStorage.setItem('mama-last-scenario',lastScenarioId)}catch{}
